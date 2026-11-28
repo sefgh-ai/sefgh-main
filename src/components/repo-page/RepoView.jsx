@@ -44,19 +44,28 @@ const LANG_COLORS = {
 };
 
 // The README, from the same endpoint the code explorer reads (/api/github/repo).
+// A failed read is `failed`, not "no README" (R-233); `retry` reads again.
 function useReadme(owner, repo) {
-  const [state, setState] = useState({ loading: true, readme: null });
+  const [state, setState] = useState({ loading: true, readme: null, failed: false });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
     fetch(`/api/github/repo/${owner}/${repo}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => alive && setState({ loading: false, readme: d?.readme || null }))
-      .catch(() => alive && setState({ loading: false, readme: null }));
+      .then((r) => {
+        if (!r.ok) throw new Error(`README read ${r.status}`);
+        return r.json();
+      })
+      .then((d) => alive && setState({ loading: false, readme: d?.readme || null, failed: false }))
+      .catch(() => alive && setState({ loading: false, readme: null, failed: true }));
     return () => {
       alive = false;
     };
-  }, [owner, repo]);
-  return state;
+  }, [owner, repo, attempt]);
+  const retry = () => {
+    setState({ loading: true, readme: null, failed: false });
+    setAttempt((n) => n + 1);
+  };
+  return { ...state, retry };
 }
 
 const TABS = [
@@ -79,7 +88,7 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
   const { user } = useAuth();
   const [tab, setTab] = useState("readme");
   const [canvasOpen, setCanvasOpen] = useState(false);
-  const { loading: readmeLoading, readme } = useReadme(owner, repoName);
+  const { loading: readmeLoading, readme, failed: readmeFailed, retry: retryReadme } = useReadme(owner, repoName);
   const full = `${owner}/${repoName}`;
   const commentCount = Array.isArray(sefghData.comments) ? sefghData.comments.length : 0;
 
@@ -179,6 +188,18 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
                   </div>
                 ) : readme ? (
                   <MarkdownRenderer content={readme} urlTransform={readmeUrlTransform(full)} />
+                ) : readmeFailed ? (
+                  <p className="py-10 text-center text-sm text-[var(--l-muted)]" role="alert">
+                    Couldn&apos;t load the README just now.{" "}
+                    <button type="button" onClick={retryReadme} className={`text-[var(--l-blue)] hover:underline ${styles.focusRing}`}>
+                      Try again
+                    </button>{" "}
+                    or{" "}
+                    <a href={repoData.html_url} target="_blank" rel="noopener noreferrer" className="text-[var(--l-blue)] hover:underline">
+                      open it on GitHub
+                    </a>
+                    .
+                  </p>
                 ) : (
                   <p className="py-10 text-center text-sm text-[var(--l-muted)]">
                     No README found.{" "}

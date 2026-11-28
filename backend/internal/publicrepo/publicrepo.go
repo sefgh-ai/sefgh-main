@@ -33,54 +33,130 @@ const maxRepoBytes = 4 << 20
 // gives nothing: an invalid name (GitHub is not asked), a failed request, a
 // redirect, an error status, a reply that is not one JSON object. No
 // credential is sent; the client's transport may add the public read token,
-// which can read only public data (QUOTA-001).
+// which can read only public data (QUOTA-001). The starred route uses Read;
+// the page route uses Lookup, which also says why there is nothing.
 func Read(ctx context.Context, client *http.Client, base, owner, repo string) ([]jscompat.Field, bool) {
+	fields, outcome, _ := Lookup(ctx, client, base, owner, repo)
+	return fields, outcome == Found
+}
+
+// Outcome is what a repository read found.
+type Outcome int
+
+const (
+	// Found: GitHub returned the repository and says it is not private.
+	Found Outcome = iota
+	// Missing: there is no repository for a public visitor: an invalid name
+	// (GitHub is not asked), 404, a redirect, a private or unreadable reply,
+	// or another refusal that trying again will not change.
+	Missing
+	// Unavailable: GitHub could not answer just now: a rate limit, a 5xx,
+	// a rejected server token, a timeout or a network failure (BUG-075).
+	Unavailable
+)
+
+// DefaultRetryAfter is the Retry-After, in seconds, sent when GitHub is
+// unavailable and gives no usable Retry-After of its own.
+const DefaultRetryAfter = "60"
+
+var errRedirect = errors.New("redirect refused")
+
+// Lookup is Read with the outcome, and the seconds to wait before trying
+// again when the outcome is Unavailable.
+func Lookup(ctx context.Context, client *http.Client, base, owner, repo string) ([]jscompat.Field, Outcome, string) {
 	// The rules of src/lib/github/repo-identifiers.js, kept in one place:
 	// a name that passes can only ever be one path segment.
 	if !githubrepos.ValidOwner(owner) || !githubrepos.ValidRepoName(repo) {
-		return nil, false
+		return nil, Missing, ""
 	}
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(base, "/")+"/repos/"+owner+"/"+repo, nil)
 	if err != nil {
-		return nil, false
+		return nil, Missing, ""
 	}
 	req.Header.Set("Accept", "application/vnd.github.v3+json")
 	req.Header.Set("User-Agent", "SEFGH-App")
 
 	// redirect: 'error' in JavaScript: a redirect is a failure, not followed.
 	noRedirects := *client
-	noRedirects.CheckRedirect = func(*http.Request, []*http.Request) error { return errors.New("redirect refused") }
+	noRedirects.CheckRedirect = func(*http.Request, []*http.Request) error { return errRedirect }
 	resp, err := noRedirects.Do(req)
 	if err != nil {
-		return nil, false
+		if errors.Is(err, errRedirect) {
+			return nil, Missing, ""
+		}
+		return nil, Unavailable, DefaultRetryAfter
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return nil, false
+		if unavailable(resp) {
+			return nil, Unavailable, retryAfter(resp.Header.Get("Retry-After"))
+		}
+		return nil, Missing, ""
 	}
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxRepoBytes+1))
-	if err != nil || len(raw) > maxRepoBytes {
-		return nil, false
+	if err != nil {
+		return nil, Unavailable, DefaultRetryAfter
+	}
+	if len(raw) > maxRepoBytes {
+		return nil, Missing, ""
 	}
 	fields, ok := jscompat.ObjectFields([]byte(jscompat.DecodeUTF8(raw)))
 	if !ok {
-		return nil, false
+		return nil, Missing, ""
 	}
 	// data?.private === false: the JSON value false itself, nothing else.
 	for _, field := range fields {
 		if field.Name == "private" {
-			return fields, bytes.Equal(bytes.TrimSpace(field.Value), []byte("false"))
+			if bytes.Equal(bytes.TrimSpace(field.Value), []byte("false")) {
+				return fields, Found, ""
+			}
+			return nil, Missing, ""
 		}
 	}
-	return nil, false
+	return nil, Missing, ""
+}
+
+// unavailable reports an error status that means "try again later" rather
+// than "there is no such public repository".
+func unavailable(resp *http.Response) bool {
+	switch {
+	case resp.StatusCode == http.StatusTooManyRequests, resp.StatusCode == http.StatusUnauthorized, resp.StatusCode >= 500:
+		return true
+	case resp.StatusCode == http.StatusForbidden:
+		// GitHub's primary rate limit is 403 with no requests left; its
+		// secondary limit is 403 with Retry-After. A plain 403 is a refusal.
+		return resp.Header.Get("X-RateLimit-Remaining") == "0" || resp.Header.Get("Retry-After") != ""
+	}
+	return false
+}
+
+// retryAfter passes on GitHub's Retry-After when it is a whole number of
+// seconds from 1 to 3600, and DefaultRetryAfter otherwise.
+func retryAfter(value string) string {
+	value = strings.TrimSpace(value)
+	if value == "" || len(value) > 4 {
+		return DefaultRetryAfter
+	}
+	n := 0
+	for _, r := range value {
+		if r < '0' || r > '9' {
+			return DefaultRetryAfter
+		}
+		n = n*10 + int(r-'0')
+	}
+	if n < 1 || n > 3600 {
+		return DefaultRetryAfter
+	}
+	return value
 }
 
 // Handler serves GET /api/github/public-repo/{owner}/{repo}: 200 with the
-// repository's fields as GitHub sent them, or 404 with null wherever Read
-// gives nothing, which is what fetchRepoFromGitHub returns then. Nothing is
-// cached, so visibility is checked again on every read.
+// repository's fields as GitHub sent them; 404 with null when the repository
+// is Missing; 503 with null and Retry-After when GitHub is Unavailable
+// (contract version 2, BUG-075). Nothing is cached, so visibility is checked
+// again on every read.
 type Handler struct {
 	// Client sends the read; give it the transport of signed-out reads.
 	Client  *http.Client
@@ -103,8 +179,15 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "private, no-store")
-	fields, ok := Read(r.Context(), client, base, r.PathValue("owner"), r.PathValue("repo"))
-	if !ok {
+	fields, outcome, wait := Lookup(r.Context(), client, base, r.PathValue("owner"), r.PathValue("repo"))
+	switch outcome {
+	case Unavailable:
+		// GitHub could not answer: not "no such repository" (R-229, BUG-075).
+		w.Header().Set("Retry-After", wait)
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = io.WriteString(w, "null")
+		return
+	case Missing:
 		w.WriteHeader(http.StatusNotFound)
 		_, _ = io.WriteString(w, "null")
 		return

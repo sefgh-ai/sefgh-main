@@ -106,10 +106,35 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-074 on `claude/redesign-bugfix-002` (committed); target `redesign/integration`, never `main`.
+- **Active writer:** none. Claude Code released BUG-075 on `claude/redesign-bugfix-002` (committed); target `redesign/integration`, never `main`.
 - **Redesign branch (owner, 2026-11-07):** all redesign work collects on `redesign/integration` (cut from `main`), never on `main`, with merge commits so the history stays. See AGENTS.md "Redesign integration branch and deploy hold". `claude/home-redesign` (HOME-001, SEARCH-001, DEPLOY-HOLD-001, REDESIGN-BRANCH-001) is to be merged into `redesign/integration`, not into `main`.
 - **Deploys on hold (owner, 2026-11-07):** `vercel.json` sets `git.deploymentEnabled` to false for `main` and `redesign/integration`. Neither branch creates Vercel deployments. Agents do not deploy and do not remove this hold; only the owner lifts it, when the redesign is finished and the old UI is retired. Merged ICON-001, LANDING-001 (PR #3), SESSION-HOOK-001 (PR #6), and GIT-PR-001/002 (PR #4) into main.
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-075 R-229 GitHub unavailable is not "not found" (Claude Code, 2026-11-29)
+
+- **Owner decision (2026-11-29):** R-229 option A, "503 + Retry". This is a contract change approved by the owner, with fixtures, Go and page in one commit.
+- **Branch and base:** `claude/redesign-bugfix-002`, on top of BUG-074 `1d3efef`. Resulting commit: the BUG-075 commit on this branch. Merge `claude/matte-surfaces`, then this branch, into `redesign/integration` with `--no-ff`. Never into `main`.
+- **Contract:** `contracts/public-repository-reads` version 2. Each case gains `route` (200, 404, or 503 with `retry_after`) and optional upstream `headers`. Added cases: `forbidden-not-rate-limited`, `secondary-rate-limit-429`, `server-error-502`. `expect` (Read and the Node helper) is unchanged.
+- **Go:** `backend/internal/publicrepo`:
+  - New `Lookup` returns Found, Missing or Unavailable plus Retry-After. `Read` wraps it unchanged, so starred is unaffected.
+  - The route answers 503 `null` with Retry-After for 429, a rate-limited 403, 401, 5xx and network failures. Missing cases stay 404 `null`.
+  - The tests read version 2 and check status and Retry-After per case.
+- **App:**
+  - `src/lib/repo/repoData.js`: `fetchRepoForPage` returns `{status: 'ok', repo}`, `{status: 'missing'}` or `{status: 'busy', retryAfter}`.
+  - The repo page renders the new `src/components/repo-page/RepoBusy.jsx` (Retry through `router.refresh()`, Open on GitHub, Search) for busy, and is not indexed while busy.
+  - Updated `scripts/contracts/public-repository-reads.test.mjs` and `public-read-retirement.test.mjs` for the new shape.
+- **Also fixed, R-233 (found during the browser check):** `RepoView` showed "No README found" when the README request failed; it now offers Try again. Guard in `bugfix-074.test.mjs`.
+- **Recorded, not fixed, R-234:** README raw HTML is shown as text; it needs a sanitizer first.
+- **Checks (Claude Code):**
+  - Go: `go test -count=1 ./...` passed, `go vet` clean, `gofmt -l` empty.
+  - App: `npm run lint` clean; `npm run test:contracts` 756/756; `npm run build` passed with placeholder public Supabase values.
+- **Browser:**
+  - Stand-in Go answering 503 with Retry-After 20: the repo page showed the busy state, a 404 gave not-found, and Retry re-read.
+  - Real Go with `.env.local`, signed out: typescript-cheatsheets/react rendered, with the Upvote and Downvote labels and R-228's GitHub links.
+  - R-233: with the README fetch forced to fail, the retry message showed and Try again loaded vercel/next.js's README.
+- **Not run:** signed in (rating stars), 375px.
+- **Next:** the Git Agent merges; the checker runs "just check"; R-234 is a later bounded task.
 
 ## Handoff: BUG-074 findings R-224, R-225, R-226, R-229 (Claude Code, 2026-11-29)
 

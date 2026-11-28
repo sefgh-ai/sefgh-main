@@ -1,21 +1,239 @@
 {
-  "contract_version": 1,
-  "policy": "AUTH-002: repository pages and collection enrichment are public-only; no shared token, redirects or cached visibility decisions",
+  "contract_version": 2,
+  "policy": "AUTH-002: repository pages and collection enrichment are public-only; no shared token, redirects or cached visibility decisions; v2 (BUG-075, owner 2026-11-29): the page route answers 503 with Retry-After when GitHub cannot be read, 404 only when the repository is missing, private or unreadable by name",
   "cases": [
-    {"id":"public","owner":"octo","repo":"demo","status":200,"body":{"id":1,"private":false,"name":"demo"},"calls":1,"expect":{"id":1,"private":false,"name":"demo"}},
-    {"id":"private-response-denied","owner":"octo","repo":"demo","status":200,"body":{"id":1,"private":true},"calls":1,"expect":null},
-    {"id":"unknown-visibility-denied","owner":"octo","repo":"demo","status":200,"body":{"id":1},"calls":1,"expect":null},
-    {"id":"null-response","owner":"octo","repo":"demo","status":200,"body":null,"calls":1,"expect":null},
-    {"id":"not-found","owner":"octo","repo":"demo","status":404,"body":{},"calls":1,"expect":null},
-    {"id":"rate-limited","owner":"octo","repo":"demo","status":403,"body":{},"calls":1,"expect":null},
-    {"id":"unauthorized-no-retry","owner":"octo","repo":"demo","status":401,"body":{},"calls":1,"expect":null},
-    {"id":"redirect-denied","owner":"octo","repo":"demo","status":301,"body":{},"calls":1,"expect":null},
-    {"id":"error-status-with-public-body","owner":"octo","repo":"demo","status":500,"body":{"id":1,"private":false},"calls":1,"expect":null},
-    {"id":"network-failure","owner":"octo","repo":"demo","network_error":true,"calls":1,"expect":null},
-    {"id":"path-in-owner","owner":"octo/other","repo":"demo","calls":0,"expect":null},
-    {"id":"query-in-name","owner":"octo","repo":"demo?x=y","calls":0,"expect":null},
-    {"id":"traversal","owner":"octo","repo":"..","calls":0,"expect":null},
-    {"id":"missing-owner","owner":null,"repo":"demo","calls":0,"expect":null},
-    {"id":"encoded-slash","owner":"octo","repo":"a%2Fb","calls":0,"expect":null}
+    {
+      "id": "public",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 200,
+      "body": {
+        "id": 1,
+        "private": false,
+        "name": "demo"
+      },
+      "calls": 1,
+      "expect": {
+        "id": 1,
+        "private": false,
+        "name": "demo"
+      },
+      "route": {
+        "status": 200
+      }
+    },
+    {
+      "id": "private-response-denied",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 200,
+      "body": {
+        "id": 1,
+        "private": true
+      },
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "unknown-visibility-denied",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 200,
+      "body": {
+        "id": 1
+      },
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "null-response",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 200,
+      "body": null,
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "not-found",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 404,
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "rate-limited",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 403,
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "headers": {
+        "x-ratelimit-remaining": "0"
+      },
+      "route": {
+        "status": 503,
+        "retry_after": "60"
+      }
+    },
+    {
+      "id": "forbidden-not-rate-limited",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 403,
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "secondary-rate-limit-429",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 429,
+      "headers": {
+        "retry-after": "30"
+      },
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 503,
+        "retry_after": "30"
+      }
+    },
+    {
+      "id": "server-error-502",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 502,
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 503,
+        "retry_after": "60"
+      }
+    },
+    {
+      "id": "unauthorized-no-retry",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 401,
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 503,
+        "retry_after": "60"
+      }
+    },
+    {
+      "id": "redirect-denied",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 301,
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "error-status-with-public-body",
+      "owner": "octo",
+      "repo": "demo",
+      "status": 500,
+      "body": {
+        "id": 1,
+        "private": false
+      },
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 503,
+        "retry_after": "60"
+      }
+    },
+    {
+      "id": "network-failure",
+      "owner": "octo",
+      "repo": "demo",
+      "network_error": true,
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 503,
+        "retry_after": "60"
+      }
+    },
+    {
+      "id": "path-in-owner",
+      "owner": "octo/other",
+      "repo": "demo",
+      "calls": 0,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "query-in-name",
+      "owner": "octo",
+      "repo": "demo?x=y",
+      "calls": 0,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "traversal",
+      "owner": "octo",
+      "repo": "..",
+      "calls": 0,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "missing-owner",
+      "owner": null,
+      "repo": "demo",
+      "calls": 0,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "encoded-slash",
+      "owner": "octo",
+      "repo": "a%2Fb",
+      "calls": 0,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    }
   ]
 }

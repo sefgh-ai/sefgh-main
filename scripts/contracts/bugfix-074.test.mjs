@@ -32,6 +32,14 @@ test('R-225: Starred passes the stored date and the card never shows NaN', () =>
   assert.match(card, /\{formatDate\(repo\.updated_at\) && \(/);
 });
 
+test('R-233: a failed README read offers a retry instead of "No README found"', () => {
+  const view = read('src/components/repo-page/RepoView.jsx');
+  assert.match(view, /if \(!r\.ok\) throw new Error/);
+  assert.match(view, /setState\(\{ loading: false, readme: null, failed: true \}\)/);
+  assert.match(view, /\) : readmeFailed \? \(/);
+  assert.match(view, /onClick=\{retryReadme\}/);
+});
+
 test('R-226: rating and vote buttons have accessible names', () => {
   const rating = read('src/components/repo-details/RepoRatingSection.jsx');
   assert.match(rating, /aria-label=\{`Rate \$\{star\} \$\{star === 1 \? "star" : "stars"\}`\}/);
