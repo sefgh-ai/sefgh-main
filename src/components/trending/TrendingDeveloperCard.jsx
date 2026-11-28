@@ -13,7 +13,7 @@ import { FireIcon, CodeSimpleIcon } from "@phosphor-icons/react";
 export const TrendingDeveloperCard = React.memo(function TrendingDeveloperCard({ dev, onNavigate }) {
   const repositoryPath = popularRepositoryPath(dev);
   return (
-    <Card className="glass-premium border-border hover:border-primary/50 transition-all duration-300 hover:shadow-xl backdrop-blur-sm">
+    <Card className="glass-premium border-border hover:border-primary/50 transition-all duration-300 hover:shadow-xl ">
       <CardContent className="p-6">
         <div className="flex items-start gap-4">
           {/* Rank */}

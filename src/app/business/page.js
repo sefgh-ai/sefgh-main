@@ -120,7 +120,7 @@ export default function BusinessPage() {
   return (
     <main className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b sticky top-0 z-50 bg-background/80 backdrop-blur-lg">
+      <header className="border-b sticky top-0 z-50 bg-background">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <Link href="/" className="text-2xl font-bold">
             SEFGH<span className="text-primary">-AI</span>

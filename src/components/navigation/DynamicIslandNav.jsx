@@ -47,7 +47,7 @@ export function DynamicIslandNav() {
     <>
       {/* Desktop floating island */}
       <div className="fixed top-3 left-1/2 -translate-x-1/2 z-30 hidden sm:flex">
-        <div className="flex items-center gap-1 rounded-full border border-border bg-background/80 backdrop-blur-xl shadow-lg shadow-black/30 px-2 py-1">
+        <div className="flex items-center gap-1 rounded-full border border-border bg-background shadow-lg shadow-black/30 px-2 py-1">
           {links.map(({ href, label, icon: Icon }) => {
             const active = pathname.startsWith(href);
             return (
@@ -70,7 +70,7 @@ export function DynamicIslandNav() {
       </div>
 
       {/* Mobile scrollable bar */}
-      <div className="sm:hidden sticky top-0 z-30 bg-background/95 backdrop-blur border-b border-border px-3 py-2">
+      <div className="sm:hidden sticky top-0 z-30 bg-background border-b border-border px-3 py-2">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           {links.map(({ href, label, icon: Icon }) => {
             const active = pathname.startsWith(href);

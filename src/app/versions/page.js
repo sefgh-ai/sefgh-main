@@ -121,7 +121,7 @@ export default function VersionsPage() {
   return (
     <main className="min-h-screen bg-background overflow-y-auto">
       {/* Header */}
-      <header className="border-b border-border/50 bg-background/80 backdrop-blur-lg sticky top-0 z-50">
+      <header className="border-b border-border/50 bg-background sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <Link href="/" className="text-2xl font-bold text-foreground">
             SEFGH<span className="text-primary">-AI</span>

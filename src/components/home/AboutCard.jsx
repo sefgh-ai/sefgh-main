@@ -6,7 +6,7 @@ import { BookOpenIcon } from "@phosphor-icons/react";
 
 export function AboutCard() {
   return (
-    <Card className="border-border backdrop-blur-sm">
+    <Card className="border-border">
       <CardContent className="p-4 space-y-2">
         <div className="text-xs font-semibold flex items-center gap-1.5 text-muted-foreground">
           <BookOpenIcon className="w-3.5 h-3.5" />

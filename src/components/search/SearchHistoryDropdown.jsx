@@ -81,7 +81,7 @@ export function SearchHistoryDropdown({ isOpen, onSelect, onClose, inputRef }) {
   return (
     <div
       ref={dropdownRef}
-      className="absolute z-50 w-full mt-2 bg-card/95 backdrop-blur-xl border border-border rounded-xl shadow-premium overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
+      className="absolute z-50 w-full mt-2 bg-card border border-border rounded-xl shadow-premium overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
     >
       {/* Header */}
       <div className="px-4 py-3 border-b border-border flex items-center justify-between">

@@ -84,7 +84,7 @@ export default function StarredPage() {
 
           <SidebarInset className="flex flex-col glass-premium rounded-xl sm:rounded-2xl shadow-premium border border-border overflow-hidden flex-1 min-h-0">
             {/* Top Navbar */}
-            <div className="sticky top-0 z-50 border-b border-border backdrop-blur-sm">
+            <div className="sticky top-0 z-50 border-b border-border">
               <div className="flex h-14 items-center px-4 gap-3">
                 <SidebarTrigger className="hover:bg-accent rounded-xl transition-smooth" />
                 <div className="flex items-center gap-2">

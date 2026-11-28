@@ -239,7 +239,7 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
       <div
         role="toolbar"
         aria-label="Repository actions"
-        className="fixed bottom-[84px] left-1/2 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 overflow-x-auto rounded-[14px] border border-[var(--l-line)] bg-[rgba(21,27,35,0.96)] p-2 shadow-[0_24px_60px_-20px_#000] md:bottom-6 md:ml-9"
+        className="fixed bottom-[84px] left-1/2 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 overflow-x-auto rounded-[14px] border border-[var(--l-line)] bg-[var(--l-surface)] p-2 shadow-[0_24px_60px_-20px_#000] md:bottom-6 md:ml-9"
       >
         <button
           type="button"

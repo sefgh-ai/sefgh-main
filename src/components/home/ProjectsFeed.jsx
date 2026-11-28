@@ -51,7 +51,7 @@ export function ProjectsFeed({
             ))
           ) : projects.length === 0 ? (
             // No results
-            <Card className="glass-premium border-border backdrop-blur-sm">
+            <Card className="glass-premium border-border">
               <CardContent className="p-8 sm:p-12 text-center">
                 <div className="flex flex-col items-center gap-4">
                   <CodeSimpleIcon className="w-12 h-12 sm:w-16 sm:h-16 text-muted-foreground" />

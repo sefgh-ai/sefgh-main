@@ -30,7 +30,7 @@ export function CategoriesSidebar({
       : [{ name: "All", icon: "🎯" }]; // Fallback if no data
 
   return (
-    <Card className="glass-premium border-border backdrop-blur-sm h-[calc(100vh-180px)] flex flex-col">
+    <Card className="glass-premium border-border h-[calc(100vh-180px)] flex flex-col">
       <CardContent className="p-3 flex flex-col flex-1 min-h-0">
         {/* Header */}
         <div className="flex items-center justify-between gap-2 mb-2 px-1 shrink-0">

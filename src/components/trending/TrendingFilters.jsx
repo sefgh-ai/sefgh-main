@@ -75,7 +75,7 @@ export function TrendingFilters({
       </div>
 
       {/* Filter Bar */}
-      <Card className="glass-premium border-border backdrop-blur-sm mb-6">
+      <Card className="glass-premium border-border mb-6">
         <CardContent className="p-4">
           <div className="flex items-center flex-wrap gap-3">
             {/* Tabs */}

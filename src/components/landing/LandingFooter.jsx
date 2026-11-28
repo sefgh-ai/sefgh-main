@@ -14,7 +14,7 @@ import styles from "./landing.module.css";
 
 // The landing page's own footer (LANDING-001), inspired by a "cinematic"
 // footer: aurora glow, faint grid, giant outlined wordmark, tilted marquee,
-// magnetic glass pills. Other pages keep AppFooter.
+// magnetic matte pills. Other pages keep AppFooter.
 
 const LINKS = [
   ["Trending", "/trending"],

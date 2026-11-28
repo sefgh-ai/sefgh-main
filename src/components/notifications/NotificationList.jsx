@@ -159,7 +159,7 @@ export function NotificationList({
         {Object.entries(groups).map(([groupName, groupNotifications]) => (
           <div key={groupName}>
             {/* Group Header */}
-            <div className="sticky top-[137px] z-[5] px-4 py-2 bg-muted/80 backdrop-blur-sm border-b border-border/50">
+            <div className="sticky top-[137px] z-[5] px-4 py-2 bg-muted border-b border-border/50">
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 {groupName}
               </span>

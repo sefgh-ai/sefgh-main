@@ -43,7 +43,7 @@ export function NotificationTopBar({
   const hasSelection = selectedIds.length > 0;
 
   return (
-    <div className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-10">
+    <div className="border-b border-border bg-background sticky top-0 z-10">
       {/* Tabs Row */}
       <div className="flex items-center justify-between px-4 pt-3 pb-2">
         <div className="flex items-center gap-1">

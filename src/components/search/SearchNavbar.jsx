@@ -98,7 +98,7 @@ export function SearchNavbar({
   };
 
   return (
-    <div className="sticky top-0 z-50 border-b border-border backdrop-blur-sm">
+    <div className="sticky top-0 z-50 border-b border-border ">
       <div className="flex h-12 sm:h-14 items-center px-2 sm:px-4 gap-2 sm:gap-3">
         {/* Hide hamburger on mobile - we have bottom nav */}
         <SidebarTrigger className="hidden md:flex hover:bg-accent rounded-xl transition-smooth shrink-0" />

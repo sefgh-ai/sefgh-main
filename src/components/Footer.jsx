@@ -21,7 +21,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full py-3 px-4 border-t border-border/40 bg-background/80 backdrop-blur-sm z-10 shrink-0">
+    <footer className="w-full py-3 px-4 border-t border-border/40 bg-background z-10 shrink-0">
       <div className="mx-auto max-w-7xl">
         {/* Single line layout */}
         <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground flex-wrap">

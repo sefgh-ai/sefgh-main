@@ -106,10 +106,29 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-073 (redesign findings) on `claude/redesign-bugfix-001`; target `redesign/integration`, never `main`.
+- **Active writer:** none. Claude Code released MATTE-001 on `claude/matte-surfaces` (committed, owner approved); target `redesign/integration`, never `main`.
 - **Redesign branch (owner, 2026-11-07):** all redesign work collects on `redesign/integration` (cut from `main`), never on `main`, with merge commits so the history stays. See AGENTS.md "Redesign integration branch and deploy hold". `claude/home-redesign` (HOME-001, SEARCH-001, DEPLOY-HOLD-001, REDESIGN-BRANCH-001) is to be merged into `redesign/integration`, not into `main`.
 - **Deploys on hold (owner, 2026-11-07):** `vercel.json` sets `git.deploymentEnabled` to false for `main` and `redesign/integration`. Neither branch creates Vercel deployments. Agents do not deploy and do not remove this hold; only the owner lifts it, when the redesign is finished and the old UI is retired. Merged ICON-001, LANDING-001 (PR #3), SESSION-HOOK-001 (PR #6), and GIT-PR-001/002 (PR #4) into main.
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: MATTE-001 matte surfaces, no glassmorphism (Claude Code, 2026-11-15)
+
+- **Owner request (2026-11-15):** no glassmorphism anywhere; modern matte surfaces throughout the app.
+- **Branch and base:** `claude/matte-surfaces` from `redesign/integration` at `81d22b0`. Resulting commit: the MATTE-001 commit on this branch (owner approved on localhost, 2026-11-28). Merge into `redesign/integration` with `--no-ff`, never into `main`.
+- **Changed:**
+  - 41 files under `src/app` and `src/components`: every `backdrop-blur*` and `supports-[backdrop-filter]` class removed, and the same element's translucent theme background made solid (`bg-background/80` → `bg-background`, and the same for card and muted).
+  - `src/app/globals.css`: `.glass`, `.glass-dark` and `.glass-premium` kept for the old pages, now solid surfaces with no blur.
+  - Redesign: the Home/app sticky header (`HomeShell.jsx`) and the repo action bar (`RepoView.jsx`) are opaque. In `landing.module.css`, the footer pills are a solid surface with a plain border (no see-through gradient or highlight edge), and the marquee band is opaque.
+  - Left as is: flat colour tints on chips and hover rows, the dark readability fade behind hero text over the rain, the metallic "Ready to dig in?" headline and the Landing aurora. None of these is a glass panel.
+- **Round 2 (owner, 2026-11-15):** one background colour across the app frame, and an ASCII-style gradient background.
+  - The rail (`.side` in `home.module.css`) now uses `--l-bg`, like the top bar and page, instead of the darker `--l-bg-deep`.
+  - New `src/lib/ascii-gradient.js` (the Commit mesh as a ramp of mono characters) and `src/components/home/AsciiBackdrop.jsx`: a fixed canvas behind the redesigned app pages, drawn once and redrawn only on resize. `HomeShell` mounts it; the rail and content sit above it on `z-10`, and cards stay opaque.
+  - Landing is unchanged; it keeps its rain.
+- **Guard:** `scripts/contracts/matte-surfaces.test.mjs` fails on any backdrop blur or `backdrop-filter` in `src`, a translucent or blurred `.glass*` class, or a see-through redesigned header, repo toolbar or landing pill.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 744/744 after round 2 (742/742 before); `npm run build` passed after round 2 (2026-11-28).
+- **Browser:** next dev on :3120 with Go on :8787 and the local `.env.local`, signed out. Computed `backdrop-filter` was none on every element of /, /home, /about and /trending; the headers are solid; the landing pills are `#151b23`.
+- **Not run:** signed-in pages; a 375px check.
+- **Next:** the Git Agent merges `claude/matte-surfaces` into `redesign/integration` (`--no-ff`). The design system's "glass pill" wording should change to "matte pill", and it should record the ASCII background.
 
 ## Handoff: BUG-073 redesign findings from REDESIGN-CHECK-001 (Claude Code, 2026-11-08)
 

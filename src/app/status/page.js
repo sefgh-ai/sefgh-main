@@ -107,7 +107,7 @@ export default function StatusPage() {
           {metrics.map((metric) => (
             <div
               key={metric.label}
-              className="p-4 rounded-xl border border-border bg-card/70 backdrop-blur"
+              className="p-4 rounded-xl border border-border bg-card"
             >
               <p className="text-sm text-muted-foreground">{metric.label}</p>
               <div className="flex items-baseline gap-2 mt-2">

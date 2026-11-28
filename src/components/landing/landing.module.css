@@ -220,9 +220,8 @@
 .band {
   transform: rotate(-2deg);
   border-block: 1px solid var(--l-line);
-  /* Solid enough to read without backdrop-filter, which re-blurred on every
-     frame of the aurora animation behind it. */
-  background: rgba(13, 17, 23, 0.9);
+  /* Matte: an opaque band, nothing shows through (MATTE-001). */
+  background: var(--l-bg);
   box-shadow: 0 20px 50px -20px #000;
 }
 .track {
@@ -248,13 +247,10 @@
   gap: 10px;
   border-radius: 999px;
   color: var(--l-muted);
-  background: linear-gradient(145deg, rgba(230, 237, 243, 0.05), rgba(230, 237, 243, 0.01));
-  border: 1px solid rgba(230, 237, 243, 0.09);
-  box-shadow:
-    0 10px 30px -10px rgba(1, 4, 9, 0.6),
-    inset 0 1px 1px rgba(230, 237, 243, 0.1);
-  /* No backdrop-filter: a dozen blurred pills over the animated aurora cost a
-     re-blur per pill per frame. */
+  /* Matte pill (MATTE-001): one solid surface and a plain border, no
+     see-through gradient, highlight edge or blur. */
+  background: var(--l-surface);
+  border: 1px solid var(--l-line);
   transition:
     transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.3s ease,
@@ -264,8 +260,8 @@
 .pill:hover,
 .pill:focus-visible {
   color: var(--l-ink);
-  border-color: rgba(230, 237, 243, 0.2);
-  background: linear-gradient(145deg, rgba(230, 237, 243, 0.09), rgba(230, 237, 243, 0.02));
+  border-color: var(--l-muted);
+  background: var(--l-surface-2, #1c2330);
 }
 .pillGo {
   background: var(--l-accent);
