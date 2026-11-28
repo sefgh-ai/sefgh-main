@@ -183,6 +183,8 @@ export default function StarredPage() {
                             language: item.repo_data?.language || "",
                             html_url: `https://github.com/${item.repo_full_name}`,
                             topics: item.repo_data?.topics || [],
+                            // Stored with the star; without it the card showed "Updated NaN years ago" (R-225).
+                            updated_at: item.repo_data?.updated_at || null,
                           }}
                         />
                         <Button

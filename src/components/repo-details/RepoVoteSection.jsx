@@ -112,6 +112,8 @@ export function RepoVoteSection({ repoFullName, initialVotes, userVote }) {
         size="sm"
         onClick={() => handleVote('upvote')}
         disabled={isVoting}
+        aria-label="Upvote"
+        aria-pressed={currentVote === 'upvote'}
         className={cn(
           "flex items-center gap-1 transition-colors",
           currentVote === 'upvote' 
@@ -140,6 +142,8 @@ export function RepoVoteSection({ repoFullName, initialVotes, userVote }) {
         size="sm"
         onClick={() => handleVote('downvote')}
         disabled={isVoting}
+        aria-label="Downvote"
+        aria-pressed={currentVote === 'downvote'}
         className={cn(
           "flex items-center gap-1 transition-colors",
           currentVote === 'downvote' 
