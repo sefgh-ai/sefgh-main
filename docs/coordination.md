@@ -106,11 +106,34 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released MERGE-CHECK-002 on `claude/merge-check-002` (committed, docs only); target `redesign/integration`, never `main`.
-- **Background (owner, 2026-12-04):** the owner does not like the ASCII background (MATTE-001) and will choose a replacement later. It stays in place until then; do not build new pages around it.
-- **Redesign branch (owner, 2026-11-07):** all redesign work collects on `redesign/integration` (cut from `main`), never on `main`, with merge commits so the history stays. See AGENTS.md "Redesign integration branch and deploy hold". `claude/home-redesign` (HOME-001, SEARCH-001, DEPLOY-HOLD-001, REDESIGN-BRANCH-001) is to be merged into `redesign/integration`, not into `main`.
-- **Deploys on hold (owner, 2026-11-07):** `vercel.json` sets `git.deploymentEnabled` to false for `main` and `redesign/integration`. Neither branch creates Vercel deployments. Agents do not deploy and do not remove this hold; only the owner lifts it, when the redesign is finished and the old UI is retired. Merged ICON-001, LANDING-001 (PR #3), SESSION-HOOK-001 (PR #6), and GIT-PR-001/002 (PR #4) into main.
-- **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+- **Active writer:** none. CHAT-001 handed off; see its handoff record below.
+
+## Handoff: CHAT-001 AI Chat redesign (Claude Code, 2026-12-04)
+
+- **Status:** implementation complete, uncommitted until this record's commit; not reviewed; not deployed. Resumed from this task's own paused checkpoint (writer flag reclaimed after `--status` showed it released).
+- **Owner picks:** C1 (collapsible sidebar like the desktop app), W1, M2, R2, I2, S1 with the desktop app's canvas motion. Recorded in the design system's Chat page cards and `project/chat.md`.
+- **Branch and base:** worktree `.claude/worktrees/chat-redesign`, branch `claude/chat-redesign` from `redesign/integration` `069badd`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/chat-page/`: ChatView (page logic on the existing chat hooks), ChatSidebar (C1), ChatMessages with RepoTable and ChatWelcome (M2, R2, W1), ChatComposer (I2), ChatPanel (S1), `chat.module.css` (motion, reduced motion).
+  - New `src/lib/chat/chat-view.js` (conversation titles and date groups).
+  - `src/app/chat/page.js` is a server wrapper; `NAV` exported from `src/components/home/HomeShell.jsx`; `/chat` added to `src/components/navigation/DynamicIslandNav.jsx`.
+  - `src/components/Canvas.jsx`: the close X is named "Close canvas" (R-235).
+  - Guards: new `scripts/contracts/chat-page.test.mjs`; `chat-conversation-load.test.mjs` reads `openConversation` from ChatView.
+  - `docs/bug-register.md`: R-235.
+- **Fixed during the browser check:**
+  - Portal menus (+ menu, chat options, account) were transparent because they render outside the `--l-*` tokens; they use literal Commit colours.
+  - Collapsed rail clipped its icons at the left edge: labels hidden only by opacity kept their width. Collapsed labels are now `position: absolute` and the sidebar clips overflow. Guarded.
+  - The closed canvas kept a 1px border line at the right edge; the border is only on the open panel. Guarded.
+  - R-235, the unnamed canvas close button. Guarded.
+- **Checks (Claude Code, final code):** `npm run lint` clean; `npm run test:contracts` 767/767; `npm run build` passed (run with `.env.local` loaded into the process; without it, prerendering `/about` stops on missing Supabase env, as in any worktree without `.env.local`).
+- **Browser (owner's Chrome, signed in by the owner, next dev :3000 with the Go API and `.env.local`):**
+  - New-chat screen renders; sidebar animates 264 ↔ 72px and remembers the choice; collapsed icons are 27px from both rail edges with no horizontal overflow.
+  - + menu opens upward and is solid; Open canvas slides the panel to about 45% (828px at 1536) while the sidebar steps aside; Close canvas hides it (`aria-hidden`, 0px) and the sidebar returns to the stored width.
+  - Phone layout (502px viewport, Chrome's narrowest window): no horizontal scroll; ☰ "Open chats" opens a 284px "Chats" dialog with focus inside; Escape closes it.
+- **Not checked:**
+  - Sending a message, the repo table (R2) and its Open action, and the streamed answer: the owner's account has no chats, sending would create one, and the local Go API logged that the AI provider has no default model (`SEFGH_AI_MODEL` unset). The send path reuses the old hooks unchanged and is covered by the guards, not by a browser run.
+  - A true 375px viewport (Chrome would not go below 502px).
+- **Next:** owner review of `/chat`; with `SEFGH_AI_MODEL` set locally, send one test message and check the repo table and Open, then delete that chat.
 
 ## Handoff: MERGE-CHECK-002 merge and local check of MATTE-001, BUG-074, BUG-075, PROFILE-001 (Claude Code, 2026-12-04)
 

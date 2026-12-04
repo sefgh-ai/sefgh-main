@@ -23,7 +23,7 @@ import { useStoredChoice } from "@/hooks/home/useStoredChoice";
 import AsciiBackdrop from "./AsciiBackdrop";
 import styles from "./home.module.css";
 
-const NAV = [
+export const NAV = [
   { href: "/home", label: "Home", Icon: HouseIcon },
   { href: "/search", label: "Search", Icon: MagnifyingGlassIcon },
   { href: "/chat", label: "AI Chat", Icon: ChatCircleIcon },
