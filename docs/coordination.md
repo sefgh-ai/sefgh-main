@@ -106,7 +106,7 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. CHAT-001 handed off; see its handoff record below.
+- **Active writer:** none. CHAT-001 and its R-236 fix handed off; see the CHAT-001 handoff record below.
 
 ## Handoff: CHAT-001 AI Chat redesign (Claude Code, 2026-12-04)
 
@@ -134,8 +134,13 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
   - Works: a send creates and names the conversation, lists it under Today and shows the user message; the pending state shows "Scout is digging…" with the caret and a spinner on Send; reopening the chat from the sidebar loads its messages; Delete removes it.
   - No answer came back, for reasons outside the page: (1) without `SEFGH_GO_ROUTES=ai-chat`, `/api/ai/chat` is the Next.js handler, which calls GitHub Models at models.inference.ai.azure.com, and that host did not resolve here (ENOTFOUND); (2) through Go with OpenRouter, `nvidia/nemotron-3-ultra-550b-a55b:free` hit Go's deadline and `google/gemma-4-31b-it:free` returned 429. The model and route settings were set on the local process only, not in any file.
   - Found: R-236, a failed send leaves the message with no answer, no inline error and no retry (existing hook, not new in CHAT-001).
+- **R-236 fix (Claude Code, 2026-12-05, owner chose "restore to composer"):** `handleSend` in `src/hooks/chat/useChatMessages.js` now undoes a send that gets no answer: the saved user message is deleted (`deleteMessage`) and taken off the screen, and its text goes back in the composer unless something new was typed meanwhile. The toast says the message is back in the box. A send that was answered is never rolled back; a user message that was never saved is not deleted.
+  - Guards: new `scripts/contracts/chat-failed-send.test.mjs` (provider error, network failure, text typed meanwhile, unsaved message, answered send); `chat-empty-reply.test.mjs` now expects an empty reply on send to remove the user message; `chat-stub-loader.mjs` setters report their calls.
+  - Checks: `npm run lint` clean; `npm run test:contracts` 772/772; `npm run build` passed (with `.env.local` loaded).
+  - Browser (owner's Chrome, :3000, chat on the Next.js handler, whose GitHub Models host does not resolve here, so every send fails): after a send, the message is gone, the box holds the text again and the welcome screen shows; after a reload the reopened chat has no messages, so the delete reached the database. The test chat was then deleted ("Conversation deleted", back to "No chats yet").
+  - A failed first send keeps the (empty, named) conversation selected, so sending again goes to the same chat rather than creating a second one.
 - **Not checked:** the streamed answer, the repo table (R2) and its Open action (no AI answer could be obtained); a true 375px viewport (Chrome would not go below 502px).
-- **Next:** owner review of `/chat`. With a working AI provider (a paid or less busy model in `SEFGH_AI_MODEL`, and `SEFGH_GO_ROUTES` including `ai-chat`), check one answer, the repo table and Open. R-236 is a separate bounded fix.
+- **Next:** owner review of `/chat`. With a working AI provider (a paid or less busy model in `SEFGH_AI_MODEL`, and `SEFGH_GO_ROUTES` including `ai-chat`), check one answer, the repo table and Open. R-236 is fixed (see above).
 
 ## Handoff: MERGE-CHECK-002 merge and local check of MATTE-001, BUG-074, BUG-075, PROFILE-001 (Claude Code, 2026-12-04)
 
