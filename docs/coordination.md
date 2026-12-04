@@ -106,7 +106,27 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. CHAT-001 and its R-236 fix handed off; see the CHAT-001 handoff record below.
+- **Active writer:** none. PLAYGROUND-001 handed off; see its handoff record below.
+
+## Handoff: PLAYGROUND-001 API Playground redesign (Claude Code, 2026-12-05)
+
+- **Status:** implementation complete; not reviewed; not deployed. Owner picks L1 (Console) and T1 (Split request tester), 2026-12-05, recorded in the Design System (`project/playground.md`, Playground page cards; the unchosen option cards are removed).
+- **Branch and base:** `claude/playground-redesign` from `redesign/integration` `6bda1e0` (after PR #9 merged CHAT-001), in the reused worktree `.claude/worktrees/chat-redesign` (one redesign worktree at a time). Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/playground-page/PlaygroundView.jsx` (Home shell, L1 section list or a chip strip on phones, one section at a time, section kept in the URL hash, restyled signed-out view) and `playground.module.css` (a Playground-scoped bridge that points the shadcn HSL variables at the Commit colours, plus the console styles).
+  - New `src/lib/playground/sections.js` (sections, V1 sections, `sectionFromHash`).
+  - `src/app/playground/page.js` is a server wrapper with the Commit fonts.
+  - `src/components/playground/TestingTab.jsx`: T1 layout (request line on top, request and code on the left, response on the right); state, `sendRequest`, the `api_logs` insert and the snippet generators are unchanged except the R-237 guard.
+  - `UsageTab.jsx`, `MonitoringTab.jsx`: duplicate titles removed, controls right-aligned; `ApiKeysTab`, `LimitsTab`, `MonitoringTab`, `UsageTab`: stock Tailwind and chart colours mapped to Commit green, red, amber, blue, purple. Data code untouched.
+  - `src/components/navigation/DynamicIslandNav.jsx`: hidden on `/playground`. `src/components/NotificationBell.jsx`: accessible name (R-239).
+  - V1 keys flow: still behind exactly `NEXT_PUBLIC_SEFGH_KEYS_V1 === "1"`; with it on, the console shows one section with `V1Playground`.
+  - Guard `scripts/contracts/playground-page.test.mjs` (10 tests). `docs/bug-register.md`: R-237, R-238, R-239.
+  - Left for the redesign clean-up: `PlaygroundHeader.jsx` and `src/lib/utils/playground/tabConfig.js` are no longer used.
+- **Bugs fixed on the way:** R-237 invalid headers JSON crashed the page while rendering the JavaScript snippet; R-238 Monitoring showed a made-up "99.9%" uptime with no requests; R-239 the shared top bar's bell had no accessible name.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 782/782; `npm run build` passed (with `.env.local` loaded).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API and `.env.local`):** all five sections open from the list and the hash follows (`#test`, `#limits`, `#monitoring` reloads to Monitoring); real data shows (no keys yet, empty usage and log, default limits); no island nav; the section list has the page background; phone layout (502px, Chrome's narrowest) shows the chip strip with no horizontal scroll; uptime shows "—"; the bell reads "Notifications". In the built-in browser (signed out), `/playground` redirects to `/login?returnTo=%2Fplayground`, as before, so the signed-out view is a fallback that is not normally reached.
+- **Not checked:** Send in the tester (it writes a row to the owner's `api_logs`), Create key and revoke (they change the owner's keys), saving Limits, the V1 flow with the flag on, a true 375px viewport.
+- **Next:** owner review of `/playground`; then PR into `redesign/integration`. Remaining old pages: Starred, History, Settings, Notifications, auth and share pages.
 
 ## Handoff: CHAT-001 AI Chat redesign (Claude Code, 2026-12-04)
 

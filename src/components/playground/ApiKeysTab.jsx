@@ -219,7 +219,7 @@ export default function ApiKeysTab({ userId }) {
                             onClick={() => copyToClipboard(key.key, key.id)}
                           >
                             {copiedKey === key.id ? (
-                              <CheckCircleIcon className="h-4 w-4 text-green-500" />
+                              <CheckCircleIcon className="h-4 w-4 text-[#3fb950]" />
                             ) : (
                               <CopyIcon className="h-4 w-4" />
                             )}

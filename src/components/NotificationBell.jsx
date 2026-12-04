@@ -173,9 +173,10 @@ export function NotificationBell() {
           variant="ghost"
           size="icon"
           onClick={handleBellClick}
+          aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
           className="relative h-10 w-10 rounded-xl hover:glow-border-cyan transition-all"
         >
-          <BellIcon className="h-5 w-5" />
+          <BellIcon className="h-5 w-5" aria-hidden="true" />
           {unreadCount > 0 && (
             <Badge
               variant="destructive"
