@@ -17,6 +17,7 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     pathname === "/search" ||
     pathname === "/chat" ||
     pathname === "/trending" ||
+    pathname === "/profile" ||
     pathname === "/playground" ||
     pathname === "/submissions" ||
     // REPO-001: the redesigned repository page has the app rail and its own
