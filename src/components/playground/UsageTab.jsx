@@ -8,7 +8,7 @@ import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, L
 import { TrendUpIcon, PulseIcon, ClockIcon, CurrencyDollarIcon } from '@phosphor-icons/react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
+const COLORS = ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#a371f7'];
 
 const processUsageByDay = (logs, days) => {
   const dayMap = {};
@@ -126,8 +126,8 @@ export default function UsageTab({ userId }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Usage Analytics</h2>
+      <div className="flex justify-end items-center">
+
         <Select value={timeRange} onValueChange={setTimeRange}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Select time range" />
@@ -203,9 +203,9 @@ export default function UsageTab({ userId }) {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="requests" stroke="#8884d8" strokeWidth={2} name="Total" />
-                <Line type="monotone" dataKey="success" stroke="#82ca9d" strokeWidth={2} name="Success" />
-                <Line type="monotone" dataKey="errors" stroke="#ff8042" strokeWidth={2} name="Errors" />
+                <Line type="monotone" dataKey="requests" stroke="#a371f7" strokeWidth={2} name="Total" />
+                <Line type="monotone" dataKey="success" stroke="#3fb950" strokeWidth={2} name="Success" />
+                <Line type="monotone" dataKey="errors" stroke="#f85149" strokeWidth={2} name="Errors" />
               </LineChart>
             </ResponsiveContainer>
           ) : (
@@ -234,7 +234,7 @@ export default function UsageTab({ userId }) {
                     labelLine={false}
                     label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                     outerRadius={80}
-                    fill="#8884d8"
+                    fill="#a371f7"
                     dataKey="value"
                   >
                     {endpointUsage.map((entry, index) => (
@@ -267,8 +267,8 @@ export default function UsageTab({ userId }) {
                   <YAxis />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="success" fill="#82ca9d" name="Success" />
-                  <Bar dataKey="errors" fill="#ff8042" name="Errors" />
+                  <Bar dataKey="success" fill="#3fb950" name="Success" />
+                  <Bar dataKey="errors" fill="#f85149" name="Errors" />
                 </BarChart>
               </ResponsiveContainer>
             ) : (

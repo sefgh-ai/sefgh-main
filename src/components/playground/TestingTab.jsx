@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { createClient } from '@/lib/supabase/client';
@@ -154,9 +153,15 @@ export default function TestingTab({ userId }) {
     let code = `fetch('${endpoint}', {\n  method: '${method}',\n  headers: ${headers}`;
     
     if (selectedKey) {
-      const parsedHeaders = JSON.parse(headers);
-      parsedHeaders['Authorization'] = `Bearer ${selectedKey}`;
-      code = `fetch('${endpoint}', {\n  method: '${method}',\n  headers: ${JSON.stringify(parsedHeaders, null, 2)}`;
+      // R-237: invalid JSON in the Headers box used to throw here, during
+      // render, and take the whole page down. The snippet keeps the raw text.
+      try {
+        const parsedHeaders = JSON.parse(headers);
+        parsedHeaders['Authorization'] = `Bearer ${selectedKey}`;
+        code = `fetch('${endpoint}', {\n  method: '${method}',\n  headers: ${JSON.stringify(parsedHeaders, null, 2)}`;
+      } catch {
+        // Leave `code` with the headers as typed.
+      }
     }
 
     if (method !== 'GET' && body) {
@@ -198,197 +203,177 @@ export default function TestingTab({ userId }) {
     setTimeout(() => setCopiedCode(false), 2000);
   };
 
+  // T1 (PLAYGROUND-001): the request line across the top, then the request
+  // (headers, body, code) on the left and the response on the right.
+  const snippets = [
+    ['curl', 'cURL', generateCurlCommand],
+    ['javascript', 'JavaScript', generateJavaScriptCode],
+    ['python', 'Python', generatePythonCode],
+  ];
+  const hasBody = method !== 'GET' && method !== 'HEAD';
+  const ok = response && response.status >= 200 && response.status < 300;
+  const pane = 'rounded-[10px] border border-border bg-[#010409] p-4 font-mono text-[13px] leading-relaxed overflow-auto';
+
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>API Request Tester</CardTitle>
-          <CardDescription>Test your API endpoints in real-time</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* API Key Selection */}
-          {apiKeys.length > 0 && (
-            <div className="space-y-2">
-              <Label>API Key</Label>
-              <Select value={selectedKey} onValueChange={setSelectedKey}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select an API key" />
-                </SelectTrigger>
-                <SelectContent>
-                  {apiKeys.map((key) => (
-                    <SelectItem key={key.id} value={key.key}>
-                      {key.name} ({key.key.substring(0, 12)}...)
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+    <div className="space-y-4">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Select value={method} onValueChange={setMethod}>
+          <SelectTrigger className="font-mono font-semibold text-[#3fb950] sm:w-[110px]" aria-label="Method">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="GET">GET</SelectItem>
+            <SelectItem value="POST">POST</SelectItem>
+            <SelectItem value="PUT">PUT</SelectItem>
+            <SelectItem value="PATCH">PATCH</SelectItem>
+            <SelectItem value="DELETE">DELETE</SelectItem>
+          </SelectContent>
+        </Select>
+        <Input
+          placeholder="https://api.example.com/endpoint"
+          aria-label="Request URL"
+          value={endpoint}
+          onChange={(e) => setEndpoint(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && endpoint && !loading && sendRequest()}
+          className="flex-1 font-mono"
+        />
+        {apiKeys.length > 0 && (
+          <Select value={selectedKey} onValueChange={setSelectedKey}>
+            <SelectTrigger className="sm:w-[240px]" aria-label="API key">
+              <SelectValue placeholder="Select an API key" />
+            </SelectTrigger>
+            <SelectContent>
+              {apiKeys.map((key) => (
+                <SelectItem key={key.id} value={key.key}>
+                  {key.name} ({key.key.substring(0, 12)}...)
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        <Button onClick={sendRequest} disabled={loading || !endpoint}>
+          <PaperPlaneRightIcon className="h-4 w-4 mr-2" aria-hidden="true" />
+          {loading ? 'Sending...' : 'Send'}
+        </Button>
+      </div>
+      {apiKeys.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          No active API keys yet, so requests go unsigned. Create one under API keys.
+        </p>
+      )}
 
-          {/* Method and Endpoint */}
-          <div className="flex gap-2">
-            <Select value={method} onValueChange={setMethod}>
-              <SelectTrigger className="w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="GET">GET</SelectItem>
-                <SelectItem value="POST">POST</SelectItem>
-                <SelectItem value="PUT">PUT</SelectItem>
-                <SelectItem value="PATCH">PATCH</SelectItem>
-                <SelectItem value="DELETE">DELETE</SelectItem>
-              </SelectContent>
-            </Select>
-            <Input
-              placeholder="https://api.example.com/endpoint"
-              value={endpoint}
-              onChange={(e) => setEndpoint(e.target.value)}
-              className="flex-1"
-            />
-            <Button onClick={sendRequest} disabled={loading || !endpoint}>
-              <PaperPlaneRightIcon className="h-4 w-4 mr-2" />
-              {loading ? 'Sending...' : 'Send'}
-            </Button>
-          </div>
-
-          {/* Headers */}
-          <div className="space-y-2">
-            <Label>Headers (JSON)</Label>
-            <Textarea
-              value={headers}
-              onChange={(e) => setHeaders(e.target.value)}
-              className="font-mono text-sm"
-              rows={4}
-            />
-          </div>
-
-          {/* Body */}
-          {method !== 'GET' && method !== 'HEAD' && (
-            <div className="space-y-2">
-              <Label>Body (JSON)</Label>
-              <Textarea
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                className="font-mono text-sm"
-                rows={6}
-              />
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Response */}
-      {response && (
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Response</CardTitle>
-              <div className="flex items-center gap-4">
-                <Badge variant={response.status >= 200 && response.status < 300 ? 'default' : 'destructive'}>
-                  {response.status} {response.statusText}
-                </Badge>
-                <span className="text-sm text-muted-foreground">{response.time}ms</span>
-                {response.size && (
-                  <span className="text-sm text-muted-foreground">{(response.size / 1024).toFixed(2)} KB</span>
-                )}
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Tabs defaultValue="body">
+          <CardContent className="space-y-5 p-4">
+            <Tabs defaultValue="headers">
               <TabsList>
-                <TabsTrigger value="body">Body</TabsTrigger>
                 <TabsTrigger value="headers">Headers</TabsTrigger>
+                <TabsTrigger value="body" disabled={!hasBody}>Body</TabsTrigger>
               </TabsList>
-              <TabsContent value="body" className="mt-4">
-                {response.error ? (
-                  <div className="p-4 bg-destructive/10 text-destructive rounded-lg">
-                    <p className="font-semibold mb-2">Error:</p>
-                    <p>{response.error}</p>
+              <TabsContent value="headers" className="mt-3">
+                <Textarea
+                  value={headers}
+                  onChange={(e) => setHeaders(e.target.value)}
+                  aria-label="Headers (JSON)"
+                  className="font-mono text-sm"
+                  rows={8}
+                />
+              </TabsContent>
+              <TabsContent value="body" className="mt-3">
+                <Textarea
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  aria-label="Body (JSON)"
+                  className="font-mono text-sm"
+                  rows={8}
+                />
+              </TabsContent>
+            </Tabs>
+            {!hasBody && <p className="-mt-2 text-xs text-muted-foreground">{method} requests have no body.</p>}
+
+            <Tabs defaultValue="curl">
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-muted-foreground">Code</span>
+                <TabsList className="ml-auto">
+                  {snippets.map(([value, label]) => (
+                    <TabsTrigger key={value} value={value}>{label}</TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
+              {snippets.map(([value, label, make]) => (
+                <TabsContent key={value} value={value} className="mt-3">
+                  <div className="relative">
+                    <pre className={pane}>
+                      <code>{make()}</code>
+                    </pre>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="absolute top-2 right-2"
+                      aria-label={`Copy ${label} code`}
+                      onClick={() => copyCode(make())}
+                    >
+                      {copiedCode ? <CheckCircleIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+                    </Button>
                   </div>
-                ) : (
-                  <pre className="p-4 bg-muted rounded-lg overflow-auto max-h-96">
-                    <code className="text-sm">
-                      {typeof response.data === 'string' 
-                        ? response.data 
-                        : JSON.stringify(response.data, null, 2)}
-                    </code>
-                  </pre>
-                )}
-              </TabsContent>
-              <TabsContent value="headers" className="mt-4">
-                <pre className="p-4 bg-muted rounded-lg overflow-auto">
-                  <code className="text-sm">
-                    {JSON.stringify(response.headers, null, 2)}
-                  </code>
-                </pre>
-              </TabsContent>
+                </TabsContent>
+              ))}
             </Tabs>
           </CardContent>
         </Card>
-      )}
 
-      {/* Code Examples */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Code Examples</CardTitle>
-          <CardDescription>Copy code snippets for your application</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="curl">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="curl">cURL</TabsTrigger>
-              <TabsTrigger value="javascript">JavaScript</TabsTrigger>
-              <TabsTrigger value="python">Python</TabsTrigger>
-            </TabsList>
-            <TabsContent value="curl" className="mt-4">
-              <div className="relative">
-                <pre className="p-4 bg-muted rounded-lg overflow-auto">
-                  <code className="text-sm">{generateCurlCommand()}</code>
-                </pre>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute top-2 right-2"
-                  onClick={() => copyCode(generateCurlCommand())}
-                >
-                  {copiedCode ? <CheckCircleIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
-                </Button>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-muted-foreground">Response</span>
+              {response && (
+                <span className="ml-auto flex items-center gap-3">
+                  <Badge variant={ok ? 'default' : 'destructive'}>
+                    {response.status} {response.statusText}
+                  </Badge>
+                  <span className="font-mono text-xs text-muted-foreground">{response.time} ms</span>
+                  {response.size && (
+                    <span className="font-mono text-xs text-muted-foreground">{(response.size / 1024).toFixed(2)} KB</span>
+                  )}
+                </span>
+              )}
+            </div>
+            {!response ? (
+              <div className={`${pane} mt-3 grid min-h-[320px] place-items-center text-center font-sans text-sm text-muted-foreground`}>
+                {loading ? 'Waiting for the response…' : 'Send a request to see the response here.'}
               </div>
-            </TabsContent>
-            <TabsContent value="javascript" className="mt-4">
-              <div className="relative">
-                <pre className="p-4 bg-muted rounded-lg overflow-auto">
-                  <code className="text-sm">{generateJavaScriptCode()}</code>
-                </pre>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute top-2 right-2"
-                  onClick={() => copyCode(generateJavaScriptCode())}
-                >
-                  {copiedCode ? <CheckCircleIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
-                </Button>
-              </div>
-            </TabsContent>
-            <TabsContent value="python" className="mt-4">
-              <div className="relative">
-                <pre className="p-4 bg-muted rounded-lg overflow-auto">
-                  <code className="text-sm">{generatePythonCode()}</code>
-                </pre>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute top-2 right-2"
-                  onClick={() => copyCode(generatePythonCode())}
-                >
-                  {copiedCode ? <CheckCircleIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
-                </Button>
-              </div>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+            ) : (
+              <Tabs defaultValue="body" className="mt-3">
+                <TabsList>
+                  <TabsTrigger value="body">Body</TabsTrigger>
+                  <TabsTrigger value="headers">Headers</TabsTrigger>
+                </TabsList>
+                <TabsContent value="body" className="mt-3">
+                  {response.error ? (
+                    <div className="rounded-[10px] bg-destructive/10 p-4 text-destructive" role="alert">
+                      <p className="mb-2 font-semibold">Error:</p>
+                      <p>{response.error}</p>
+                    </div>
+                  ) : (
+                    <pre className={`${pane} max-h-[560px]`}>
+                      <code>
+                        {typeof response.data === 'string'
+                          ? response.data
+                          : JSON.stringify(response.data, null, 2)}
+                      </code>
+                    </pre>
+                  )}
+                </TabsContent>
+                <TabsContent value="headers" className="mt-3">
+                  <pre className={`${pane} max-h-[560px]`}>
+                    <code>{JSON.stringify(response.headers, null, 2)}</code>
+                  </pre>
+                </TabsContent>
+              </Tabs>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

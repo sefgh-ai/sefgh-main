@@ -1,0 +1,101 @@
+/*
+ * API Playground (PLAYGROUND-001) on the owner's picks L1 (console) and T1
+ * (split request tester).
+ *
+ * The section components are built from shadcn primitives, which read the
+ * global zinc/blue HSL variables. This bridge points those variables at the
+ * Commit colours inside the Playground only, so every Card, Button, Input,
+ * Select and Tabs matches the redesign without touching their data code.
+ * Each value is the Commit hex in shadcn's "H S% L%" form.
+ */
+.bridge {
+  --background: 216 28% 7%; /* #0d1117 */
+  --foreground: 208 36% 93%; /* #e6edf3 */
+  --card: 214 25% 11%; /* #151b23 */
+  --card-foreground: 208 36% 93%;
+  --popover: 214 25% 11%;
+  --popover-foreground: 208 36% 93%;
+  --primary: 131 59% 33%; /* #238636 */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 219 26% 15%; /* #1c2330 */
+  --secondary-foreground: 208 36% 93%;
+  --muted: 219 26% 15%;
+  --muted-foreground: 214 7% 60%; /* #9198a1 */
+  --accent: 219 26% 15%;
+  --accent-foreground: 208 36% 93%;
+  --destructive: 3 93% 63%; /* #f85149 */
+  --destructive-foreground: 0 0% 100%;
+  --border: 212 12% 21%; /* #30363d */
+  --input: 212 12% 21%;
+  --ring: 212 100% 67%; /* #58a6ff */
+  --radius: 0.75rem; /* 12px cards; controls use radius - 2/4px */
+}
+
+/* L1: the section list down the left of the console. */
+.sectionNav {
+  width: 232px;
+  flex: none;
+}
+.sectionLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  width: 100%;
+  padding: 0 10px;
+  border-radius: var(--l-radius-sm);
+  color: var(--l-muted);
+  font-size: 14px;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.sectionLink:hover {
+  color: var(--l-ink);
+  background: rgba(230, 237, 243, 0.04);
+}
+.sectionOn {
+  background: var(--l-surface);
+  color: var(--l-ink);
+  box-shadow: inset 2px 0 0 var(--l-green);
+}
+
+/* Phones and small tablets: the list becomes a strip of chips. */
+.sectionStrip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sectionStrip::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  flex: none;
+  border: 1px solid var(--l-line);
+  border-radius: 999px;
+  color: var(--l-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.chipOn {
+  color: var(--l-ink);
+  border-color: rgba(63, 185, 80, 0.55);
+  background: rgba(63, 185, 80, 0.1);
+}
+
+/* T1: request and response panes. */
+.code {
+  background: var(--l-bg-deep);
+  border: 1px solid var(--l-line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow: auto;
+  white-space: pre;
+}
