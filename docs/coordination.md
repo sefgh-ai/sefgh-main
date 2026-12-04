@@ -130,10 +130,12 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
   - New-chat screen renders; sidebar animates 264 ↔ 72px and remembers the choice; collapsed icons are 27px from both rail edges with no horizontal overflow.
   - + menu opens upward and is solid; Open canvas slides the panel to about 45% (828px at 1536) while the sidebar steps aside; Close canvas hides it (`aria-hidden`, 0px) and the sidebar returns to the stored width.
   - Phone layout (502px viewport, Chrome's narrowest window): no horizontal scroll; ☰ "Open chats" opens a 284px "Chats" dialog with focus inside; Escape closes it.
-- **Not checked:**
-  - Sending a message, the repo table (R2) and its Open action, and the streamed answer: the owner's account has no chats, sending would create one, and the local Go API logged that the AI provider has no default model (`SEFGH_AI_MODEL` unset). The send path reuses the old hooks unchanged and is covered by the guards, not by a browser run.
-  - A true 375px viewport (Chrome would not go below 502px).
-- **Next:** owner review of `/chat`; with `SEFGH_AI_MODEL` set locally, send one test message and check the repo table and Open, then delete that chat.
+- **Send test (owner approved, 2026-12-04, Claude Code):** one test chat in the owner's account, three sends, then deleted through the page's own Delete ("Conversation deleted"; the account is back to "No chats yet").
+  - Works: a send creates and names the conversation, lists it under Today and shows the user message; the pending state shows "Scout is digging…" with the caret and a spinner on Send; reopening the chat from the sidebar loads its messages; Delete removes it.
+  - No answer came back, for reasons outside the page: (1) without `SEFGH_GO_ROUTES=ai-chat`, `/api/ai/chat` is the Next.js handler, which calls GitHub Models at models.inference.ai.azure.com, and that host did not resolve here (ENOTFOUND); (2) through Go with OpenRouter, `nvidia/nemotron-3-ultra-550b-a55b:free` hit Go's deadline and `google/gemma-4-31b-it:free` returned 429. The model and route settings were set on the local process only, not in any file.
+  - Found: R-236, a failed send leaves the message with no answer, no inline error and no retry (existing hook, not new in CHAT-001).
+- **Not checked:** the streamed answer, the repo table (R2) and its Open action (no AI answer could be obtained); a true 375px viewport (Chrome would not go below 502px).
+- **Next:** owner review of `/chat`. With a working AI provider (a paid or less busy model in `SEFGH_AI_MODEL`, and `SEFGH_GO_ROUTES` including `ai-chat`), check one answer, the repo table and Open. R-236 is a separate bounded fix.
 
 ## Handoff: MERGE-CHECK-002 merge and local check of MATTE-001, BUG-074, BUG-075, PROFILE-001 (Claude Code, 2026-12-04)
 
