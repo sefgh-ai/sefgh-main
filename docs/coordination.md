@@ -106,10 +106,33 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released PROFILE-001 on `claude/profile-redesign` (committed); target `redesign/integration`, never `main`.
+- **Active writer:** none. Claude Code released MERGE-CHECK-002 on `claude/merge-check-002` (committed, docs only); target `redesign/integration`, never `main`.
+- **Background (owner, 2026-12-04):** the owner does not like the ASCII background (MATTE-001) and will choose a replacement later. It stays in place until then; do not build new pages around it.
 - **Redesign branch (owner, 2026-11-07):** all redesign work collects on `redesign/integration` (cut from `main`), never on `main`, with merge commits so the history stays. See AGENTS.md "Redesign integration branch and deploy hold". `claude/home-redesign` (HOME-001, SEARCH-001, DEPLOY-HOLD-001, REDESIGN-BRANCH-001) is to be merged into `redesign/integration`, not into `main`.
 - **Deploys on hold (owner, 2026-11-07):** `vercel.json` sets `git.deploymentEnabled` to false for `main` and `redesign/integration`. Neither branch creates Vercel deployments. Agents do not deploy and do not remove this hold; only the owner lifts it, when the redesign is finished and the old UI is retired. Merged ICON-001, LANDING-001 (PR #3), SESSION-HOOK-001 (PR #6), and GIT-PR-001/002 (PR #4) into main.
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: MERGE-CHECK-002 merge and local check of MATTE-001, BUG-074, BUG-075, PROFILE-001 (Claude Code, 2026-12-04)
+
+- **Merges (owner's instruction, 2026-12-04):** into `redesign/integration` with `--no-ff`, in order: `claude/matte-surfaces` → `909c4a1`, `claude/redesign-bugfix-002` → `7da1e15`, `claude/profile-redesign` → `76c7fef`. No conflicts. Not pushed. Nothing was merged into `main`.
+- **Worktree:** `.claude/worktrees/matte-surfaces` was removed (`git worktree remove`; leftover long-path files deleted). The task branches are kept. This record is on `claude/merge-check-002` (docs only, from `76c7fef`) because the session's edit guard blocks editing the main checkout.
+- **Checked on the merged branch:** next dev on :3000 from the main checkout, with the Go API and `.env.local`, in the owner's Chrome signed in by the owner. Landing was checked signed out in the built-in browser.
+  - R-224: `/search?q=react` reads "language: React", not R.
+  - R-227: with the TypeScript filter, page 2 sets aria-current to 2 and shows the pending state while loading.
+  - R-228: README Contributors links go to github.com/…/blob/HEAD/CONTRIBUTORS.md; no relative links are left.
+  - R-229: a missing repository gives "Repository Not Found".
+  - R-230: reloading `/search?q=react` restored the TypeScript chip, filtered count and page 2 with no new search request.
+  - R-231: Home "This month" shows the empty state after Latest showed rows.
+  - R-232: the Landing footer Status links to `/status`, with no sefgh.org links.
+  - R-226: the stars are "Rate N stars" and the votes are Upvote and Downvote, each with aria-pressed.
+  - R-233: with the README request forced to fail, the retry message shows and Try again loads the README.
+  - PROFILE-001: the cover, account (5 facts), activity (371-day grid, real counts) and details form render. Edit profile scrolls to the form and focuses Full name, and the island nav is hidden.
+- **Not checked:**
+  - R-225: the owner's account has no starred repositories, and starring one would change their data.
+  - The R-229 busy page against a real GitHub rate limit; it was checked with a stand-in in BUG-075.
+  - Saving a profile change or uploading a photo, to avoid changing the owner's data.
+  - 375px for the signed-in pages.
+- **Next:** the AI Chat design (owner, 2026-12-04). The background replacement is the owner's later call.
 
 ## Handoff: PROFILE-001 Profile page redesign (Claude Code, 2026-12-04)
 
