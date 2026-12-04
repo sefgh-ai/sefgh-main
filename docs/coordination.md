@@ -106,10 +106,36 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-075 on `claude/redesign-bugfix-002` (committed); target `redesign/integration`, never `main`.
+- **Active writer:** none. Claude Code released PROFILE-001 on `claude/profile-redesign` (committed); target `redesign/integration`, never `main`.
 - **Redesign branch (owner, 2026-11-07):** all redesign work collects on `redesign/integration` (cut from `main`), never on `main`, with merge commits so the history stays. See AGENTS.md "Redesign integration branch and deploy hold". `claude/home-redesign` (HOME-001, SEARCH-001, DEPLOY-HOLD-001, REDESIGN-BRANCH-001) is to be merged into `redesign/integration`, not into `main`.
 - **Deploys on hold (owner, 2026-11-07):** `vercel.json` sets `git.deploymentEnabled` to false for `main` and `redesign/integration`. Neither branch creates Vercel deployments. Agents do not deploy and do not remove this hold; only the owner lifts it, when the redesign is finished and the old UI is retired. Merged ICON-001, LANDING-001 (PR #3), SESSION-HOOK-001 (PR #6), and GIT-PR-001/002 (PR #4) into main.
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: PROFILE-001 Profile page redesign (Claude Code, 2026-12-04)
+
+- **Owner picks:** P1, E2, A1, U1, L2 (design system Profile page card, `project/profile.md`). The owner said "Build it". This replaces the paused checkpoint of 2026-11-29.
+- **Branch and base:** `claude/profile-redesign` from `claude/redesign-bugfix-002` `f797c9f`, which stacks on `claude/matte-surfaces` `08b9d88`; all three are in worktree `.claude/worktrees/matte-surfaces`. Resulting commit: the PROFILE-001 commit on this branch. Merge `claude/matte-surfaces`, then `claude/redesign-bugfix-002`, then this branch into `redesign/integration` with `--no-ff`. Never into `main`.
+- **Changed:**
+  - New `src/components/profile-page/`: ProfileView, ProfileCover (P1, an ASCII cover band through the new `AsciiPanel`), ProfileAccount (A1), ProfileActivity (U1), ProfileDetails (E2).
+  - New `src/lib/profile/profile-view.js` (safe website links, sign-in method, levels, change detection, initials) and `src/hooks/profile/useAvatarUpload.js` (the old upload checks and request without its UI).
+  - `src/lib/ascii-gradient.js`: `asciiCell` gains `gain`. `src/components/home/AsciiBackdrop.jsx` exports `drawAscii` and `AsciiPanel`.
+  - `src/app/profile/page.js` renders ProfileView. `/profile` is added to the redesigned routes in `DynamicIslandNav.jsx` and `PageWrapper.jsx`.
+- **Decisions:**
+  - The year picker is dropped, because `/api/activity` returns only the last 12 months.
+  - The 3D view reuses UsageIsometricChart.
+  - The empty graph level is `#232a34`, because GitHub's `#161b22` vanished on the card surface.
+  - The old ProfileHeader, PersonalInfoForm, AccountInfoCard, AvatarUpload and UsageContributionsCard stay until the redesign clean-up.
+- **Guards:** `scripts/contracts/profile-page.test.mjs`, 5 tests.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 761/761; `npm run build` passed with placeholder public Supabase values (one transient next/font fetch error, passed on retry).
+- **Browser (owner's Chrome, signed in by the owner, next dev on :3000 with the Go API and `.env.local`):**
+  - Signed out, /profile redirects to login.
+  - Signed in, the cover, account and activity sections and the form render with real data.
+  - After the fixes, the full year grid is visible, and the counts read "1 search" and "1 active day".
+  - Typing in Bio shows the save bar; Discard clears it. Nothing was saved to the owner's profile.
+  - 3D renders and is remembered, and switching back to 2D works.
+- **Local sign-in note:** OAuth must run on port 3000. `.env.local`'s `NEXT_PUBLIC_SITE_URL` and the Supabase redirect allow-list expect it; on 3120, Supabase fell back to the production URL.
+- **Not run:** saving a change, a real avatar upload (to avoid changing the owner's data), 375px, screen reader.
+- **Next:** the Git Agent merges in order; the checker runs "just check"; AI Chat and Playground designs follow.
 
 ## Handoff: BUG-075 R-229 GitHub unavailable is not "not found" (Claude Code, 2026-11-29)
 

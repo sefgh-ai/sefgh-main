@@ -15,9 +15,10 @@ const GLOWS = [
 
 /**
  * The character and colour for one cell, or null for an empty cell.
- * `u` and `v` are the cell's position, 0..1 across and down.
+ * `u` and `v` are the cell's position, 0..1 across and down. `gain` makes
+ * a small area (the Profile cover band) denser than the page background.
  */
-export function asciiCell(u, v) {
+export function asciiCell(u, v, gain = 1) {
   let total = 0;
   let r = 0;
   let g = 0;
@@ -31,6 +32,10 @@ export function asciiCell(u, v) {
     g += glow.rgb[1] * w;
     b += glow.rgb[2] * w;
   }
+  total *= gain;
+  r *= gain;
+  g *= gain;
+  b *= gain;
   if (total <= 0.02) return null;
   const level = Math.min(ASCII_RAMP.length - 1, Math.floor(Math.min(1, total) * ASCII_RAMP.length));
   const char = ASCII_RAMP[level];
