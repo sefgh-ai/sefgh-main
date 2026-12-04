@@ -42,7 +42,7 @@ export function UserProfileCard({ user, loading: authLoading }) {
 
   if (loading) {
     return (
-      <Card className="glass-premium border-border backdrop-blur-sm">
+      <Card className="glass-premium border-border ">
         <CardContent className="p-4">
           <div className="space-y-3 animate-pulse">
             <div className="flex items-center gap-3">
@@ -67,7 +67,7 @@ export function UserProfileCard({ user, loading: authLoading }) {
 
   if (!user) {
     return (
-      <Card className="glass-premium border-border backdrop-blur-sm">
+      <Card className="glass-premium border-border ">
         <CardContent className="p-4">
           <div className="text-center space-y-2">
             <p className="text-xs text-muted-foreground">
@@ -95,7 +95,7 @@ export function UserProfileCard({ user, loading: authLoading }) {
   const projects = stats?.projects || 0;
 
   return (
-    <Card className="glass-premium border-border backdrop-blur-sm">
+    <Card className="glass-premium border-border ">
       <CardContent className="p-4">
         <div className="space-y-3">
           <div className="flex items-center gap-3">

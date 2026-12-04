@@ -27,7 +27,7 @@ const tips = [
 
 export function SearchNavGuide() {
   return (
-    <div className="rounded-2xl border border-border bg-card/70 backdrop-blur px-4 py-3 sm:px-6 sm:py-4 mb-4">
+    <div className="rounded-2xl border border-border bg-card px-4 py-3 sm:px-6 sm:py-4 mb-4">
       <div className="flex items-start gap-3">
         <div className="mt-1 text-primary">
           <CompassIcon className="w-5 h-5" />

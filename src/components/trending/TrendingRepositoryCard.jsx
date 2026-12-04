@@ -14,7 +14,7 @@ import { StarIcon, GitForkIcon, CodeSimpleIcon } from "@phosphor-icons/react";
  */
 export const TrendingRepositoryCard = React.memo(function TrendingRepositoryCard({ repo, index, onNavigate, getHeatIndicator }) {
   return (
-    <Card className="bg-card/50 border-border hover:border-border transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/50 backdrop-blur-sm group">
+    <Card className="bg-card border-border hover:border-border transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/50 group">
       <CardContent className="p-6">
         <div className="flex items-start gap-4">
           {/* Rank */}

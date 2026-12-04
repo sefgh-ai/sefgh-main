@@ -36,7 +36,7 @@ export function NotificationMobileHeader({
   };
 
   return (
-    <div className="md:hidden border-b border-border bg-background/95 backdrop-blur sticky top-0 z-20">
+    <div className="md:hidden border-b border-border bg-background sticky top-0 z-20">
       <div className="flex items-center justify-between px-4 py-3">
         {/* Back Button */}
         <Button

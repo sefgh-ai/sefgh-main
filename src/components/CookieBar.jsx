@@ -13,7 +13,7 @@ export default function CookieBar() {
   if (consent !== "") return null;
 
   return (
-    <div role="region" aria-label="Cookie choices" className="fixed bottom-20 md:bottom-3 inset-x-3 z-40 mx-auto w-auto max-w-4xl max-h-[70dvh] overflow-y-auto rounded-2xl border border-border bg-background/90 backdrop-blur-xl shadow-2xl shadow-black/40">
+    <div role="region" aria-label="Cookie choices" className="fixed bottom-20 md:bottom-3 inset-x-3 z-40 mx-auto w-auto max-w-4xl max-h-[70dvh] overflow-y-auto rounded-2xl border border-border bg-background shadow-2xl shadow-black/40">
       <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="flex-1 text-sm text-foreground">
           We use analytics cookies (Google Analytics) to see how SEFGH is used

@@ -104,7 +104,7 @@ const FEATURED_ORGS = [
 
 function OrgCard({ org }) {
   return (
-    <div className="flex-shrink-0 flex items-center gap-3 px-4 py-3 bg-muted/60 backdrop-blur-sm border border-border/50 rounded-xl hover:border-border hover:bg-muted/80 transition-all duration-300 cursor-pointer group min-w-[260px]">
+    <div className="flex-shrink-0 flex items-center gap-3 px-4 py-3 bg-muted border border-border/50 rounded-xl hover:border-border hover:bg-muted transition-all duration-300 cursor-pointer group min-w-[260px]">
       {/* Logo */}
       <div
         className={`w-10 h-10 ${org.bgColor} rounded-lg flex items-center justify-center text-foreground font-bold text-lg shadow-lg group-hover:scale-105 transition-transform`}

@@ -152,17 +152,19 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
+  /* Matte surfaces (MATTE-001, owner 2026-11-15): no glassmorphism. The
+     legacy class names stay so older pages keep working; each one is now a
+     solid, opaque surface with no blur. */
   .glass {
-    @apply bg-accent dark:bg-accent backdrop-blur-lg border border-border dark:border-border;
+    @apply bg-accent border border-border;
   }
 
   .glass-dark {
-    @apply bg-background/20 dark:bg-background/20 backdrop-blur-lg border border-border;
+    @apply bg-background border border-border;
   }
 
   .glass-premium {
-    @apply bg-card/80 dark:bg-background/15 backdrop-blur-md border border-border shadow-premium;
-    will-change: transform;
+    @apply bg-card border border-border;
   }
 
   .smooth-shadow {

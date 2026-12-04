@@ -20,6 +20,7 @@ import {
 import { SefghGlyph } from "@/components/brand/SefghMark";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useStoredChoice } from "@/hooks/home/useStoredChoice";
+import AsciiBackdrop from "./AsciiBackdrop";
 import styles from "./home.module.css";
 
 const NAV = [
@@ -57,7 +58,7 @@ function SideNav({ user }) {
   return (
     <nav
       aria-label="Main"
-      className={`${styles.side} sticky top-0 hidden h-screen shrink-0 flex-col gap-1 px-3 py-4 md:flex ${expanded ? "w-[232px]" : "w-[72px] items-center"}`}
+      className={`${styles.side} sticky top-0 z-10 hidden h-screen shrink-0 flex-col gap-1 px-3 py-4 md:flex ${expanded ? "w-[232px]" : "w-[72px] items-center"}`}
     >
       <Link
         href="/home"
@@ -134,7 +135,7 @@ function TopBar({ user, tab, onTabChange, showSearch = true, title = null }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-[var(--l-line)] bg-[rgba(13,17,23,0.92)] px-4 backdrop-blur sm:gap-4 sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-[var(--l-line)] bg-[var(--l-bg)] px-4 sm:gap-4 sm:px-6">
       <Link href="/home" className="md:hidden" aria-label="SEFGH home">
         <SefghGlyph size={24} />
       </Link>
@@ -216,8 +217,9 @@ function TopBar({ user, tab, onTabChange, showSearch = true, title = null }) {
 export default function HomeShell({ user, tab, onTabChange, showSearch = true, title = null, children }) {
   return (
     <div className="flex min-h-screen">
+      <AsciiBackdrop />
       <SideNav user={user} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <TopBar user={user} tab={tab} onTabChange={onTabChange} showSearch={showSearch} title={title} />
         {children}
       </div>

@@ -195,7 +195,7 @@ export function SearchBox({
               </div>
 
               {/* Blur Filter Layer */}
-              <div className="absolute -inset-[2px] rounded-2xl z-[-1] backdrop-blur-[2px]"></div>
+              <div className="absolute -inset-[2px] rounded-2xl z-[-1] "></div>
 
               <MagnifyingGlassIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground z-10" />
               <input

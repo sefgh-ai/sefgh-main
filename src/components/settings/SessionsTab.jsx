@@ -77,7 +77,7 @@ export default function SessionsTab() {
         <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10 overflow-hidden">
           <div className="h-24 bg-gradient-to-r from-primary/20 via-primary/10 to-transparent flex items-center justify-center">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-background/80 backdrop-blur shadow-lg">
+              <div className="p-3 rounded-xl bg-background shadow-lg">
                 <DeviceIcon className="w-8 h-8 text-primary" />
               </div>
               <div className="text-left">
@@ -89,7 +89,7 @@ export default function SessionsTab() {
             </div>
           </div>
 
-          <div className="p-6 bg-background/50 backdrop-blur-sm">
+          <div className="p-6 bg-background">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="flex items-start gap-3">
                 <KeyIcon className="w-4 h-4 text-muted-foreground mt-0.5" />

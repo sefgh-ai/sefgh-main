@@ -32,7 +32,9 @@
 
 /* Sidebar / rail */
 .side {
-  background: var(--l-bg-deep);
+  /* Same ground as the top bar and the page (MATTE-001): one background
+     colour across the app frame, split only by the border line. */
+  background: var(--l-bg);
   border-right: 1px solid var(--l-line);
   transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
