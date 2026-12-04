@@ -49,13 +49,21 @@ export function useChatMessages(
     const isFirstMessage = messages.length === 0;
     setIsSending(true);
 
+    // R-236 (owner, 2026-12-05): a send that gets no answer is undone. The
+    // saved user message is removed and its text goes back in the composer,
+    // so a failure never leaves an unanswered message behind.
+    let userMsg = null;
+    let userSaved = false;
+    let answered = false;
+
     try {
       // Add user message
-      const userMsg = createMessage("user", userMessageContent, {
+      userMsg = createMessage("user", userMessageContent, {
         tokens: userMessageContent.split(" ").length,
       });
 
       await addMessage(conv.id, user.id, userMsg);
+      userSaved = true;
       setMessages((prev) => [...prev, userMsg]);
 
       // Save chat query to search history (async, non-blocking)
@@ -111,6 +119,7 @@ export function useChatMessages(
       });
 
       await addMessage(conv.id, user.id, aiMsg);
+      answered = true;
       setMessages((prev) => [...prev, aiMsg]);
       setIsSending(false);
 
@@ -120,8 +129,20 @@ export function useChatMessages(
       await refreshConversations();
     } catch (error) {
       console.error("Error sending message:", error);
+      if (!answered) {
+        if (userSaved) {
+          setMessages((prev) => prev.filter((m) => m.id !== userMsg.id));
+          try {
+            await deleteMessage(conv.id, user.id, userMsg.id);
+          } catch (deleteError) {
+            console.error("Error removing unanswered message:", deleteError);
+          }
+        }
+        // Keep anything typed while the send was pending.
+        setInput((prev) => (prev.trim() ? prev : userMessageContent));
+      }
       toast.error(error instanceof EmptyAssistantReplyError ? error.message : "Failed to send message", {
-        description: error.message,
+        description: answered ? error.message : "Your message is back in the box. Try sending it again.",
       });
       setIsSending(false);
     }

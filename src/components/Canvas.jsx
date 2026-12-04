@@ -146,9 +146,10 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
               variant="ghost"
               size="icon"
               onClick={onClose}
+              aria-label="Close canvas"
               className="flex-shrink-0 text-muted-foreground hover:text-foreground"
             >
-              <XIcon className="h-5 w-5" />
+              <XIcon className="h-5 w-5" aria-hidden="true" />
             </Button>
             <div>
               <h2 className="text-xl font-bold text-foreground">Canvas</h2>

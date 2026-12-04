@@ -7,7 +7,7 @@ const stubs = {
     export function useState(initial) {
       const hook = globalThis.__chat.hook;
       const i = hook.next++;
-      return [i in hook.values ? hook.values[i] : initial, () => {}];
+      return [i in hook.values ? hook.values[i] : initial, (v) => hook.set?.(i, v)];
     }`,
   sonner: `export const toast = { error: (...a) => globalThis.__chat.toast(...a), success() {} };`,
   '@/lib/supabase/conversations': `

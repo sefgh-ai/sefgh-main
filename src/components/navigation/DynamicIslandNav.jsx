@@ -33,13 +33,14 @@ export function DynamicIslandNav() {
   // Redesigned pages carry their own navigation, and the floating island
   // covered their headers: the landing page (LANDING-001) and Home's top bar
   // and rail (HOME-001), and Search and repository pages, which share that
-  // rail (SEARCH-001, REPO-001), Trending (TRENDING-001) and Profile (PROFILE-001).
+  // rail (SEARCH-001, REPO-001), Trending (TRENDING-001), Profile (PROFILE-001) and Chat (CHAT-001).
   if (
     pathname === "/" ||
     pathname === "/home" ||
     pathname === "/search" ||
     pathname === "/trending" ||
     pathname === "/profile" ||
+    pathname === "/chat" ||
     pathname.startsWith("/repo/")
   )
     return null;
