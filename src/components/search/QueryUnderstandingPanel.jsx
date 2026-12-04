@@ -1,5 +1,6 @@
 "use client";
 
+import { findQueryLanguage } from "@/lib/search/query-language";
 import { useState, useMemo } from "react";
 import { CaretDownIcon, CaretUpIcon, BrainIcon, CodeSimpleIcon, LightbulbIcon, StackIcon } from "@phosphor-icons/react";
 
@@ -187,19 +188,17 @@ export function analyzeQuery(query) {
   const lowerQuery = query.toLowerCase();
   const words = lowerQuery.split(/\s+/);
 
-  // Detect language
+  // Detect language by whole word (R-224).
   let detectedLanguage = null;
-  for (const lang of LANGUAGES) {
-    if (lowerQuery.includes(lang.toLowerCase())) {
-      detectedLanguage = lang.charAt(0).toUpperCase() + lang.slice(1);
-      // Handle special cases
-      if (lang === "c++") detectedLanguage = "C++";
-      if (lang === "c#" || lang === "csharp") detectedLanguage = "C#";
-      if (lang === "f#") detectedLanguage = "F#";
-      if (lang === "nextjs" || lang === "next.js") detectedLanguage = "Next.js";
-      if (lang === "nodejs" || lang === "node") detectedLanguage = "Node.js";
-      break;
-    }
+  const lang = findQueryLanguage(lowerQuery, LANGUAGES);
+  if (lang) {
+    detectedLanguage = lang.charAt(0).toUpperCase() + lang.slice(1);
+    // Handle special cases
+    if (lang === "c++") detectedLanguage = "C++";
+    if (lang === "c#" || lang === "csharp") detectedLanguage = "C#";
+    if (lang === "f#") detectedLanguage = "F#";
+    if (lang === "nextjs" || lang === "next.js") detectedLanguage = "Next.js";
+    if (lang === "nodejs" || lang === "node") detectedLanguage = "Node.js";
   }
 
   // Detect use case

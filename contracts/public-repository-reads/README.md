@@ -66,3 +66,26 @@ error status is not a public repository even when its body says
 which is not a repository name and gets no metadata. Fourteen deliberate
 changes were tried on `repoData.js` and the starred route. Twelve were noticed
 before these two additions and all fourteen after.
+
+## Version 2 (BUG-075, Claude Code, 2026-11-29; owner approved option A for R-229)
+
+The repository page showed "not found" whenever GitHub could not be read, a
+rate limit included (bug register R-229). Each case now also has `route`, the
+page route's answer, and may have `headers`, GitHub's reply headers:
+
+- `200` with the repository, as before.
+- `404` with `null` when the repository is missing for a public visitor:
+  GitHub's 404, a redirect, a private, unknown-visibility or unreadable reply,
+  a plain 403, or an invalid name (GitHub is not asked).
+- `503` with `null` and `Retry-After` when GitHub is unavailable: 429, 403
+  with `x-ratelimit-remaining: 0` or `Retry-After`, 401 (the server's read
+  token was refused), any 5xx, or a network failure or timeout. GitHub's
+  `Retry-After` is passed on when it is 1 to 3600 seconds, otherwise `60`.
+
+`expect`, the result of `Read` and of the retained Node helper, is unchanged:
+nothing on any failure, so the starred route and `contracts/repo-starred` are
+unaffected. Three cases were added: `forbidden-not-rate-limited`,
+`secondary-rate-limit-429` and `server-error-502`. Go's `Lookup` gives the
+outcome and `Read` wraps it. `fetchRepoForPage` returns `{status: 'ok', repo}`,
+`{status: 'missing'}` or `{status: 'busy', retryAfter}`, and the page shows a
+Retry state (`RepoBusy`) for busy.

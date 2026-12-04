@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import RepoView from "@/components/repo-page/RepoView";
+import RepoBusy from "@/components/repo-page/RepoBusy";
 import { commitFontClassName } from "@/lib/fonts/commit";
 import RecordRepoVisit from "@/components/repo-details/RecordRepoVisit";
 import { fetchRepoForPage } from "@/lib/repo/repoData";
@@ -13,13 +14,18 @@ export default async function RepoDetailsPage({ params }) {
 
   console.log("Loading repo page:", { owner, repoName });
 
-  // Fetch GitHub repository data, from Go when github-public-repo is switched on
-  const repoData = await fetchRepoForPage(owner, repoName);
+  // Fetch GitHub repository data through Go (contract version 2, BUG-075).
+  const read = await fetchRepoForPage(owner, repoName);
 
-  if (!repoData) {
+  // GitHub could not answer (rate limit, outage): offer a retry, not a 404 (R-229).
+  if (read.status === "busy") {
+    return <RepoBusy fullName={`${owner}/${repoName}`} retryAfter={read.retryAfter} fontClassName={commitFontClassName} />;
+  }
+  if (read.status !== "ok") {
     console.log("Repository not found:", `${owner}/${repoName}`);
     notFound();
   }
+  const repoData = read.repo;
 
   // Fetch SEFGH-specific data, through Go (repo-page, profile; DATA-010)
   const supabase = await createClient();
@@ -49,13 +55,17 @@ export async function generateMetadata({ params }) {
   const resolvedParams = await params;
   const { owner } = resolvedParams;
   const repoName = resolvedParams["repo-name"];
-  const repoData = await fetchRepoForPage(owner, repoName);
+  const read = await fetchRepoForPage(owner, repoName);
 
-  if (!repoData) {
+  if (read.status === "busy") {
+    return { title: `${owner}/${repoName} - SEFGH`, robots: { index: false } };
+  }
+  if (read.status !== "ok") {
     return {
       title: "Repository Not Found",
     };
   }
+  const repoData = read.repo;
 
   return {
     title: `${owner}/${repoName} - SEFGH`,

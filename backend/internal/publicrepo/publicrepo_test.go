@@ -18,14 +18,19 @@ import (
 )
 
 type fixture struct {
-	ID           string          `json:"id"`
-	Owner        *string         `json:"owner"`
-	Repo         *string         `json:"repo"`
-	Status       int             `json:"status"`
-	Body         json.RawMessage `json:"body"`
-	NetworkError bool            `json:"network_error"`
-	Calls        int             `json:"calls"`
-	Expect       json.RawMessage `json:"expect"`
+	ID           string            `json:"id"`
+	Owner        *string           `json:"owner"`
+	Repo         *string           `json:"repo"`
+	Status       int               `json:"status"`
+	Body         json.RawMessage   `json:"body"`
+	NetworkError bool              `json:"network_error"`
+	Headers      map[string]string `json:"headers"`
+	Calls        int               `json:"calls"`
+	Expect       json.RawMessage   `json:"expect"`
+	Route        struct {
+		Status     int    `json:"status"`
+		RetryAfter string `json:"retry_after"`
+	} `json:"route"`
 }
 
 func loadContract(t *testing.T) []fixture {
@@ -38,7 +43,7 @@ func loadContract(t *testing.T) []fixture {
 		Version int       `json:"contract_version"`
 		Cases   []fixture `json:"cases"`
 	}
-	if err := json.Unmarshal(raw, &contract); err != nil || contract.Version != 1 || len(contract.Cases) == 0 {
+	if err := json.Unmarshal(raw, &contract); err != nil || contract.Version != 2 || len(contract.Cases) == 0 {
 		t.Fatalf("contract version %d with %d cases: %v", contract.Version, len(contract.Cases), err)
 	}
 	return contract.Cases
@@ -58,7 +63,11 @@ func gitHub(t *testing.T, c fixture, calls *int) *http.Client {
 		if body == "" {
 			body = "null"
 		}
-		return &http.Response{StatusCode: c.Status, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+		header := http.Header{}
+		for name, value := range c.Headers {
+			header.Set(name, value)
+		}
+		return &http.Response{StatusCode: c.Status, Header: header, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
 	})}
 }
 
@@ -120,8 +129,12 @@ func TestRouteAnswersTheContract(t *testing.T) {
 				if rec.Code == 200 {
 					t.Fatalf("200 %s, want no repository", rec.Body)
 				}
-				if c.Calls > 0 && (rec.Code != 404 || rec.Body.String() != "null") {
-					t.Errorf("%d %q, want 404 null", rec.Code, rec.Body)
+				// A name the router cannot match never reaches the handler.
+				if c.Calls > 0 && (rec.Code != c.Route.Status || rec.Body.String() != "null") {
+					t.Errorf("%d %q, want %d null", rec.Code, rec.Body, c.Route.Status)
+				}
+				if got := rec.Header().Get("Retry-After"); got != c.Route.RetryAfter {
+					t.Errorf("Retry-After %q, want %q", got, c.Route.RetryAfter)
 				}
 				return
 			}
