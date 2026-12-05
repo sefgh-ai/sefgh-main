@@ -34,7 +34,7 @@ export function DynamicIslandNav() {
   // covered their headers: the landing page (LANDING-001) and Home's top bar
   // and rail (HOME-001), and Search and repository pages, which share that
   // rail (SEARCH-001, REPO-001), Trending (TRENDING-001), Profile (PROFILE-001), Chat (CHAT-001)
-  // the API Playground (PLAYGROUND-001), and Starred and History (STARRED-HISTORY-001).
+  // the API Playground (PLAYGROUND-001), Starred and History (STARRED-HISTORY-001), and Settings (SETTINGS-001).
   if (
     pathname === "/" ||
     pathname === "/home" ||
@@ -45,6 +45,7 @@ export function DynamicIslandNav() {
     pathname === "/playground" ||
     pathname === "/starred" ||
     pathname === "/history" ||
+    pathname === "/settings" ||
     pathname.startsWith("/repo/")
   )
     return null;

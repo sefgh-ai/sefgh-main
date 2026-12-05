@@ -1,220 +1,103 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  SignOutIcon,
-  ShieldIcon,
-  KeyIcon,
-  DeviceMobileIcon,
-  GlobeIcon,
-  WarningIcon,
-} from "@phosphor-icons/react";
-import { Button } from "@/components/ui/button";
+import { SignOutIcon } from "@phosphor-icons/react";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { SettingGroup, SettingRow, settingStyles as s } from "@/components/settings-page/SettingRows";
 
+/**
+ * Security (SETTINGS-001, F1 rows).
+ *
+ * R-244: the old "Sign out of this device" and "Sign out everywhere" only
+ * showed success toasts and ended nothing, so someone ending a stolen session
+ * stayed exposed. They now sign out for real, as the Sessions section does
+ * (R-049, R-058): this browser only, or every session of the account.
+ * R-007 (owner, 2026-10-28): two-factor stays a "coming soon" control.
+ * R-243: the hard-coded "Security status: Good" card is gone; nothing
+ * measured it.
+ */
 export default function SecurityTab() {
+  const { signOut } = useAuth();
   const [mfaEnabled, setMfaEnabled] = useState(false);
-  const [showLogoutAllDialog, setShowLogoutAllDialog] = useState(false);
+  const [confirmingAll, setConfirmingAll] = useState(false);
+  const [busy, setBusy] = useState(null); // "local" | "global" | null
 
   const handleMfaToggle = (checked) => {
     if (checked) {
       toast.info("Two-factor authentication setup coming soon!");
-    } else {
-      if (
-        window.confirm(
-          "Are you sure you want to disable two-factor authentication?"
-        )
-      ) {
-        setMfaEnabled(false);
-        toast.success("Two-factor authentication disabled");
-      }
+    } else if (window.confirm("Are you sure you want to disable two-factor authentication?")) {
+      setMfaEnabled(false);
+      toast.success("Two-factor authentication disabled");
     }
   };
 
-  const handleLogout = () => {
-    toast.success("Logged out successfully");
-  };
-
-  const handleLogoutAll = () => {
-    setShowLogoutAllDialog(false);
-    toast.success("Logged out of all devices");
+  // signOut sends the browser home once the session has ended.
+  const end = async (scope) => {
+    setBusy(scope);
+    try {
+      await signOut({ scope });
+    } catch {
+      toast.error(scope === "global" ? "Could not sign out everywhere" : "Could not sign out", {
+        description: "Nothing was changed. Please try again.",
+      });
+      setBusy(null);
+      setConfirmingAll(false);
+    }
   };
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      {/* Security Overview */}
-      <div className="rounded-2xl border border-border/50 bg-gradient-to-br from-green-500/5 to-emerald-500/5 p-6">
-        <div className="flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-green-500/10 flex-shrink-0">
-            <ShieldIcon className="w-6 h-6 text-green-600" />
-          </div>
-          <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <h3 className="text-lg font-semibold">Security Status</h3>
-              <Badge className="bg-green-500/10 text-green-600 border-green-500/20">
-                Good
-              </Badge>
-            </div>
-            <p className="text-sm text-muted-foreground mt-1">
-              Your account is secure. Enable 2FA for additional protection.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div>
+      <SettingGroup title="Sign-in protection">
+        <SettingRow
+          title="Two-factor authentication"
+          text="Add a code from an authenticator app when you sign in. Coming soon."
+        >
+          <Switch checked={mfaEnabled} onCheckedChange={handleMfaToggle} aria-label="Two-factor authentication" />
+        </SettingRow>
+        <SettingRow
+          title="Connected applications"
+          text="No third-party applications are connected to your account. Apps you authorize will appear here."
+        />
+      </SettingGroup>
 
-      {/* Two-Factor Authentication */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-6 border-b border-border/30">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div className="p-2 rounded-lg bg-primary/10 flex-shrink-0">
-                <KeyIcon className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <h3 className="text-base font-semibold mb-1">
-                  Two-Factor Authentication
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed max-w-lg">
-                  Add an extra layer of security to your SEFGH account. You&apos;ll
-                  need to enter a code from your authenticator app when signing
-                  in.
-                </p>
-              </div>
-            </div>
-            <Switch
-              checked={mfaEnabled}
-              onCheckedChange={handleMfaToggle}
-              aria-label="Enable Two-Factor Authentication"
-            />
-          </div>
-        </div>
-
-        {mfaEnabled && (
-          <div className="px-6 py-4 bg-muted/30">
-            <div className="flex items-center gap-2 text-sm">
-              <DeviceMobileIcon className="w-4 h-4 text-muted-foreground" />
-              <span className="text-muted-foreground">
-                Authenticator app configured
-              </span>
-              <Badge variant="outline" className="ml-auto">
-                Active
-              </Badge>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Session Management */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-6 border-b border-border/30">
-          <h3 className="text-lg font-semibold mb-1">Session Management</h3>
-          <p className="text-sm text-muted-foreground">
-            Control your active sessions across devices
-          </p>
-        </div>
-
-        {/* Log out current device */}
-        <div className="flex items-center justify-between p-6 border-b border-border/30 hover:bg-muted/20 transition-colors">
-          <div className="flex items-center gap-4">
-            <div className="p-2 rounded-lg bg-muted/50">
-              <SignOutIcon className="w-5 h-5 text-muted-foreground" />
-            </div>
-            <div>
-              <h4 className="text-sm font-medium">Sign out of this device</h4>
-              <p className="text-xs text-muted-foreground">
-                End your current session
-              </p>
-            </div>
-          </div>
-          <Button variant="outline" size="sm" onClick={handleLogout}>
-            Sign out
-            <SignOutIcon className="w-4 h-4 ml-2" />
-          </Button>
-        </div>
-
-        {/* Log out all devices */}
-        <div className="p-6 hover:bg-muted/20 transition-colors">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div className="p-2 rounded-lg bg-destructive/10">
-                <WarningIcon className="w-5 h-5 text-destructive" />
-              </div>
-              <div>
-                <h4 className="text-sm font-medium">Sign out everywhere</h4>
-                <p className="text-xs text-muted-foreground max-w-md mt-1">
-                  End all active sessions across all devices. You&apos;ll need to
-                  sign in again on each device.
-                </p>
-              </div>
-            </div>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => setShowLogoutAllDialog(true)}
-            >
-              Sign out all
-              <SignOutIcon className="w-4 h-4 ml-2" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Connected Apps */}
-      <div className="rounded-2xl border border-border/50 bg-card p-6">
-        <h3 className="text-lg font-semibold mb-2">Connected Applications</h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          Manage third-party apps that have access to your SEFGH account.
-        </p>
-
-        <div className="p-8 bg-muted/30 border border-dashed border-border/50 rounded-xl text-center">
-          <GlobeIcon className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-            No third-party applications are connected to your account. When you
-            authorize apps, they&apos;ll appear here.
-          </p>
-        </div>
-      </div>
-
-      {/* Logout All Dialog */}
-      <AlertDialog
-        open={showLogoutAllDialog}
-        onOpenChange={setShowLogoutAllDialog}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <WarningIcon className="w-5 h-5 text-destructive" />
-              Sign out of all devices?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              This will end all active sessions including your current one.
-              You&apos;ll need to sign in again on all devices. This may take up to
-              30 minutes to complete.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleLogoutAll}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
+      <SettingGroup title="Sign out" note="Signing out ends the session for real; you will need to sign in again.">
+        <SettingRow title="Sign out of this device" text="Ends this browser's session. You stay signed in on your other devices.">
+          <button type="button" onClick={() => end("local")} disabled={busy !== null} className={s.action}>
+            <SignOutIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            {busy === "local" ? "Signing out…" : "Sign out"}
+          </button>
+        </SettingRow>
+        <SettingRow
+          title="Sign out everywhere"
+          text={
+            <>
+              Ends every session of your account, on every device, this one too. Use it if you think someone else is signed in.
+              {confirmingAll && (
+                <div className={s.confirm} role="alert">
+                  <p className="text-[var(--l-ink)]">Sign out of every device, including this one?</p>
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" onClick={() => end("global")} disabled={busy !== null} className={`${s.action} ${s.actionDanger}`}>
+                      {busy === "global" ? "Signing out…" : "Sign out everywhere"}
+                    </button>
+                    <button type="button" onClick={() => setConfirmingAll(false)} disabled={busy !== null} className={s.action}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          }
+        >
+          {!confirmingAll && (
+            <button type="button" onClick={() => setConfirmingAll(true)} disabled={busy !== null} className={`${s.action} ${s.actionDanger}`}>
+              <SignOutIcon className="h-3.5 w-3.5" aria-hidden="true" />
               Sign out everywhere
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </button>
+          )}
+        </SettingRow>
+      </SettingGroup>
     </div>
   );
 }

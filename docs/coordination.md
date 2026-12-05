@@ -106,7 +106,25 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. STARRED-HISTORY-001 handed off; see its handoff record below.
+- **Active writer:** none. SETTINGS-001 handed off; see its handoff record below.
+
+## Handoff: SETTINGS-001 Settings redesign, part 1 (Claude Code, 2026-12-05)
+
+- **Status:** implementation complete for part 1; not reviewed; not deployed. Owner picks G1 (Console), F1 (Rows) and a Plan row with See plans in place of the Pro card, 2026-12-05, recorded in the Design System (`project/settings.md`, Settings cards; unchosen option cards removed). Part 2 (Personalize, Data and privacy, Feedback in F1 rows) is the next bounded task.
+- **Branch and base:** `claude/settings-redesign` from `redesign/integration` `c326aca`, in the reused worktree `.claude/worktrees/chat-redesign`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/settings-page/SettingsView.jsx` (Home shell, section list or chips, one section at a time kept in `?tab=` with the old ids), `SettingRows.jsx` (`SettingGroup`, `SettingRow`) and `settings.module.css`. It reuses the Playground's console styles and shadcn colour bridge (`playground-page/playground.module.css`).
+  - New `src/lib/settings/sections.js` (`SETTINGS_SECTIONS`, `sectionFromParam`).
+  - `src/app/settings/page.js` is a server wrapper (Commit fonts, Suspense for `?tab=`).
+  - `src/components/settings/AccountTab.jsx`, `NotificationsTab.jsx`, `SecurityTab.jsx`, `SessionsTab.jsx` rebuilt as F1 rows; their data code is kept (ActivityLogger, Copy user ID, the GitHub username lookup, R-049 Sessions logic).
+  - `PersonalizeTab`, `DataControlsTab`, `FeedbackTab` are unchanged and render inside the new shell with Commit colours through the bridge (part 2).
+  - `src/components/PageWrapper.jsx`, `src/components/navigation/DynamicIslandNav.jsx`: no global footer or island nav on `/settings`.
+  - Guards: new `scripts/contracts/settings-page.test.mjs` (6 tests); `sessions-tab.test.mjs` still passes unchanged. `docs/bug-register.md`: R-241 to R-244.
+- **Bugs:** R-244 (High, fixed at once as a security bug in live code): Security's "Sign out of this device" and "Sign out everywhere" only showed success toasts; they now call `signOut()` and, after a confirmation, `signOut({ scope: "global" })`. R-241 (dead Upgrade button) fixed by the owner's plan-row choice. R-243 (always-on "Verified", hard-coded "Security status: Good") fixed. R-242 (Notifications choices are never stored) is open and needs the owner; the behaviour is unchanged, and only the tip pointing to per-search alerts that do not exist was dropped. R-007 (two-factor "coming soon", owner-deferred) is kept as it was.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 795/795; `npm run build` passed (with `.env.local` loaded).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API and `.env.local`):** Account with the owner's real data (Verified shown for a confirmed email, member since, user ID, Plan row, GitHub "Not connected"); `?tab=security` opens Security with the list marking it current; Sign out everywhere opens its confirmation and Cancel closes it with the session intact; Notifications rows; Sessions rows (Computer · Windows, Chrome); Personalize with bridged colours; no footer, no island nav. A hydration error seen once during hot reload did not come back on two fresh loads.
+- **Not checked:** pressing either sign-out (it would sign the owner out), Copy, the phone layout, and the signed-out redirect.
+- **Next:** owner review and R-242's decision; PR into `redesign/integration`; then SETTINGS-002 (part 2).
 
 ## Handoff: STARRED-HISTORY-001 Starred and History redesign (Claude Code, 2026-12-05)
 
