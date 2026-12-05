@@ -19,6 +19,9 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     pathname === "/trending" ||
     pathname === "/profile" ||
     pathname === "/playground" ||
+    // STARRED-HISTORY-001: the redesigned Starred and History pages.
+    pathname === "/starred" ||
+    pathname === "/history" ||
     pathname === "/submissions" ||
     // REPO-001: the redesigned repository page has the app rail and its own
     // floating action bar, like Home and Search.

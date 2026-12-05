@@ -106,7 +106,26 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. PLAYGROUND-001 handed off; see its handoff record below.
+- **Active writer:** none. STARRED-HISTORY-001 handed off; see its handoff record below.
+
+## Handoff: STARRED-HISTORY-001 Starred and History redesign (Claude Code, 2026-12-05)
+
+- **Status:** implementation complete; not reviewed; not deployed. Owner picks S1 (Rows) and H1 (Timeline), 2026-12-05, recorded in the Design System (`project/starred-history.md`, Starred and History cards; the unchosen option cards are removed).
+- **Branch and base:** `claude/starred-history-redesign` from `redesign/integration` `15e85fa` (after PR #10 merged PLAYGROUND-001), in the reused worktree `.claude/worktrees/chat-redesign`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/library-page/StarredView.jsx` (S1: filter and sort above one repository per row; Open goes to the SEFGH repository page; Remove always visible and named), `HistoryView.jsx` (H1: All/Search/Chat chips with counts, a filter, entries grouped by day, Search again or Open chat and Delete always visible and named, Clear all with the old confirmation) and `library.module.css`.
+  - New `src/lib/library/library-view.js` (`starredRows`, `visibleStarred`, `STARRED_SORTS`, `visibleHistory`, `historyByDay`, language colours). Dates are `en-IN`, as BUG-006 requires.
+  - `src/app/starred/page.js`, `src/app/history/page.js` are server wrappers with the Commit fonts.
+  - `src/components/navigation/DynamicIslandNav.jsx` and `src/components/PageWrapper.jsx`: no island nav and no global footer on `/starred` and `/history`, like the other redesigned pages.
+  - Data calls unchanged: `/api/repo/starred` and DELETE `/api/repo/collect` with the Supabase bearer; `useSearchHistory` for History. A signed-out visitor still sees Starred's sign-in prompt, and History still returns nothing for one (the auth guard sends them to sign in).
+  - Guards: new `scripts/contracts/library-pages.test.mjs` (7 tests); `bugfix-074.test.mjs`'s R-225 test now reads the new Starred code (missing dates stay null, "Updated …" only for a real date) and still checks `RepositoryCard` for the pages that use it. `docs/bug-register.md`: R-240.
+  - Left for the redesign clean-up: `RepositoryCard` is no longer used by Starred (other pages still use it).
+- **Bug fixed on the way:** R-240, the old pages' row actions appeared only on hover and Remove/Delete had no accessible name.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 789/789; `npm run build` passed (with `.env.local` loaded).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API and `.env.local`):** History with the owner's 6 real entries: Today and Yesterday groups, chips All 6 / Search 2 / Chat 4 with aria-pressed, Search narrows to 2, a filter that matches nothing shows "Nothing matches" with a clear button, Delete named per entry, no island nav, no footer. Starred: the owner has no starred repositories, so the empty state (subtitle "Repositories you save show up here.", Explore repositories) was checked.
+- **Not checked:** Starred rows with real data (no saved repositories, and starring one changes the owner's data; a stand-in fetch was attempted but the dev server reloaded the page), Remove, Delete and Clear all (they change the owner's data), and the phone layout (Chrome would not resize this time; the built-in browser is signed out).
+- **Owner note:** History holds four "a full-stack Next.js starter with auth" chat entries left by the CHAT-001 send tests; deleting the test chat did not remove them. Left in place for the owner to keep or delete.
+- **Next:** owner review of `/starred` and `/history`; then PR into `redesign/integration`. Remaining old pages: Settings, Notifications, auth and share pages.
 
 ## Handoff: PLAYGROUND-001 API Playground redesign (Claude Code, 2026-12-05)
 

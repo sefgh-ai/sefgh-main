@@ -26,7 +26,13 @@ test('R-224: a language is found only as a whole word', () => {
 });
 
 test('R-225: Starred passes the stored date and the card never shows NaN', () => {
-  assert.match(read('src/app/starred/page.js'), /updated_at: item\.repo_data\?\.updated_at \|\| null/);
+  // STARRED-HISTORY-001 moved Starred to its own rows: the stored date stays
+  // null when missing, and "Updated …" shows only for a real date.
+  assert.match(read('src/lib/library/library-view.js'), /updatedAt: d\.updated_at \|\| null,/);
+  const starred = read('src/components/library-page/StarredView.jsx');
+  assert.match(starred, /return Number\.isFinite\(t\) \? formatDistanceToNow\(t, \{ addSuffix: true \}\) : null;/);
+  assert.match(starred, /\{updated && <span>Updated \{updated\}<\/span>\}/);
+  // The shared card keeps its own guard for the pages that still use it.
   const card = read('src/components/RepositoryCard.jsx');
   assert.match(card, /if \(Number\.isNaN\(date\.getTime\(\)\)\) return null;/);
   assert.match(card, /\{formatDate\(repo\.updated_at\) && \(/);
