@@ -106,7 +106,52 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. AUTH-001 handed off; see its handoff record below.
+- **Active writer:** none. AUTH-002 handed off; see its handoff record below.
+
+## Handoff: AUTH-002 Login and Signup owner review fixes (Claude Code, 2026-12-07)
+
+- **Status:** implementation complete; not reviewed; not deployed. Follows the owner's review of AUTH-001 (PR #15, merged as `2bab101`):
+  - The island nav and footer were still showing in the owner's Chrome.
+  - The owner rejected the commit-graph animation.
+- **Branch and base:** `claude/auth-fix` from `redesign/integration` `2bab101`, in worktree `.claude/worktrees/quizzical-sinoussi-620743`. Target `redesign/integration`, never `main`.
+- **Cause of the island nav and footer (R-254):**
+  - The owner's Chrome had a service worker controlling localhost with a `sefgh-static-v3` cache of 71 `/_next/static/chunks` files.
+  - In development those chunk names do not change with the code, so the browser ran stale layout code.
+  - Pages hydrated with an old `DynamicIslandNav`/`PageWrapper`, with hydration errors.
+  - A hard reload did not help; the built-in browser, with no worker, was correct.
+  - This explains the same glitch seen in NOTIFICATIONS-001. Production is unaffected (hashed names).
+- **Changed files:**
+  - `public/sw.js`:
+    - `CACHE_VERSION` is now `sefgh-static-v4`.
+    - `IS_LOCAL_DEV` (localhost, 127.0.0.1, [::1]): never caches, and deletes every cache on activate.
+  - `src/components/ServiceWorkerRegister.jsx`:
+    - Registers only in production.
+    - In development it unregisters any worker and deletes `sefgh-*` caches.
+  - New `src/components/auth-page/AsciiField.jsx` (the owner's pick of three live previews: aurora, ASCII field, constellation):
+    - A canvas wave of ASCII characters, blue to purple to green, across the left 62%.
+    - About 24 fps, paused while hidden, one still frame with reduced motion.
+  - `src/components/auth-page/CommitGraph.jsx` removed.
+  - `auth.module.css`: lane and commit styles removed; a `.canvas` class added.
+  - `src/components/ui/auth-page.jsx` uses `<AsciiField />`.
+  - Guards: new `scripts/contracts/service-worker.test.mjs` (2); `auth-page.test.mjs` updated for the ASCII field.
+  - `docs/bug-register.md`: R-254.
+  - Design System `project/login-signup.md` updated.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 810/810.
+  - `npm run build`: passed, with Codex's `.env.local` loaded into the process.
+- **Browser (owner's Chrome, next dev :3000):**
+  - After the change, the new worker emptied the cache and unregistered itself.
+  - `/login` shows the ASCII field fading out before the form, the quote bottom left, no island nav, no footer, no console errors, and no overflow (page = viewport).
+- **Not checked:**
+  - The production worker on a deployed host (`sefgh-static-v4` installs there on the next deploy).
+  - Real sign-in and OAuth (unchanged logic).
+  - The phone layout of the ASCII field in the owner's Chrome. The built-in browser checked phone layout in AUTH-001 with the earlier animation; the layout is the same.
+- **Next:**
+  - Owner review.
+  - PR into `redesign/integration`.
+  - Remaining: the shared chat page, the static pages, then the clean-up.
+  - Backend fixes R-246 to R-248.
 
 ## Handoff: AUTH-001 Login and Signup redesign (Claude Code, 2026-12-07)
 

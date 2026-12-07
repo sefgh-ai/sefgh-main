@@ -1,10 +1,10 @@
 /*
  * Login and Signup (AUTH-001). The owner asked for the split with an
  * animated background on the left, seamless: one surface, no border or
- * second colour between the halves. The backdrop is a commit graph: branch
- * lanes that fork and merge, commits travelling up them. It covers the page
+ * second colour between the halves. The backdrop covers the page
  * and fades out under a mask before the form, so the two sides never meet
- * at an edge.
+ * at an edge. AUTH-002: the owner chose an ASCII field (AsciiField.jsx) in
+ * place of the first commit graph.
  */
 
 .page {
@@ -22,9 +22,12 @@
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 30%, rgba(0, 0, 0, 0.3) 45%, transparent 58%);
   mask-image: linear-gradient(90deg, #000 0%, #000 30%, rgba(0, 0, 0, 0.3) 45%, transparent 58%);
 }
-.backdrop svg {
+.canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  font-family: var(--font-landing-mono), ui-monospace, monospace;
 }
 /* Phones and small tablets: the graph sits faintly behind the form. */
 @media (max-width: 1023px) {
@@ -32,38 +35,6 @@
     opacity: 0.35;
     -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
     mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
-  }
-}
-
-/* Lanes: dashes flowing upward. */
-.lane {
-  stroke-dasharray: 2 14;
-  animation: flow 6s linear infinite;
-}
-@keyframes flow {
-  to {
-    stroke-dashoffset: -64;
-  }
-}
-
-/* Commits travelling up a lane. */
-.commit {
-  animation: rise linear infinite;
-}
-@keyframes rise {
-  from {
-    transform: translateY(980px);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-80px);
-    opacity: 0;
   }
 }
 
@@ -170,12 +141,3 @@
   background: var(--l-line);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lane,
-  .commit {
-    animation: none;
-  }
-  .commit {
-    opacity: 0;
-  }
-}
