@@ -106,7 +106,60 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. SETTINGS-001 handed off; see its handoff record below.
+- **Active writer:** none. SETTINGS-002 handed off; see its handoff record below.
+
+## Handoff: SETTINGS-002 Settings redesign, part 2 (Claude Code, 2026-12-07)
+
+- **Status:** implementation complete; not reviewed; not deployed. Finishes Settings on the owner's picks G1 + F1. Owner decisions of 2026-12-05/07 in this task: delete account and export show "Not available yet" and are logged as backend fixes; Feedback shows "Coming soon" and is logged as a backend fix; the Search history switch becomes an honest note with a working Clear; Personalize and Notifications choices are kept in this browser; Codex's `.env.local` copy may be used for the local build and browser check.
+- **Branch and base:** `claude/settings-redesign-2` from `redesign/integration` `80cc23d` (after PR #12 merged SETTINGS-001), in worktree `.claude/worktrees/quizzical-sinoussi-620743` (a fork of the SETTINGS-001 session). Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - `src/components/settings/PersonalizeTab.jsx`: F1 rows. Theme is real (`next-themes`, with a note that redesigned pages are always dark). Language, preferred languages, results per page and the AI switches save in this browser as they change; the fake Save button is gone.
+  - `src/components/settings/NotificationsTab.jsx`: the same storage, with the note "SEFGH does not send notifications by these yet".
+  - `src/components/settings/DataControlsTab.jsx`:
+    - Clear search history calls `clearSearchHistory(user.id)` after an inline confirmation.
+    - An honest note on what SEFGH keeps, with Open History.
+    - Usage analytics drives the real cookie consent (`useConsent` / `saveConsent`).
+    - Export and Delete account show "Not available yet".
+  - `src/components/settings/FeedbackTab.jsx`: "Coming soon" and a Status link (the old fake form is gone; its fields are recorded in the plan).
+  - New `src/lib/settings/device-prefs.js` (`useDevicePrefs`, `readPrefs`, `writePrefs`; keys `sefgh.settings.personalize`, `sefgh.settings.notifications`).
+  - New `docs/plans/settings-backend-gaps.md`: the backend plan for account deletion (R-246), export (R-247), feedback (R-248) and server-side preferences (R-242/R-251).
+  - `scripts/contracts/settings-page.test.mjs`: the R-242 guard replaced; 4 new tests (9 in the file).
+  - `docs/bug-register.md`: R-245 to R-251, and R-242 updated.
+- **Bugs:**
+  - R-245 (High, fixed at once as a privacy bug): Clear search history deleted nothing.
+  - R-246 (High) and R-247 (Medium): delete and export were fake. The UI is honest; the backend is open, per the plan.
+  - R-248 (Medium): feedback discarded in Settings, `/feedback` and `/contact`. Settings is honest; the pages are still fake; the backend is open.
+  - R-249 (Medium): the history switch did nothing. Replaced, per the owner.
+  - R-250 (Low): the analytics switch did nothing. Now the real consent.
+  - R-251 (Low): Personalize was never saved. Now on the device.
+  - R-242: Notifications never saved. Now on the device.
+- **Checks (Claude Code):**
+  - `npm ci` (new worktree).
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 798/798.
+  - `npm run build`: passed with Codex's `.env.local` (`.claude/worktrees/redesign-check-2026-11-07/.env.local`) loaded into the process. The main checkout's `.env.local` was missing on 2026-12-07; without it the build stops at "Supabase is not configured" (an environment issue, not the code).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API, Codex's env):**
+  - Data and privacy:
+    - The analytics switch on, matching the stored consent "accepted".
+    - Clear's confirmation opened and was cancelled; nothing was deleted.
+    - Export and Delete show "Not available yet".
+  - Personalize:
+    - Results per page set to 50 survived a reload with "Saved on this device".
+    - The key was then removed to restore the owner's browser.
+  - Feedback: Coming soon.
+  - Notifications: the note shows, with 8 switches.
+- **Not checked:**
+  - Pressing Clear history (it deletes the owner's history).
+  - Toggling analytics (it changes the owner's consent).
+  - The phone layout.
+- **Owner notes:**
+  - `D:\SEFGH\sefgh-nextjs-main\.env.local` is missing and should be restored.
+  - `/feedback` and `/contact` still fake their sends (R-248).
+- **Next:**
+  - Owner review.
+  - PR into `redesign/integration`.
+  - Later backend tasks from `docs/plans/settings-backend-gaps.md`.
+  - Remaining pages: Notifications page, auth, share, static, then the clean-up.
 
 ## Handoff: SETTINGS-001 Settings redesign, part 1 (Claude Code, 2026-12-05)
 
