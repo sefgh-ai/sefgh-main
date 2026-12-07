@@ -106,7 +106,44 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. SETTINGS-002 handed off; see its handoff record below.
+- **Active writer:** none. NOTIFICATIONS-001 handed off; see its handoff record below.
+
+## Handoff: NOTIFICATIONS-001 Notifications page redesign (Claude Code, 2026-12-07)
+
+- **Status:** implementation complete; not reviewed; not deployed. Owner picks N2 (Single list) and B2 (No selection), 2026-12-07, recorded in the Design System (`project/notifications.md`, Notifications cards; unchosen option cards removed).
+- **Branch and base:** `claude/notifications-redesign` from `redesign/integration` `079e685` (after PR #13 merged SETTINGS-002), in worktree `.claude/worktrees/quizzical-sinoussi-620743`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/notifications-page/NotificationsView.jsx`:
+    - The Home shell and one column like History.
+    - Inbox, Unread, Saved and Done chips with counts, mapped onto the old filter and read filter.
+    - A type select and a filter box.
+    - Entries grouped by day with `historyByDay` (from `src/lib/library/library-view.js`).
+    - No selection; Mark all read in the header.
+    - Each row's Mark read, Save, Done and Delete always visible and named.
+    - Clicking a notification marks it read and follows its link, as before.
+  - It reuses `library-page/library.module.css`.
+  - `src/app/notifications/page.js` is a server wrapper with the Commit fonts, inside the old `ErrorBoundary`.
+  - `src/components/PageWrapper.jsx`, `src/components/navigation/DynamicIslandNav.jsx`: no global footer or island nav on `/notifications`.
+  - Data unchanged: `useNotifications` and `useNotificationFilters` (read and delete on the server; Saved and Done in this browser, as before).
+  - New guard `scripts/contracts/notifications-page.test.mjs` (4 tests).
+  - Left for the redesign clean-up: `src/components/notifications/` (sidebar, top bar, mobile header, list, item) are no longer used.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 802/802.
+  - `npm run build`: passed, with Codex's `.env.local` loaded into the process (the owner's approval of 2026-12-07; the main checkout's file is still missing).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API):**
+  - The owner has no notifications, so the empty state shows.
+  - Inbox, Unread ("You're all caught up", aria-pressed), Saved, Done and a type filter ("Nothing matches") each show their own empty state.
+  - The first load showed the island nav and footer, with a hydration error: the browser had cached old chunks of `DynamicIslandNav`/`PageWrapper` from an earlier dev session on the same port. After a hard reload, neither shows and no new hydration error appears.
+- **Not checked:**
+  - Rows with real notifications (the owner has none, and creating one changes their data).
+  - Mark read, Save, Done and Delete.
+  - The phone layout.
+- **Next:**
+  - Owner review.
+  - PR into `redesign/integration`.
+  - Remaining pages: Login/Signup, the shared chat page, the static pages, then the clean-up.
+  - Backend fixes R-246 to R-248 as planned.
 
 ## Handoff: SETTINGS-002 Settings redesign, part 2 (Claude Code, 2026-12-07)
 

@@ -24,6 +24,8 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     pathname === "/history" ||
     // SETTINGS-001: the redesigned Settings console.
     pathname === "/settings" ||
+    // NOTIFICATIONS-001: the redesigned Notifications page.
+    pathname === "/notifications" ||
     pathname === "/submissions" ||
     // REPO-001: the redesigned repository page has the app rail and its own
     // floating action bar, like Home and Search.
