@@ -52,8 +52,54 @@ test('R-241 and R-243: a plan row instead of a dead Upgrade, and no made-up stat
   assert.doesNotMatch(read('src/components/settings/SecurityTab.jsx'), /Security Status|>\s*Good\s*</);
 });
 
-test('R-242 is still open: Notifications keeps its in-page behaviour and drops the false tip', () => {
+test('R-242 and R-251 (owner): Notifications and Personalize are kept on this device and say so', () => {
   const notifications = read('src/components/settings/NotificationsTab.jsx');
-  assert.match(notifications, /toast\.success\("Notification preference updated"\)/);
-  assert.doesNotMatch(notifications, /Search History|💡/);
+  const personalize = read('src/components/settings/PersonalizeTab.jsx');
+  assert.match(notifications, /useDevicePrefs\(NOTIFICATIONS_KEY, DEFAULTS\)/);
+  assert.match(notifications, /export const NOTIFICATIONS_KEY = "sefgh\.settings\.notifications";/);
+  assert.match(notifications, /SEFGH does not send notifications by these yet\./);
+  assert.doesNotMatch(notifications, /Notification preference updated|Search History|💡/);
+  assert.match(personalize, /useDevicePrefs\(PERSONALIZE_KEY, DEFAULTS\)/);
+  assert.match(personalize, /SEFGH does not use these yet\./);
+  assert.doesNotMatch(personalize, /Preferences saved successfully|Save Preferences/);
+});
+
+test('device preferences: defaults on the server, merged saved values in the browser', async () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
+  globalThis.window = { dispatchEvent() {}, addEventListener() {}, removeEventListener() {} };
+  globalThis.Event = class { constructor(type) { this.type = type; } };
+  try {
+    const { readPrefs, writePrefs } = await import('../../src/lib/settings/device-prefs.js');
+    const defaults = { a: true, b: 'x' };
+    assert.equal(readPrefs('k1', defaults), defaults);
+    assert.equal(writePrefs('k1', { a: false }), true);
+    assert.deepEqual(readPrefs('k1', defaults), { a: false, b: 'x' });
+    assert.equal(readPrefs('k1', defaults), readPrefs('k1', defaults), 'stable snapshot for useSyncExternalStore');
+    store.set('k2', '{not json');
+    assert.equal(readPrefs('k2', defaults), defaults);
+  } finally {
+    delete globalThis.localStorage;
+    delete globalThis.window;
+    delete globalThis.Event;
+  }
+});
+
+test('R-245, R-249, R-250: Data and privacy clears for real, says what it keeps, and drives the real analytics choice', () => {
+  const data = read('src/components/settings/DataControlsTab.jsx');
+  assert.match(data, /await clearSearchHistory\(user\.id\)/);
+  assert.match(data, /SEFGH saves your searches and AI chats to History/);
+  assert.match(data, /saveConsent\(v \? "accepted" : "declined"\)/);
+  assert.match(data, /const consent = useConsent\(\);/);
+  assert.doesNotMatch(data, /toast\.success\("Search history cleared"\);\s*\n\s*};/, 'no success toast without a clear');
+});
+
+test('R-246, R-247, R-248 (owner): delete, export and feedback claim nothing until their backends exist', () => {
+  const data = read('src/components/settings/DataControlsTab.jsx');
+  const feedback = read('src/components/settings/FeedbackTab.jsx');
+  assert.doesNotMatch(data, /Account deletion initiated|Check your email within 24 hours/);
+  assert.equal((data.match(/Not available yet<\/span>/g) || []).length, 2);
+  assert.doesNotMatch(feedback, /Thank you for your feedback|setTimeout/);
+  assert.match(feedback, /Coming soon/);
+  assert.match(read('docs/plans/settings-backend-gaps.md'), /## 1\. Delete account \(R-246\)[\s\S]*## 2\. Export your data \(R-247\)[\s\S]*## 3\. Feedback \(R-248\)/);
 });

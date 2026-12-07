@@ -1,14 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { useDevicePrefs } from "@/lib/settings/device-prefs";
 import { SettingGroup, SettingRow } from "@/components/settings-page/SettingRows";
 
-// SETTINGS-001 (F1 rows). The choices are still kept only in this page, as
-// before: bug register R-242 records that nothing stores them, and how they
-// should be stored is the owner's decision. The old tip pointed to per-search
-// alerts in History, which do not exist, so it is gone.
+// SETTINGS-001 (F1 rows). R-242: nothing stored these choices, so a reload
+// put the defaults back. The owner chose (2026-12-05, SETTINGS-002) to keep
+// them in this browser for now; the page says so, and that nothing sends
+// notifications by them yet. The old tip pointed to per-search alerts in
+// History, which do not exist, so it is gone.
 
 const notificationSettings = [
   { id: "searchAlerts", title: "Search alerts", description: "Get notified when new repositories match your saved searches.", defaultValue: true },
@@ -24,18 +26,15 @@ const deliveryMethods = [
   { id: "emailDigest", title: "Email digest", description: "Get a weekly summary of your notifications by email.", defaultValue: true },
 ];
 
+export const NOTIFICATIONS_KEY = "sefgh.settings.notifications";
+const DEFAULTS = Object.fromEntries([...notificationSettings, ...deliveryMethods].map((s) => [s.id, s.defaultValue]));
+
 export default function NotificationsTab() {
-  const [settings, setSettings] = useState(() => {
-    const initial = {};
-    [...notificationSettings, ...deliveryMethods].forEach((s) => {
-      initial[s.id] = s.defaultValue;
-    });
-    return initial;
-  });
+  const [settings, update] = useDevicePrefs(NOTIFICATIONS_KEY, DEFAULTS);
 
   const handleChange = (id, value) => {
-    setSettings((prev) => ({ ...prev, [id]: value }));
-    toast.success("Notification preference updated");
+    if (update({ [id]: value })) toast.success("Saved on this device");
+    else toast.error("This browser blocks saving settings");
   };
 
   const rows = (items) =>
@@ -47,7 +46,7 @@ export default function NotificationsTab() {
 
   return (
     <div>
-      <SettingGroup title="What to tell you">{rows(notificationSettings)}</SettingGroup>
+      <SettingGroup title="What to tell you" note="Saved in this browser only. SEFGH does not send notifications by these yet.">{rows(notificationSettings)}</SettingGroup>
       <SettingGroup title="How to reach you">{rows(deliveryMethods)}</SettingGroup>
     </div>
   );

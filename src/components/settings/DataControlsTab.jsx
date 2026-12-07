@@ -1,288 +1,114 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { BroomIcon } from "@phosphor-icons/react";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Input } from "@/components/ui/input";
-import {
-  DownloadSimpleIcon,
-  TrashIcon,
-  ClockCounterClockwiseIcon,
-  ChartBarIcon,
-  WarningIcon,
-  FileArrowDownIcon,
-  ShieldIcon,
-  BroomIcon,
-} from "@phosphor-icons/react";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { clearSearchHistory } from "@/lib/supabase/search-history";
+import { saveConsent, useConsent } from "@/lib/consent";
+import { SettingGroup, SettingRow, settingStyles as s } from "@/components/settings-page/SettingRows";
 
+/**
+ * Data and privacy (SETTINGS-002, F1 rows). Every control here used to claim
+ * something it did not do:
+ * - R-245: "Clear search history" said cleared and deleted nothing. It now
+ *   clears, through the same call as History's Clear all.
+ * - R-249: the "Search history" switch did not stop saving. The owner chose
+ *   an honest note next to the working Clear (2026-12-05).
+ * - R-250: the "Usage analytics" switch changed nothing. It now is the
+ *   visitor's real analytics choice, the one the cookie bar saves.
+ * - R-246 and R-247: "Delete account" and "Export your data" did nothing.
+ *   Neither has a backend; the owner chose "not available yet" for now, and
+ *   docs/plans/settings-backend-gaps.md is the plan to build them.
+ */
 export default function DataControlsTab() {
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(true);
-  const [searchHistoryEnabled, setSearchHistoryEnabled] = useState(true);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [showClearHistoryDialog, setShowClearHistoryDialog] = useState(false);
-  const [deleteConfirmation, setDeleteConfirmation] = useState("");
-  const [exportPending, setExportPending] = useState(false);
+  const { user } = useAuth();
+  const consent = useConsent();
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
 
-  const handleExportRequest = () => {
-    setExportPending(true);
-    toast.success("Export requested! Check your email within 24 hours.");
+  const clear = async () => {
+    setClearing(true);
+    const ok = user?.id ? await clearSearchHistory(user.id) : false;
+    setClearing(false);
+    setConfirmingClear(false);
+    if (ok) toast.success("Search history cleared");
+    else toast.error("Could not clear your history", { description: "Nothing was deleted. Please try again." });
   };
 
-  const handleClearHistory = () => {
-    setShowClearHistoryDialog(false);
-    toast.success("Search history cleared");
-  };
-
-  const handleDeleteAccount = () => {
-    if (deleteConfirmation === "DELETE") {
-      toast.success("Account deletion initiated");
-      setShowDeleteDialog(false);
-    }
-  };
+  const analyticsKnown = consent !== "server" && consent !== "unavailable";
+  const analyticsOn = consent !== "declined";
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      {/* Privacy Overview */}
-      <div className="rounded-2xl border border-border/50 bg-gradient-to-br from-blue-500/5 to-purple-500/5 p-6">
-        <div className="flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-blue-500/10 flex-shrink-0">
-            <ShieldIcon className="w-6 h-6 text-blue-600" />
-          </div>
-          <div className="flex-1">
-            <h3 className="text-lg font-semibold">Your Privacy Matters</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              Control how SEFGH collects and uses your data. Your data is
-              encrypted and stored securely.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Data Collection Settings */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-6 border-b border-border/30">
-          <h3 className="text-lg font-semibold">Data Collection</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            Manage what data SEFGH collects
-          </p>
-        </div>
-
-        <div className="divide-y divide-border/30">
-          <div className="flex items-center justify-between p-5 hover:bg-muted/20 transition-colors">
-            <div className="flex items-start gap-4">
-              <div className="p-2 rounded-lg bg-muted/50 mt-0.5">
-                <ClockCounterClockwiseIcon className="w-4 h-4 text-muted-foreground" />
-              </div>
-              <div>
-                <h4 className="text-sm font-medium">Search History</h4>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Save your searches to improve recommendations and quick access
-                </p>
-              </div>
-            </div>
-            <Switch
-              checked={searchHistoryEnabled}
-              onCheckedChange={setSearchHistoryEnabled}
-              aria-label="Toggle search history"
-            />
-          </div>
-
-          <div className="flex items-center justify-between p-5 hover:bg-muted/20 transition-colors">
-            <div className="flex items-start gap-4">
-              <div className="p-2 rounded-lg bg-muted/50 mt-0.5">
-                <ChartBarIcon className="w-4 h-4 text-muted-foreground" />
-              </div>
-              <div>
-                <h4 className="text-sm font-medium">Usage Analytics</h4>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Help improve SEFGH by sharing anonymous usage data
-                </p>
-              </div>
-            </div>
-            <Switch
-              checked={analyticsEnabled}
-              onCheckedChange={setAnalyticsEnabled}
-              aria-label="Toggle analytics"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Data Actions */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-6 border-b border-border/30">
-          <h3 className="text-lg font-semibold">Data Actions</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            Export or clear your data
-          </p>
-        </div>
-
-        <div className="divide-y divide-border/30">
-          {/* Export Data */}
-          <div className="flex items-center justify-between p-5 hover:bg-muted/20 transition-colors">
-            <div className="flex items-start gap-4">
-              <div className="p-2 rounded-lg bg-primary/10 mt-0.5">
-                <FileArrowDownIcon className="w-4 h-4 text-primary" />
-              </div>
-              <div>
-                <h4 className="text-sm font-medium">Export Your Data</h4>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Download a copy of your searches, starred repos, and settings
-                </p>
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportRequest}
-              disabled={exportPending}
-            >
-              <DownloadSimpleIcon className="w-4 h-4 mr-2" />
-              {exportPending ? "Pending..." : "Export"}
-            </Button>
-          </div>
-
-          {/* Clear Search History */}
-          <div className="flex items-center justify-between p-5 hover:bg-muted/20 transition-colors">
-            <div className="flex items-start gap-4">
-              <div className="p-2 rounded-lg bg-amber-500/10 mt-0.5">
-                <BroomIcon className="w-4 h-4 text-amber-600" />
-              </div>
-              <div>
-                <h4 className="text-sm font-medium">Clear Search History</h4>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Remove all your past searches from SEFGH
-                </p>
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowClearHistoryDialog(true)}
-            >
-              <TrashIcon className="w-4 h-4 mr-2" />
-              Clear
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Danger Zone */}
-      <div className="rounded-2xl border-2 border-destructive/30 bg-destructive/5 overflow-hidden">
-        <div className="p-6 border-b border-destructive/20">
-          <div className="flex items-center gap-2">
-            <WarningIcon className="w-5 h-5 text-destructive" />
-            <h3 className="text-lg font-semibold text-destructive">
-              Danger Zone
-            </h3>
-          </div>
-        </div>
-
-        <div className="p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h4 className="text-base font-semibold">Delete Account</h4>
-              <p className="text-sm text-muted-foreground mt-1 max-w-md">
-                Permanently delete your SEFGH account and all associated data.
-                This action <strong>cannot be undone</strong>.
-              </p>
-            </div>
-            <Button
-              variant="destructive"
-              onClick={() => setShowDeleteDialog(true)}
-            >
-              Delete Account
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Clear History Dialog */}
-      <AlertDialog
-        open={showClearHistoryDialog}
-        onOpenChange={setShowClearHistoryDialog}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Clear search history?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete all your search history. Your starred
-              repositories and other data will not be affected.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleClearHistory}>
-              Clear History
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Delete Confirmation Dialog */}
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <WarningIcon className="w-5 h-5 text-destructive" />
-              Delete Your Account?
-            </AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="space-y-4">
-                <p>This will permanently delete:</p>
-                <ul className="list-disc list-inside space-y-1 text-sm">
-                  <li>Your SEFGH account</li>
-                  <li>All saved searches and history</li>
-                  <li>Your starred repositories</li>
-                  <li>Your preferences and settings</li>
-                </ul>
-                <p className="font-semibold text-destructive">
-                  This action cannot be undone.
-                </p>
-                <div className="pt-4">
-                  <label
-                    htmlFor="deleteConfirm"
-                    className="text-sm font-medium"
-                  >
-                    Type &quot;DELETE&quot; to confirm:
-                  </label>
-                  <Input
-                    id="deleteConfirm"
-                    value={deleteConfirmation}
-                    onChange={(e) => setDeleteConfirmation(e.target.value)}
-                    placeholder="DELETE"
-                    className="mt-2"
-                  />
+    <div>
+      <SettingGroup title="What SEFGH keeps">
+        <SettingRow
+          title="Search history"
+          text={
+            <>
+              SEFGH saves your searches and AI chats to History, so you can run them again. You can clear them at any time.
+              {confirmingClear && (
+                <div className={s.confirm} role="alert">
+                  <p className="text-[var(--l-ink)]">Delete all your search and chat history? This cannot be undone. Starred repositories are not affected.</p>
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" onClick={clear} disabled={clearing} className={`${s.action} ${s.actionDanger}`}>
+                      {clearing ? "Clearing…" : "Clear history"}
+                    </button>
+                    <button type="button" onClick={() => setConfirmingClear(false)} disabled={clearing} className={s.action}>
+                      Cancel
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setDeleteConfirmation("")}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteAccount}
-              disabled={deleteConfirmation !== "DELETE"}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              Delete Account
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+              )}
+            </>
+          }
+        >
+          <Link href="/history" className={s.action}>
+            Open History
+          </Link>
+          {!confirmingClear && (
+            <button type="button" onClick={() => setConfirmingClear(true)} className={`${s.action} ${s.actionDanger}`}>
+              <BroomIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
+            </button>
+          )}
+        </SettingRow>
+        <SettingRow
+          title="Usage analytics"
+          text={
+            analyticsKnown
+              ? "Google Analytics cookies, so we can see how SEFGH is used. The same choice as Cookie settings."
+              : "This browser blocks saved settings, so this choice cannot be kept."
+          }
+        >
+          <Switch
+            checked={analyticsOn}
+            disabled={!analyticsKnown}
+            onCheckedChange={(v) => {
+              saveConsent(v ? "accepted" : "declined");
+              toast.success(v ? "Analytics on" : "Analytics off");
+            }}
+            aria-label="Usage analytics"
+          />
+        </SettingRow>
+      </SettingGroup>
+
+      <SettingGroup title="Your data">
+        <SettingRow title="Export your data" text="A copy of your searches, starred repositories and settings. Not available in the app yet.">
+          <span className={`${s.badge} ${s.badgeMuted}`}>Not available yet</span>
+        </SettingRow>
+      </SettingGroup>
+
+      <SettingGroup title="Delete account" danger>
+        <SettingRow
+          title="Delete your account"
+          text="Permanently deletes your SEFGH account and everything in it. Not available in the app yet; nothing is deleted from here."
+        >
+          <span className={`${s.badge} ${s.badgeMuted}`}>Not available yet</span>
+        </SettingRow>
+      </SettingGroup>
     </div>
   );
 }
