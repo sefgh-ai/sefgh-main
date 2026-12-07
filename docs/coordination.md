@@ -106,7 +106,55 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. NOTIFICATIONS-001 handed off; see its handoff record below.
+- **Active writer:** none. AUTH-001 handed off; see its handoff record below.
+
+## Handoff: AUTH-001 Login and Signup redesign (Claude Code, 2026-12-07)
+
+- **Status:** implementation complete; not reviewed; not deployed.
+- **Owner direction (2026-12-07), in place of the drawn options:**
+  - Keep the split with an animated background on the left.
+  - Seamless: it must not look like two blocks.
+  - A new animation is fine.
+  - The owner's quote bottom left: "Finding the right repository used to take hours. Now it takes one search." ~ Adeel, Developer.
+  - GitHub, then Google, then email.
+  - Recorded in the Design System (`project/login-signup.md`); the option cards are removed.
+- **Branch and base:** `claude/auth-redesign` from `redesign/integration` `9180581` (after PR #14 merged NOTIFICATIONS-001), in worktree `.claude/worktrees/quizzical-sinoussi-620743`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - `src/components/ui/auth-page.jsx` rebuilt; the props, field names, reset behaviour, links and Terms line are unchanged:
+    - One Commit surface with the `CommitGraph` backdrop.
+    - The mark top left and the quote bottom left (after the form on phones).
+    - GitHub, Google, then email.
+    - Labelled fields with `autoComplete`, and named show-password buttons.
+  - New `src/components/auth-page/CommitGraph.jsx`:
+    - Fixed SVG lanes, forks, merges and travelling commits; nothing random, so hydration is stable.
+  - New `src/components/auth-page/auth.module.css`:
+    - A mask fading the graph out before the form, so there is no edge between the halves.
+    - CSS animations that stop with reduced motion.
+    - Phone rules.
+  - `src/app/login/page.js`: its quote is now the owner's (it passed an older one under the owner's name).
+  - `src/components/PageWrapper.jsx`, `src/components/navigation/DynamicIslandNav.jsx`: no global footer or island nav on `/login` and `/signup`.
+  - New guard `scripts/contracts/auth-page.test.mjs` (6 tests). `docs/bug-register.md`: R-252, R-253.
+- **Bugs:**
+  - R-252: the component's default quote, attributed to "Ali Hassan", was not a known customer quote. Removed at the owner's word.
+  - R-253: labels were not tied to their inputs, and the show-password buttons had no name. Fixed.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 808/808.
+  - `npm run build`: passed, with Codex's `.env.local` loaded into the process (the owner's approval; the main checkout's file is still missing).
+- **Browser (built-in browser, signed out, next dev :3000 with the Go API):**
+  - `/login` and `/signup` at 1440x900: one surface with the graph faded out before the form.
+  - The quote bottom left on both; GitHub first.
+  - Labels tied to their inputs (4 on Signup); reveal buttons named.
+  - No island nav or footer.
+  - 375x812: no horizontal scroll; the graph faint behind the form; the quote after it.
+- **Not checked:**
+  - A real sign-in, sign-up or reset email (the logic in the pages is unchanged).
+  - OAuth round trips.
+- **Next:**
+  - Owner review.
+  - PR into `redesign/integration`.
+  - Remaining: the shared chat page, the static pages, then the clean-up.
+  - Backend fixes R-246 to R-248 as planned.
 
 ## Handoff: NOTIFICATIONS-001 Notifications page redesign (Claude Code, 2026-12-07)
 

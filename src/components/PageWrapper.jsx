@@ -26,6 +26,9 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     pathname === "/settings" ||
     // NOTIFICATIONS-001: the redesigned Notifications page.
     pathname === "/notifications" ||
+    // AUTH-001: Login and Signup are one seamless full-screen page.
+    pathname === "/login" ||
+    pathname === "/signup" ||
     pathname === "/submissions" ||
     // REPO-001: the redesigned repository page has the app rail and its own
     // floating action bar, like Home and Search.
