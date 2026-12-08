@@ -65,7 +65,8 @@ export function RepoTable({ repos, onOpen }) {
 }
 
 // The answer's text and its suggested repositories, parsed once per content.
-function Answer({ content, onOpenInCanvas, onOpenRepo }) {
+// Also used read-only by the shared-chat page (SHARED-001).
+export function Answer({ content, onOpenInCanvas, onOpenRepo }) {
   const [parsed, setParsed] = useState({ content, repos: [], text: content, done: false });
   useEffect(() => {
     let alive = true;

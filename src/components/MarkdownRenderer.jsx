@@ -8,6 +8,7 @@ import { CopyIcon, CheckIcon, ArrowsOutIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import 'highlight.js/styles/github-dark.css'
+import { isInlineCode } from '@/lib/markdown/inline-code'
 
 function CodeBlock({ inline, className, children, language, onOpenInCanvas, ...props }) {
   const [copied, setCopied] = useState(false)
@@ -93,7 +94,7 @@ export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlT
           
           return (
             <CodeBlock
-              inline={inline}
+              inline={isInlineCode({ inline, node, className })}
               className={className}
               language={language}
               onOpenInCanvas={onOpenInCanvas}

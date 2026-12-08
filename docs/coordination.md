@@ -106,7 +106,30 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. FONTS-001 handed off; see its handoff record below.
+- **Active writer:** none. SHARED-001 handed off; see its handoff record below.
+
+## Handoff: SHARED-001 shared-chat page redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).
+- **Branch and base:** `claude/shared-chat-redesign` from `redesign/integration` `9cb0fa7`, in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** V1 Reader and S2 one Share button, from the Design System's Shared chat round (`project/shared-chat.md`; the chosen card and the States card remain, V2 removed).
+- **Changed files:**
+  - `src/app/s/[token]/page.js`: a server component (Commit fonts, page title) around the new view.
+  - New `src/components/shared-chat/SharedChatView.jsx`: header (brand, Copy link, Share, Continue in Scout), details line, title, note, transcript with Chat's document-style turns labelled Question and Scout and its repository table, a Continue card, and the four states (loading, link doesn't work, private, couldn't load with Retry). No app rail: visitors are often signed out. Same API calls as before (Go: `GET /api/share/[token]`, `POST /api/share/[token]/fork`).
+  - New `src/lib/shared-chat/shared-chat-view.js`: load states by status, labels, details, Share (share sheet, else copy) and Copy link with failure reporting.
+  - `src/components/chat-page/ChatView.jsx`: `/chat?c=<id>` opens that conversation once (R-257). `ChatMessages.jsx`: `Answer` exported for read-only use.
+  - `src/components/MarkdownRenderer.jsx` + new `src/lib/markdown/inline-code.js`: inline code stays inline (R-262; affects Chat too).
+  - `PageWrapper.jsx`, `DynamicIslandNav.jsx`: `/s/` hidden from the island nav and footer.
+  - Guards: new `scripts/contracts/shared-chat.test.mjs` (7) and `scripts/contracts/markdown-inline-code.test.mjs` (2, runs the real react-markdown).
+  - `docs/bug-register.md`: R-257 to R-262 (all fixed here).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 821/821.
+  - `npm run build` with `.next` deleted, Supabase env from Codex's `.env.local` in the process only: 48/48 pages.
+  - Browser (built-in, localhost:3000 with the Go API on 127.0.0.1:8787): an unknown token shows "This link doesn't work" from Go's real 404. The ready view and the couldn't-load state were checked with the share answer stubbed in the browser (sample conversation, no real data): layout, inline and block code, phone width 375px, no console errors after the fix.
+  - Not checked: a real public share, Continue/fork against a real account (it writes a conversation), `/chat?c=` signed in, the private (403) state against real data, and the device share sheet.
+- **Next:** the owner pushes and opens the PR into `redesign/integration`, then reviews the page. Remaining redesign: static and marketing pages (`/feedback`, `/contact`: R-248), then the old-UI clean-up. R-256 is open.
+- **Writer:** released.
 
 ## Handoff: FONTS-001 self-host the Commit fonts (Claude Code, 2026-12-08)
 

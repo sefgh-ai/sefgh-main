@@ -29,6 +29,8 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     // AUTH-001: Login and Signup are one seamless full-screen page.
     pathname === "/login" ||
     pathname === "/signup" ||
+    // SHARED-001: the redesigned shared-chat page has its own header.
+    pathname?.startsWith("/s/") ||
     pathname === "/submissions" ||
     // REPO-001: the redesigned repository page has the app rail and its own
     // floating action bar, like Home and Search.
