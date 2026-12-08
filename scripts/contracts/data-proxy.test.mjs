@@ -206,7 +206,6 @@ const WRITES = [
   ['src/hooks/home/useCategories.js', 'categories', 'update', ['(generic, no caller)']],
   ['src/hooks/home/useCategories.js', 'categories', 'update', ['is_active']],
   ['src/hooks/submissions/useSubmissions.js', 'repo_submissions', 'delete', []],
-  ['src/components/SubmitProjectDialog.jsx', 'repo_submissions', 'insert', ['user_id', 'url', 'title', 'description', 'tags']],
   // SUBMISSIONS-001: the inline form's insert, the same fields as the old dialog.
   ['src/hooks/submissions/useSubmissions.js', 'repo_submissions', 'insert', ['user_id', 'url', 'title', 'description', 'tags']],
   ['src/lib/supabase/conversations.js', 'user_conversations', 'insert', ['user_id', 'title', 'messages', 'model']],

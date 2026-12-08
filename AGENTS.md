@@ -40,6 +40,7 @@ The architecture snapshot is based on commit `42759dd`; recheck affected source 
 - Go is installed for the owner's Windows user at `%LOCALAPPDATA%\Programs\Go\bin`. A shell started before the install may not find `go`; add that folder to `PATH` for the command.
 - A new worktree has no `node_modules`: run `npm ci` in it before `npm run lint`, `npm run build` or `npm run test:contracts`.
 - Claude Code only: `.claude/agents/page-qa.md` is a read-only page-QA subagent; `.claude/skills/` holds `qa-pages` and `bug-fix`. They point at the documents above and add no rules of their own.
+- `learn-go/` is gone (TUTORIAL-REMOVE-001); Go changes need no lesson.
 - Local secrets live outside shared documentation. Never copy `.env.local`, tokens, cookie values, or private agent transcripts into handoffs.
 
 ## Cooperation
@@ -64,15 +65,15 @@ These apply to every agent session: Codex, Claude Code in the terminal, and ever
 
 ## Redesign integration branch and deploy hold (owner, 2026-11-07)
 
-The UI redesign (the "Commit" direction in the SEFGH Design System artifact: LANDING-001, HOME-001, SEARCH-001 and every page after them) collects on its own long-lived branch, **`redesign/integration`**, until the owner says it is finished.
+The UI redesign ("Commit", in the SEFGH Design System artifact) collects on **`redesign/integration`** until the owner says it is finished.
 
-1. **Base and target.** Start every redesign task from `redesign/integration`, not from `main`. A finished redesign task's branch is merged **into `redesign/integration`**, never into `main`.
-2. **Keep the history.** Merge with a merge commit (`git merge --no-ff`). Do not squash, rebase or force-push `redesign/integration`; every task's commits stay visible.
-3. **Keep it current.** Merge `main` into `redesign/integration` when `main` moves (backend work, bug fixes), so the redesign is always tested against today's backend. Do not merge `redesign/integration` into `main` in the other direction.
-4. **Check the backend connection locally.** Test the integration branch on a developer machine with the real `.env.local` and, where a route runs in Go, the Go backend from `backend/`. Nothing is deployed for these checks. Record what was checked, and against which data, in the handoff.
-5. **No deploys.** `vercel.json` turns off Vercel deployments for `main` and for `redesign/integration` (`git.deploymentEnabled`). Agents never deploy, never lift or edit this hold, and never merge the redesign into `main`. Only the owner does that, together with retiring the old UI, when the redesign is finished.
-6. **Old UI stays until then.** Pages not yet redesigned keep the old components. A final, bounded clean-up task removes the unused old UI on `redesign/integration` before the owner's merge to `main`.
-7. **One worktree at a time.** Keep at most one redesign worktree alive. When its branch is merged into `redesign/integration`, the Git Agent removes the worktree and deletes the task branch.
+1. **Base and target.** Start redesign tasks from `redesign/integration` and merge them into it, never into `main`.
+2. **Keep the history.** Merge with `git merge --no-ff`; never squash, rebase or force-push it.
+3. **Keep it current.** Merge `main` into it when `main` moves; never the other direction.
+4. **Check locally.** Test with the real `.env.local` and, where a route runs in Go, the Go backend; record what was checked, against which data.
+5. **No deploys.** `vercel.json` turns off deployments for `main` and `redesign/integration`. Agents never deploy, lift or edit this hold, or merge the redesign into `main`; only the owner does.
+6. **Old UI.** A bounded clean-up (OLD-UI-001) removes unused old UI before the owner's merge.
+7. **One worktree at a time.** Keep at most one redesign worktree; once its branch is merged, the Git Agent removes it and deletes the branch.
 
 ## Bugs and broken UI/UX (Phase 6)
 
@@ -90,10 +91,6 @@ The UI redesign (the "Commit" direction in the SEFGH Design System artifact: LAN
 - Leave files in place. Do not reset, clean, stash, commit partial work merely to tidy it, or overwrite another agent's changes. Record any partial edit or currently failing check explicitly. Set **Active writer: none** after the checkpoint is written.
 - If the bounded task is incomplete, do **not** run `npm run handoff` merely to signal completion: that script signals the Git Agent to synchronize. Use the documentation checkpoint and tell the owner the task needs pickup. Run the normal handoff only when the bounded task is actually complete and its checks can finish.
 - The incoming agent must read the checkpoint, inspect Git status and the diff, then claim the writer role before continuing. A checkpoint does not notify a running agent; do not claim another agent has received or accepted it without evidence.
-
-## Go tutorial removed
-
-`learn-go/` was removed from the repository at the owner's request (2026-11-05, TUTORIAL-REMOVE-001); the owner keeps a local copy. Go changes no longer need a lesson, and handoff and CI no longer run lesson checks. Older handoff records that mention lessons are history.
 
 ## Migration constraints
 

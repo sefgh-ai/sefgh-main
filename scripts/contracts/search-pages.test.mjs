@@ -22,8 +22,9 @@ test('the last page is the last one GitHub serves', () => {
 });
 
 test('both the page buttons and "load more" use it', () => {
-  const results = read('src/components/search/SearchResults.jsx');
-  assert.match(results, /const totalPages = lastSearchPage\(totalCount, itemsPerPage\);/);
-  assert.doesNotMatch(results, /Math\.ceil\(totalCount \/ itemsPerPage\)/);
+  // The redesigned results (SEARCH-001); the old SearchResults.jsx went in OLD-UI-001.
+  const results = read('src/components/search-page/SearchResultsViews.jsx');
+  assert.match(results, /const total = lastSearchPage\(totalCount, PER_PAGE\);/);
+  assert.doesNotMatch(results, /Math\.ceil\(totalCount \//);
   assert.match(read('src/hooks/search/useGitHubSearch.js'), /const hasMore = currentPage < lastSearchPage\(totalCount, 30\);/);
 });

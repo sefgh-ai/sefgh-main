@@ -12,11 +12,14 @@ async function fixture(handler) {
 }
 function idleBrowser(){const child=new EventEmitter();child.stderr=new PassThrough();child.exitCode=null;child.signalCode=null;return child;}
 
+// R-288: the budget only bounds a hang. The helper returns as soon as the
+// child closes, so a short budget only made the test fail when starting
+// Node took over a second (the full suite on a busy Windows machine).
 test('browser exit diagnostic retains only a bounded stderr tail and actual exit code',async()=>{
  const server=await fixture((_,response)=>response.writeHead(503).end());
  const child=spawn(process.execPath,['-e',"process.stderr.write('x'.repeat(20000)+'synthetic-browser-startup-error');process.exitCode=73"],{stdio:['ignore','ignore','pipe'],windowsHide:true});
  const monitor=observeBrowser(child);
- try {await assert.rejects(devtoolsEndpoint({monitor,port:server.port,path:'/json/new?about:blank',method:'PUT',timeout:1000}),error=>{
+ try {await assert.rejects(devtoolsEndpoint({monitor,port:server.port,path:'/json/new?about:blank',method:'PUT',timeout:15000}),error=>{
   assert.match(error.message,/code=73/);assert.match(error.message,/synthetic-browser-startup-error/);assert.ok(error.message.length<5000);return true;
  });}finally{monitor.dispose();if(child.exitCode===null)child.kill();await server.close();}
 });

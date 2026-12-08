@@ -628,7 +628,7 @@ Browser-only changes (BUG-006): Google Analytics loads for every visitor who
 has not opted out (`src/lib/consent.js` value "declined"), and both footers
 have "Cookie settings". Dates are formatted en-IN everywhere. Search paging
 stops at the last page GitHub serves (`src/lib/github/search-pages.js`).
-The trending Star button links to GitHub (`src/lib/utils/trending/githubLink.js`).
+The trending Star button linked to GitHub (`src/lib/utils/trending/githubLink.js`); since OLD-UI-001 (2026-12-08) that card and helper are gone, and the redesigned Trending opens each repository's SEFGH page, where it can be starred.
 
 ## STAR-001 update (2026-10-15)
 

@@ -109,6 +109,28 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 - **Active writer:** none
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
 
+## Handoff: OLD-UI-001 old-UI clean-up (Claude Code, 2026-12-09)
+
+- **Status:** implementation complete; not reviewed; not deployed. Uncommitted apart from the merge of `main` (b8c724b); the PR goes to `redesign/integration`, never `main`.
+- **Branch and base:** `claude/old-ui-cleanup` from `redesign/integration` `4c0a466` (SUBMISSIONS-001 merged), with `main` 8886827 (AGENT-AUDIT-001) merged in at b8c724b, in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Merge of main:** conflicts in this file (kept both; main's **Stage** line kept after the writer line) and `docs/bug-register.md` (kept both; main's "Agent tooling" entries R-233 to R-235 share IDs with redesign entries; noted there, nothing renumbered, owner to decide).
+- **Changed files:**
+  - Removed 78 files nothing reached from a page, route handler or the proxy: 74 under `src/components` (old shells `AnimatedNavbar`, `Header`, `SearchNavbar`, `SearchSidebar`, `SubmitProjectDialog`, `3d/*`, old chat, home, notifications, profile, search, trending and usage-contributions pieces, and unused `ui/*` primitives) and 4 UI-only helpers (`src/lib/mockUsageData.js`, `src/lib/utils/playground/tabConfig.js`, `src/lib/utils/profile/profileHelpers.js`, `src/lib/utils/trending/githubLink.js`).
+  - Kept, recorded as R-287 (owner): four unreached non-UI modules, `src/lib/notifications.js`, `src/lib/supabase/mcp.js`, `src/lib/trending.js`, `src/lib/utils/index.js`.
+  - Guards: removed `trending-card-navigation.test.mjs` and `trending-star.test.mjs` (their components are gone; R-060/R-222 now guarded against the redesigned `TrendingView`); retargeted `chat-window`, `advanced-filters`, `search-pages`, `trending-page`, `consent`, `content-pages`, `data-proxy` and `usage-activity` to the redesigned files; new `scripts/contracts/old-ui-cleanup.test.mjs` (4): every component is reached, the only unreached modules are R-287's four, the old shells are gone, and the R-060/R-222 checks.
+  - `docs/bug-register.md`: R-060 and R-222 status notes; new R-287; new R-288 (fixed).
+  - R-288: `npm run handoff` failed twice on `browser-startup.test.mjs` (from `main`, not this branch): its fake browser had 1,000 ms to start and exit, and under the full suite it took longer. The test's budget is now 15,000 ms (the helper returns as soon as the child closes). `docs/backend-map.md` (trending Star line) and `contracts/ai-enhance-query/README.md` (caller is now `search-page/SearchBar.jsx`).
+  - `AGENTS.md`: condensed from 15,034 to 13,990 characters so main's new `agent-context.test.mjs` (limit 14,000) passes after the merge. No rule dropped: the "Go tutorial removed" section became one Project facts line, and the redesign section is seven short rules. **Owner: please read the new wording.**
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 851/851 (after the R-288 fix; before it, 850/851).
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed.
+  - Local dev server with the Go backend: public pages 200, signed-in pages 307 to login, `/no-such-page` 404. Built-in browser on `/`, `/home`, `/search?q=react`, `/trending`: pages render, Next dev overlay reports no errors, console only HMR websocket noise.
+  - **Not checked:** signed-in pages in a browser (the browser pane is signed out).
+- **Left for later (not in this task):** npm packages no source imports any more (`@radix-ui/react-checkbox`, `-navigation-menu`, `-popover`, `-progress`, `-radio-group`, `-tooltip`, `cmdk`, `next-intl`, `rehype-raw`, `tw-animate-css`; check config and CSS before removing) and old global CSS (`glass-premium` and similar in `globals.css`).
+- **Next:** PR into `redesign/integration`. This was the last batch of the redesign plan; the owner decides when the redesign is finished and merges it into `main`. Owner follow-ups: R-287, R-233 to R-235 duplicate IDs, the AGENTS.md wording.
+- **Writer:** released.
+
 ## Handoff: SUBMISSIONS-001 Submissions redesign (Claude Code, 2026-12-08)
 
 - **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the PR goes to `redesign/integration`, never `main`.
