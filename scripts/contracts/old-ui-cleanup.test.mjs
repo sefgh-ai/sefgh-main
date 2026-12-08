@@ -73,6 +73,34 @@ test('the old shells and their pieces are gone', () => {
   }
 });
 
+// OLD-UI-002: the packages and global CSS the old UI needed went too.
+const SKIP = new Set(['node_modules', 'docs', 'backend', 'contracts', 'public', 'supabase']);
+const appFiles = (d = root) => readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+  if (e.isDirectory()) return e.name.startsWith('.') || (d === root && SKIP.has(e.name)) ? [] : appFiles(join(d, e.name));
+  return /\.(js|jsx|mjs|cjs|ts|tsx|css)$/.test(e.name) ? [join(d, e.name)] : [];
+});
+const TRACKED = () => appFiles();
+
+test('every npm package is used by the app, its config or its scripts', () => {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  // Loaded by tools, never imported by name (autoprefixer is a key in postcss.config.mjs).
+  const TOOLING = new Set(['babel-plugin-react-compiler', 'baseline-browser-mapping', 'postcss', 'eslint', 'autoprefixer']);
+  const text = TRACKED().map((f) => readFileSync(f, 'utf8')).join('\n');
+  const unused = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.devDependencies)]
+    .filter((name) => !TOOLING.has(name))
+    .filter((name) => !new RegExp(`["'\`]${name.replace(/[/.]/g, '\\$&')}(/[^"'\`]*)?["'\`]`).test(text));
+  assert.deepEqual(unused, [], 'remove a package nothing uses');
+});
+
+test('every class globals.css defines is used somewhere in src', () => {
+  const css = readFileSync(join(src, 'app/globals.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const classes = [...new Set([...css.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map((m) => m[1]))];
+  const used = walk(src).filter((f) => !f.endsWith('globals.css') && /\.(js|jsx|mjs|css)$/.test(f))
+    .map((f) => readFileSync(f, 'utf8')).join('\n');
+  const unused = classes.filter((c) => !new RegExp(`(^|[^\\w-])${c}(?![\\w-])`).test(used));
+  assert.deepEqual(unused, [], 'remove a global class nothing uses');
+});
+
 test('R-060, R-222: the redesigned Trending links repositories and developers to real pages', () => {
   // The old TrendingRepositoryCard (Star button, R-060) and
   // TrendingDeveloperCard (/user/ links, R-222) went in OLD-UI-001.

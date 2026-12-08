@@ -174,16 +174,11 @@ const nextConfig = {
   },
 
   experimental: {
+    // OLD-UI-002: only packages the app imports. lucide-react, the Radix and
+    // Hero icons, three, @react-three/* and framer-motion are gone or unused.
     optimizePackageImports: [
-      'lucide-react',
       'recharts',
-      '@radix-ui/react-icons',
-      '@heroicons/react',
       'sonner',
-      '@react-three/fiber',
-      '@react-three/drei',
-      'three',
-      'framer-motion',
     ],
   },
 };
