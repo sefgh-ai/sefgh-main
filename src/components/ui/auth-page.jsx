@@ -5,14 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { AtIcon, CaretLeftIcon, EyeIcon, EyeSlashIcon, LockIcon, UserIcon } from "@phosphor-icons/react";
 import { SefghGlyph } from "@/components/brand/SefghMark";
-import CommitGraph from "@/components/auth-page/CommitGraph";
+import AsciiField from "@/components/auth-page/AsciiField";
 import { commitFontClassName } from "@/lib/fonts/commit";
 import home from "@/components/home/home.module.css";
 import styles from "@/components/auth-page/auth.module.css";
 
 /**
  * Login and Signup (AUTH-001, the owner's direction of 2026-12-07): one
- * seamless page, an animated commit graph on the left that fades out before
+ * seamless page, an animated ASCII field on the left (AUTH-002, the owner's
+ * pick) that fades out before
  * the form, the owner's quote at the bottom left, and GitHub, then Google,
  * then email. The props, the field names (name, email, password,
  * confirmPassword) and the reset behaviour are unchanged, so the login and
@@ -56,7 +57,7 @@ export function AuthPage({
 
   return (
     <main className={`dark ${home.root} ${commitFontClassName} ${styles.page}`}>
-      <CommitGraph />
+      <AsciiField />
 
       <div className="relative z-10 grid min-h-[100dvh] lg:grid-cols-2">
         {/* Left: the brand at the top, the quote at the bottom, over the graph. */}

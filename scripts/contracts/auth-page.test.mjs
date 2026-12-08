@@ -1,5 +1,5 @@
 // AUTH-001: the redesigned Login and Signup (the owner's direction of
-// 2026-12-07): one seamless page with an animated commit graph on the left,
+// 2026-12-07): one seamless page with an animated ASCII field on the left,
 // the owner's quote bottom left, and GitHub, then Google, then email.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -26,15 +26,17 @@ test('GitHub comes first, then Google, then email', () => {
   assert.ok(gh > 0 && gh < google && google < email, `${gh} < ${google} < ${email}`);
 });
 
-test('seamless: one surface, the graph masked out before the form, no border between halves', () => {
+test('seamless: one surface, the ASCII field masked out before the form, no border between halves', () => {
   const css = read('src/components/auth-page/auth.module.css');
   assert.match(css, /\.backdrop \{[^}]*mask-image: linear-gradient\(90deg/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   const src = page();
-  assert.match(src, /<CommitGraph \/>/);
-  assert.doesNotMatch(src, /border-r|bg-muted/);
-  // Fixed layout, so the server and the browser draw the same graph.
-  assert.doesNotMatch(read('src/components/auth-page/CommitGraph.jsx'), /Math\.random/);
+  assert.match(src, /<AsciiField \/>/);
+  assert.doesNotMatch(src, /border-r|bg-muted|CommitGraph/);
+  // AUTH-002: the owner's pick; it pauses when hidden and holds still with reduced motion.
+  const field = read('src/components/auth-page/AsciiField.jsx');
+  assert.match(field, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
+  assert.match(field, /if \(document\.hidden \|\| ms - last < 1000 \/ FPS\) return;/);
+  assert.doesNotMatch(field, /Math\.random/);
 });
 
 test("R-252: the owner's quote, never the invented one", () => {

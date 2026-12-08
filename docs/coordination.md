@@ -106,7 +106,70 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. AUTH-001 handed off; see its handoff record below.
+- **Active writer:** none. FONTS-001 handed off; see its handoff record below.
+
+## Handoff: FONTS-001 self-host the Commit fonts (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. Fixes the failed `Vercel – sefgh-main` check on PR #16 (R-255).
+- **Branch and base:** `claude/auth-fix`, base `8566da8` (AUTH-002), same worktree. Target `redesign/integration`, never `main`.
+- **Cause:** Vercel's uncached build failed in Turbopack on IBM Plex Sans from `next/font/google`. Google Fonts answered the build machine with `/l/font?kit=…&skey=…` links that Next 16.1.1 cannot resolve. Local builds got the older `/s/…` links, so they passed. The cause is outside the auth change; any branch would hit it without a build cache.
+- **Changed files:**
+  - `src/lib/fonts/commit.js`: `next/font/local` in place of `next/font/google`; the same three CSS variables (`--font-landing-display`, `--font-landing-body`, `--font-landing-mono`), so no page changes. Font families are now `commitDisplay`, `commitBody` and `commitMono`.
+  - New `src/fonts/commit/`: six latin WOFF2 files (Space Mono 400/700, IBM Plex Sans variable 100–700, IBM Plex Mono 400/500/600; ~124 KB) and a `README.md` with sources and the SIL OFL 1.1 note. The owner approved the download on 2026-12-08.
+  - New guard `scripts/contracts/commit-fonts.test.mjs` (2 tests).
+  - `docs/bug-register.md`: R-255 (fixed), R-256 (open, flaky `browser-startup` contract test).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 811/812. The one failure is R-256, a timing race in `browser-startup.test.mjs`; that file passes alone (6/6, twice). Unrelated to fonts.
+  - `npm run build` with `.next` deleted (no cache), Supabase env from Codex's `.env.local` loaded into the process only: compiled, 48/48 pages generated. The six fonts are in `.next/static/media`, and the CSS variables point at the local families.
+  - Not checked: a Vercel build of this commit (it runs on push); a visual check of the pages in a browser.
+- **Next:** the owner merges PR #16 into `redesign/integration` when Vercel is green. Then the owner reviews Login/Signup. R-256 can be its own small task.
+- **Writer:** released.
+
+## Handoff: AUTH-002 Login and Signup owner review fixes (Claude Code, 2026-12-07)
+
+- **Status:** implementation complete; not reviewed; not deployed. Follows the owner's review of AUTH-001 (PR #15, merged as `2bab101`):
+  - The island nav and footer were still showing in the owner's Chrome.
+  - The owner rejected the commit-graph animation.
+- **Branch and base:** `claude/auth-fix` from `redesign/integration` `2bab101`, in worktree `.claude/worktrees/quizzical-sinoussi-620743`. Target `redesign/integration`, never `main`.
+- **Cause of the island nav and footer (R-254):**
+  - The owner's Chrome had a service worker controlling localhost with a `sefgh-static-v3` cache of 71 `/_next/static/chunks` files.
+  - In development those chunk names do not change with the code, so the browser ran stale layout code.
+  - Pages hydrated with an old `DynamicIslandNav`/`PageWrapper`, with hydration errors.
+  - A hard reload did not help; the built-in browser, with no worker, was correct.
+  - This explains the same glitch seen in NOTIFICATIONS-001. Production is unaffected (hashed names).
+- **Changed files:**
+  - `public/sw.js`:
+    - `CACHE_VERSION` is now `sefgh-static-v4`.
+    - `IS_LOCAL_DEV` (localhost, 127.0.0.1, [::1]): never caches, and deletes every cache on activate.
+  - `src/components/ServiceWorkerRegister.jsx`:
+    - Registers only in production.
+    - In development it unregisters any worker and deletes `sefgh-*` caches.
+  - New `src/components/auth-page/AsciiField.jsx` (the owner's pick of three live previews: aurora, ASCII field, constellation):
+    - A canvas wave of ASCII characters, blue to purple to green, across the left 62%.
+    - About 24 fps, paused while hidden, one still frame with reduced motion.
+  - `src/components/auth-page/CommitGraph.jsx` removed.
+  - `auth.module.css`: lane and commit styles removed; a `.canvas` class added.
+  - `src/components/ui/auth-page.jsx` uses `<AsciiField />`.
+  - Guards: new `scripts/contracts/service-worker.test.mjs` (2); `auth-page.test.mjs` updated for the ASCII field.
+  - `docs/bug-register.md`: R-254.
+  - Design System `project/login-signup.md` updated.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 810/810.
+  - `npm run build`: passed, with Codex's `.env.local` loaded into the process.
+- **Browser (owner's Chrome, next dev :3000):**
+  - After the change, the new worker emptied the cache and unregistered itself.
+  - `/login` shows the ASCII field fading out before the form, the quote bottom left, no island nav, no footer, no console errors, and no overflow (page = viewport).
+- **Not checked:**
+  - The production worker on a deployed host (`sefgh-static-v4` installs there on the next deploy).
+  - Real sign-in and OAuth (unchanged logic).
+  - The phone layout of the ASCII field in the owner's Chrome. The built-in browser checked phone layout in AUTH-001 with the earlier animation; the layout is the same.
+- **Next:**
+  - Owner review.
+  - PR into `redesign/integration`.
+  - Remaining: the shared chat page, the static pages, then the clean-up.
+  - Backend fixes R-246 to R-248.
 
 ## Handoff: AUTH-001 Login and Signup redesign (Claude Code, 2026-12-07)
 
