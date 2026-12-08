@@ -56,10 +56,10 @@ test('no app code uses the mock usage generator', () => {
   assert.deepEqual(users, []);
 });
 
-test('the usage card asks /api/activity and the profile does not pin a year', () => {
-  const card = readFileSync(join(root, 'src/components/usage-contributions/UsageContributionsCard.jsx'), 'utf8');
-  // With the session bearer, which the Go port needs (ACT-002).
-  assert.match(card, /fetchWithSession\('\/api\/activity'/);
-  const profile = readFileSync(join(root, 'src/app/profile/page.js'), 'utf8');
-  assert.doesNotMatch(profile, /<UsageContributionsCard[^>]*year=/);
+test('the profile activity asks /api/activity and does not pin a year', () => {
+  // The redesigned profile (PROFILE-001); the old UsageContributionsCard went
+  // in OLD-UI-001. With the session bearer, which the Go port needs (ACT-002).
+  const activity = readFileSync(join(root, 'src/components/profile-page/ProfileActivity.jsx'), 'utf8');
+  assert.match(activity, /fetchWithSession\("\/api\/activity"/);
+  assert.doesNotMatch(activity, /\/api\/activity\?year=|year:/);
 });

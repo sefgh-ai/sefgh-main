@@ -53,7 +53,7 @@ test('the legacy merge helper deduplicates while the page keeps the lists separa
 });
 
 test('no page reads trending_repos or says the data is older than three days (R-100)', async () => {
-  const files = ['src/hooks/trending/useTrendingData.js', 'src/app/trending/page.js', 'src/components/trending/TrendingFilters.jsx'];
+  const files = ['src/hooks/trending/useTrendingData.js', 'src/app/trending/page.js', 'src/components/trending-page/TrendingView.jsx'];
   for (const file of files) {
     const source = await readFile(new URL(`../../${file}`, import.meta.url), 'utf8');
     assert.ok(!/isTrendingDataStale|getAllTrendingRepos|getLastRefreshTime|isDataStale/.test(source), file);

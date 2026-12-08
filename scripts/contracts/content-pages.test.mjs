@@ -16,7 +16,7 @@ test('R-280: /news opens the Changelog, and nothing links to /news', () => {
   assert.equal(exists('src/app/news'), false);
   assert.equal(exists('src/data/releaseNotes.js'), false);
   assert.match(read('next.config.mjs'), /source: '\/news', destination: '\/versions', permanent: true/);
-  for (const file of ['src/components/Footer.jsx', 'src/components/AnimatedNavbar.jsx']) {
+  for (const file of ['src/components/Footer.jsx']) {
     assert.doesNotMatch(read(file), /href="\/news"|Release Notes/, file);
   }
 });

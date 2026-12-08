@@ -1,6 +1,6 @@
 # Codex and Claude Code coordination
 
-Last updated: 2026-11-05 (Asia/Calcutta), by Git Agent: merged BUG-071 (branch `claude/openrouter-nemotron-api-85b4d9`) into main.
+Last updated: 2026-11-14 (Asia/Calcutta), by Claude Code: AGENT-AUDIT-001 on branch `claude/audit-ai-agents-skills-6ba292`.
 
 ## Start here
 
@@ -107,6 +107,29 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
 - **Active writer:** none
+- **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: OLD-UI-001 old-UI clean-up (Claude Code, 2026-12-09)
+
+- **Status:** implementation complete; not reviewed; not deployed. Uncommitted apart from the merge of `main` (b8c724b); the PR goes to `redesign/integration`, never `main`.
+- **Branch and base:** `claude/old-ui-cleanup` from `redesign/integration` `4c0a466` (SUBMISSIONS-001 merged), with `main` 8886827 (AGENT-AUDIT-001) merged in at b8c724b, in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Merge of main:** conflicts in this file (kept both; main's **Stage** line kept after the writer line) and `docs/bug-register.md` (kept both; main's "Agent tooling" entries R-233 to R-235 share IDs with redesign entries; noted there, nothing renumbered, owner to decide).
+- **Changed files:**
+  - Removed 78 files nothing reached from a page, route handler or the proxy: 74 under `src/components` (old shells `AnimatedNavbar`, `Header`, `SearchNavbar`, `SearchSidebar`, `SubmitProjectDialog`, `3d/*`, old chat, home, notifications, profile, search, trending and usage-contributions pieces, and unused `ui/*` primitives) and 4 UI-only helpers (`src/lib/mockUsageData.js`, `src/lib/utils/playground/tabConfig.js`, `src/lib/utils/profile/profileHelpers.js`, `src/lib/utils/trending/githubLink.js`).
+  - Kept, recorded as R-287 (owner): four unreached non-UI modules, `src/lib/notifications.js`, `src/lib/supabase/mcp.js`, `src/lib/trending.js`, `src/lib/utils/index.js`.
+  - Guards: removed `trending-card-navigation.test.mjs` and `trending-star.test.mjs` (their components are gone; R-060/R-222 now guarded against the redesigned `TrendingView`); retargeted `chat-window`, `advanced-filters`, `search-pages`, `trending-page`, `consent`, `content-pages`, `data-proxy` and `usage-activity` to the redesigned files; new `scripts/contracts/old-ui-cleanup.test.mjs` (4): every component is reached, the only unreached modules are R-287's four, the old shells are gone, and the R-060/R-222 checks.
+  - `docs/bug-register.md`: R-060 and R-222 status notes; new R-287; new R-288 (fixed).
+  - R-288: `npm run handoff` failed twice on `browser-startup.test.mjs` (from `main`, not this branch): its fake browser had 1,000 ms to start and exit, and under the full suite it took longer. The test's budget is now 15,000 ms (the helper returns as soon as the child closes). `docs/backend-map.md` (trending Star line) and `contracts/ai-enhance-query/README.md` (caller is now `search-page/SearchBar.jsx`).
+  - `AGENTS.md`: condensed from 15,034 to 13,990 characters so main's new `agent-context.test.mjs` (limit 14,000) passes after the merge. No rule dropped: the "Go tutorial removed" section became one Project facts line, and the redesign section is seven short rules. **Owner: please read the new wording.**
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 851/851 (after the R-288 fix; before it, 850/851).
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed.
+  - Local dev server with the Go backend: public pages 200, signed-in pages 307 to login, `/no-such-page` 404. Built-in browser on `/`, `/home`, `/search?q=react`, `/trending`: pages render, Next dev overlay reports no errors, console only HMR websocket noise.
+  - **Not checked:** signed-in pages in a browser (the browser pane is signed out).
+- **Left for later (not in this task):** npm packages no source imports any more (`@radix-ui/react-checkbox`, `-navigation-menu`, `-popover`, `-progress`, `-radio-group`, `-tooltip`, `cmdk`, `next-intl`, `rehype-raw`, `tw-animate-css`; check config and CSS before removing) and old global CSS (`glass-premium` and similar in `globals.css`).
+- **Next:** PR into `redesign/integration`. This was the last batch of the redesign plan; the owner decides when the redesign is finished and merges it into `main`. Owner follow-ups: R-287, R-233 to R-235 duplicate IDs, the AGENTS.md wording.
+- **Writer:** released.
 
 ## Handoff: SUBMISSIONS-001 Submissions redesign (Claude Code, 2026-12-08)
 
@@ -838,6 +861,32 @@ Checks (Claude Code):
 Not verified: real data (no `.env.local`; signed-in numbers, real search graph, real feed), PreferencesDialog in the dark scope, and keyboard-only use beyond the focus rings.
 
 Next: Git Agent synchronization; then check the page with real data (signed-in numbers, search graph, feed); the next page through the design-system flow. Optional: remove the now-unused old Home components; delete the leftover `design-system-extraction-805583` folder. Rollback: revert the commit.
+
+Writer released: yes. No processes left running.
+
+## Handoff: AGENT-AUDIT-001 audit and fix agent context files, hook and skills (Claude Code, 2026-11-14)
+
+Status: **implementation complete; local checks passed except lint and build, which were not run; not reviewed; not merged; not deployed.** Owner Claude Code; no reviewer. Branch `claude/audit-ai-agents-skills-6ba292`, base `84fbddc`. Resulting commit: uncommitted at handoff.
+
+Asked by the owner: audit and fix the agents, skills and context files to make agentic coding and QA cheaper. Findings and fixes:
+
+- **R-234, required reading too large.** `AGENTS.md` told every agent to read about 1.2 MB before working (this file alone is 846 KB). `AGENTS.md` now lists what to read per kind of task, and `npm run brief` (`scripts/coordination-brief.mjs`, new, read-only) prints "Current state" and the newest records: about 6 KB. `npm run brief -- <task ID>` prints one record, `-- --list` the headings. No record was moved or removed from this file.
+- **R-233, SessionStart hook read the wrong checkout.** In a desktop worktree session it reported the main checkout. `scripts/session-start-status.mjs` now uses the `cwd` from the hook input, names the checkout path it read, and no longer repeats the five rules that `AGENTS.md` already loads into every session. It takes effect in a checkout once that checkout's branch has the change: the hook command runs the main checkout's copy of the script.
+- **R-235, register IDs collide across branches** (R-216 and R-217 are each used twice on `main`). `AGENTS.md` now says to take the ID above the highest on any branch, with the command. The existing duplicates need the owner. New entries here start at R-233 because `redesign/integration` holds R-222 to R-232.
+- **`AGENTS.md` duplicates.** Three "Cooperation" bullets that the "Writer flag" section states again were folded into it; no rule was dropped. The file is 13,123 characters (was 11,922) because of the reading table.
+- **New for Claude Code:** `.claude/agents/page-qa.md` (read-only page-QA subagent on a cheaper model) and `.claude/skills/qa-pages/` and `.claude/skills/bug-fix/`, which point at the existing recipe in `next-agent-briefing.md` sections 5 and 7 and add no rules.
+
+Not done, and why:
+
+- A permission allowlist for the check commands in `.claude/settings.json` (status, brief, lint, build, contract tests, `go test`/`vet`, `gofmt -l`): the automatic permission check refused the edit, so the file is unchanged. The owner can add it.
+- Moving old records out of this file: `redesign/integration`, `claude/frontend-redesign-ae522b` and `claude/app-architecture-docs-e15497` insert lines into old records, so a move would conflict when they merge. Owner decision.
+- Settings outside the repository (the owner's global plugins, skills and connectors): reported to the owner in chat, not changed.
+
+Checks by Claude Code, 2026-11-14, in this worktree: `npm run test:contracts` 736/736 pass (732 before, plus 4 in the new `scripts/contracts/agent-context.test.mjs`); in `backend/`, `go test -count=1 ./...` exit 0, `go vet ./...` clean, `gofmt -l .` prints nothing. Break test: with the hook restored from `84fbddc` the two hook tests fail ("SessionStart hook reports the checkout named by the hook input…" and "…falls back to CLAUDE_PROJECT_DIR…"); the new file was restored with an identical SHA-256. **Not run: `npm run lint` and `npm run build`** (this worktree has no `node_modules`; the change touches no `src/` file, but two new `.mjs` files under `scripts/` have not been linted). The hook was run by hand and by the tests, not by a real session start. The new skills and subagent have not been used in a session yet.
+
+Changed files: `AGENTS.md`, `package.json`, `scripts/session-start-status.mjs`, `scripts/coordination-brief.mjs` (new), `scripts/contracts/agent-context.test.mjs` (new), `.claude/agents/page-qa.md` (new), `.claude/skills/qa-pages/SKILL.md` (new), `.claude/skills/bug-fix/SKILL.md` (new), `docs/bug-register.md`, `docs/coordination.md`.
+
+Next: run `npm ci`, `npm run lint` and `npm run build` here or in CI; owner review; merge to `main` and to `redesign/integration` so the main checkout's hook is the fixed one. Rollback: revert the commit, or discard the working-tree changes.
 
 Writer released: yes. No processes left running.
 
