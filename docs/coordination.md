@@ -106,7 +106,25 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. AUTH-002 handed off; see its handoff record below.
+- **Active writer:** none. FONTS-001 handed off; see its handoff record below.
+
+## Handoff: FONTS-001 self-host the Commit fonts (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. Fixes the failed `Vercel – sefgh-main` check on PR #16 (R-255).
+- **Branch and base:** `claude/auth-fix`, base `8566da8` (AUTH-002), same worktree. Target `redesign/integration`, never `main`.
+- **Cause:** Vercel's uncached build failed in Turbopack on IBM Plex Sans from `next/font/google`. Google Fonts answered the build machine with `/l/font?kit=…&skey=…` links that Next 16.1.1 cannot resolve. Local builds got the older `/s/…` links, so they passed. The cause is outside the auth change; any branch would hit it without a build cache.
+- **Changed files:**
+  - `src/lib/fonts/commit.js`: `next/font/local` in place of `next/font/google`; the same three CSS variables (`--font-landing-display`, `--font-landing-body`, `--font-landing-mono`), so no page changes. Font families are now `commitDisplay`, `commitBody` and `commitMono`.
+  - New `src/fonts/commit/`: six latin WOFF2 files (Space Mono 400/700, IBM Plex Sans variable 100–700, IBM Plex Mono 400/500/600; ~124 KB) and a `README.md` with sources and the SIL OFL 1.1 note. The owner approved the download on 2026-12-08.
+  - New guard `scripts/contracts/commit-fonts.test.mjs` (2 tests).
+  - `docs/bug-register.md`: R-255 (fixed), R-256 (open, flaky `browser-startup` contract test).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 811/812. The one failure is R-256, a timing race in `browser-startup.test.mjs`; that file passes alone (6/6, twice). Unrelated to fonts.
+  - `npm run build` with `.next` deleted (no cache), Supabase env from Codex's `.env.local` loaded into the process only: compiled, 48/48 pages generated. The six fonts are in `.next/static/media`, and the CSS variables point at the local families.
+  - Not checked: a Vercel build of this commit (it runs on push); a visual check of the pages in a browser.
+- **Next:** the owner merges PR #16 into `redesign/integration` when Vercel is green. Then the owner reviews Login/Signup. R-256 can be its own small task.
+- **Writer:** released.
 
 ## Handoff: AUTH-002 Login and Signup owner review fixes (Claude Code, 2026-12-07)
 
