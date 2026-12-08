@@ -1,44 +1,24 @@
-import Link from "next/link";
-import { ChatIcon, ArrowSquareOutIcon } from "@phosphor-icons/react/ssr";
-import AppFooter from "@/components/ui/app-footer";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/ssr";
+import SupportPage from "@/components/site-page/SupportPage";
 
 export const metadata = {
   title: "Forum | SEFGH",
-  description: "Community forum entry point with Reddit link/embedding placeholder.",
+  description: "The SEFGH community on Reddit.",
   alternates: { canonical: "https://sefgh.org/forum" },
 };
 
+// SUPPORT-001 (owner's pick P1). The "Placeholder for embed" box and the
+// note "Embed or link out when live" are gone (R-268); the page links to the
+// community it already named.
 export default function ForumPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
-        <header className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium">
-            <ChatIcon className="w-4 h-4" />
-            Forum
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold">Join the discussion</h1>
-          <p className="text-muted-foreground">We host conversations on Reddit. Embed or link out when live.</p>
-        </header>
-
-        <section className="space-y-4">
-          <div className="rounded-2xl border border-border bg-card/60 p-6 text-center space-y-3">
-            <p className="text-foreground text-lg">Visit our Reddit community</p>
-            <Link
-              href="https://www.reddit.com/r/sefgh"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-semibold"
-            >
-              Go to r/sefgh <ArrowSquareOutIcon className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="rounded-2xl border border-dashed border-border bg-card/40 p-6 text-muted-foreground text-sm">
-            Placeholder for embed. Drop in Reddit widget or custom thread feed here.
-          </div>
-        </section>
-      </div>
-      <AppFooter />
-    </main>
+    <SupportPage title="Join the discussion">
+      <p>We host conversations on Reddit. Ask questions, share what you found and tell us what to improve.</p>
+      <p>
+        <a href="https://www.reddit.com/r/sefgh" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2">
+          Go to r/sefgh <ArrowSquareOutIcon aria-hidden="true" className="h-4 w-4" />
+        </a>
+      </p>
+    </SupportPage>
   );
 }

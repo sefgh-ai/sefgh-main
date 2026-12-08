@@ -108,6 +108,28 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
 - **Active writer:** none
 
+## Handoff: SUPPORT-001 support pages redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).
+- **Branch and base:** `claude/support-pages-redesign` from `redesign/integration` `71d6fc2` (LEGAL-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** layout P1 Support rail; Status "Live checks only" (R-216 option B); Contact and Feedback "No form for now" (R-248); FAQ "Rewrite from the code". Recorded in the Design System (`project/support-pages.md` Picks; P1 card marked Chosen, P2 removed).
+- **Changed files:**
+  - New `src/components/site-page/SitePage.jsx` (the shared static-page shell, generalised from LEGAL-001's `LegalDocument`: link groups before and after the "On this page" list) and `site-page.module.css` (moved from `legal-page/legal.module.css`, plus code, definition lists, tiles, status rows and a notice). `LegalDocument.jsx` is now a thin wrapper; the legal pages look the same (the text column is 760px instead of 720px).
+  - New `src/components/site-page/SupportPage.jsx` and `src/lib/support/support-view.js` (support pages, Help tiles, the rewritten FAQ, check states, IST check time).
+  - `src/app/{help,docs,api-reference,faq,status,contact,feedback,forum}/page.js`: all server pages in the support shell. Help is a hub; Docs is rewritten to describe the app with real links; API reference keeps its words; FAQ answers rewritten from the code (`FaqAccordion.jsx` removed: each question is a linkable section); Status checks the Go API's `/healthz` per visit (`force-dynamic`, no-store, 3 s) and links to Supabase's and GitHub's status pages; Contact and Feedback say messages cannot be sent yet; Forum keeps the r/sefgh link without the placeholder box.
+  - `PageWrapper.jsx`, `DynamicIslandNav.jsx`: the support pages draw only their own nav and footer.
+  - Guards: new `scripts/contracts/support-pages.test.mjs` (6); `legal-pages.test.mjs` now checks the shared shell.
+  - `docs/bug-register.md`: R-216 fixed; R-248 updated (pages honest, backend still open); new R-266 to R-270 (all fixed).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 833/833.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed; seven support pages static, `/status` dynamic.
+  - Browser (built-in, localhost:3000 with the Go API on 127.0.0.1:8787): all eight support pages and `/privacy` 200; `/status` showed the SEFGH API answering (28 ms); FAQ rail lists the questions; Contact shows the notice; phone width 375px with no horizontal overflow and one footer; the legal rail still lists Privacy's 13 sections.
+  - Not checked: `/status` with the Go API down (covered by the `checkState` test only); whether r/sefgh exists; `NEXT_PUBLIC_SEFGH_KEYS_V1=1` rendering of the API reference and FAQ in the browser.
+- **Noticed, not changed:** the Privacy Policy (word for word) mentions Stripe payment data, and `/pricing` promises plans and "100 searches per month"; both disagree with the code (R-267 covers `/pricing` for its own batch).
+- **Next:** the owner pushes and opens the PR into `redesign/integration`. Next batch: Company pages (about, careers, business, pricing, brand, links, download, versions). Open: R-248 backend, R-256, R-264.
+- **Writer:** released.
+
 ## Handoff: LEGAL-001 legal pages redesign (Claude Code, 2026-12-08)
 
 - **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).

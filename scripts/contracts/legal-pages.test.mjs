@@ -79,7 +79,8 @@ test('R-265 and the island nav: the legal pages draw only their own nav and foot
   assert.match(wrapper, /pathname === "\/code-of-conduct"/);
   const island = read('src/components/navigation/DynamicIslandNav.jsx');
   for (const slug of SLUGS) assert.match(island, new RegExp(`pathname === "/${slug}"`), slug);
-  const shell = read('src/components/legal-page/LegalDocument.jsx');
+  assert.match(read('src/components/legal-page/LegalDocument.jsx'), /<SitePage /, 'the legal pages use the shared shell (SUPPORT-001)');
+  const shell = read('src/components/site-page/SitePage.jsx');
   assert.match(shell, /<LandingNav \/>/);
   assert.match(shell, /<LandingFooter \/>/);
   assert.match(shell, /sections\.length > 1/, 'one-section pages show no contents list');
