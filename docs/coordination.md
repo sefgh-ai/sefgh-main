@@ -108,6 +108,28 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
 - **Active writer:** none
 
+## Handoff: SUBMISSIONS-001 Submissions redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the PR goes to `redesign/integration`, never `main`.
+- **Branch and base:** `claude/submissions-redesign` from `redesign/integration` `60c119f` (CONTENT-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** form U1 Inline form; wording "Say it's saved"; Delete "Check, then decide"; entry point on the Submissions page only. Recorded in the Design System (`project/submissions.md` Picks; U1 card marked Chosen, U2 removed).
+- **Changed files:**
+  - `src/app/submissions/page.js`: a server page (`noindex`) rendering the new `src/components/submissions-page/SubmissionsView.jsx` and `submissions.module.css`: the Home shell, Starred rows with Open on GitHub and Delete always visible, Delete that asks first, and "Submit a project" opening the form on the page (header and empty state).
+  - New `src/lib/submissions/submissions-view.js`: the old dialog's checks and limits, row shape, the delete outcome, and the "saved" notification.
+  - `src/hooks/submissions/useSubmissions.js`: gains `submit` (the old dialog's steps, new wording); Delete asks for the deleted row back and treats none as a failure.
+  - Removed `src/components/submissions/*` and `src/lib/utils/submissions/*`. The old `SubmitProjectDialog.jsx`, `SearchNavbar`, `SearchSidebar` and `Footer.jsx` are now unused and stay for the old-UI clean-up.
+  - `src/lib/site/public-pages.js`: `/submissions` removed from the sitemap.
+  - Guards: new `scripts/contracts/submissions-page.test.mjs` (5); `content-pages.test.mjs` keeps `/submissions` out of the sitemap; `data-proxy.test.mjs` lists the hook's insert (same fields as the dialog; the policy already allows it).
+  - `docs/bug-register.md`: R-282 (review promised; wording fixed, open for the owner), R-283 (delete may be refused by the database; app side fixed, live policy open for the owner), R-284 (duplicate check sees only own rows; open, owner), R-285 (sitemap listed Submissions, my CONTENT-001 mistake; fixed), R-286 (hover-only actions, no confirm, empty state went to Search; fixed).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 848/848.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed.
+  - Local dev server: signed out, `/submissions` redirects (307) to `/login?returnTo=%2Fsubmissions`; `/sitemap.xml` lists 26 pages, none of them Submissions.
+  - **Not checked:** the signed-in page in a browser (the built-in browser was signed out, and an agent may not enter a password): list, inline form, Delete confirm, phone width. No submission was created or deleted. The live `repo_submissions` delete policy (R-283) is not verified.
+- **Next:** a signed-in look at `/submissions` by the owner (or with the owner signed in in the browser pane), then the PR into `redesign/integration`. Owner follow-ups: R-282, R-283, R-284. Next batch: the old-UI clean-up.
+- **Writer:** released.
+
 ## Handoff: CONTENT-001 content pages (Claude Code, 2026-12-08)
 
 - **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the PR goes to `redesign/integration`, never `main`.
