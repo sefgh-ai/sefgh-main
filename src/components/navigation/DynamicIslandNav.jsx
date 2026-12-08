@@ -49,6 +49,7 @@ export function DynamicIslandNav() {
     pathname === "/notifications" ||
     pathname === "/login" ||
     pathname === "/signup" ||
+    pathname.startsWith("/s/") ||
     pathname.startsWith("/repo/")
   )
     return null;

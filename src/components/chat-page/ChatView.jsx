@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ListIcon, ShareNetworkIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -60,6 +60,21 @@ export default function ChatView({ fontClassName = "" }) {
   const { conversations, setConversations, currentConversation, setCurrentConversation, loading, handleNewChat, loadConversation, handleDelete, handlePin, handleClearAll, refreshConversations } = conversationsApi;
   const chat = useChatMessages(user, currentConversation, refreshConversations);
   const { isRecording, handleVoiceInput } = useVoiceInput();
+
+  // SHARED-001 (R-257): /chat?c=<id> opens that conversation once, so
+  // "Continue in Scout" on a shared chat lands on the copy it just made.
+  const { setMessages } = chat;
+  const openedFromLink = useRef(false);
+  useEffect(() => {
+    if (!user?.id || openedFromLink.current) return;
+    const id = new URLSearchParams(window.location.search).get("c");
+    if (!id) return;
+    openedFromLink.current = true;
+    router.replace("/chat");
+    loadConversation(id).then((conv) => {
+      if (conv) setMessages(conv.messages || []);
+    });
+  }, [user?.id, loadConversation, router, setMessages]);
 
   useEffect(() => {
     if (!user) return;
