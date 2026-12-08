@@ -144,7 +144,7 @@
   scrollbar-width: none; /* Firefox */
 }
 
-/* 🎨 Glassmorphism Utilities */
+/* Utilities */
 @layer utilities {
 
   /* Safe area for iOS devices with home indicator */
@@ -152,68 +152,21 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  /* Matte surfaces (MATTE-001, owner 2026-11-15): no glassmorphism. The
-     legacy class names stay so older pages keep working; each one is now a
-     solid, opaque surface with no blur. */
-  .glass {
-    @apply bg-accent border border-border;
-  }
-
-  .glass-dark {
-    @apply bg-background border border-border;
-  }
-
+  /* Matte surface (MATTE-001, owner 2026-11-15): no glassmorphism. The
+     legacy class name stays for the pages that use it; it is a solid,
+     opaque surface with no blur. */
   .glass-premium {
     @apply bg-card border border-border;
-  }
-
-  .smooth-shadow {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
-  }
-
-  .smooth-shadow-lg {
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
-  }
-
-  .shadow-premium {
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
-  }
-
-  .shadow-premium-lg {
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(0, 0, 0, 0.1);
   }
 
   .shadow-glow-blue {
     box-shadow: 0 0 20px rgba(59, 130, 246, 0.3), 0 4px 16px rgba(59, 130, 246, 0.2);
   }
 
-  .glow-border-blue {
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5), 0 0 20px rgba(59, 130, 246, 0.3);
-  }
-
-  .glow-border-slate {
-    box-shadow: 0 0 0 1px rgba(100, 116, 139, 0.5), 0 0 20px rgba(100, 116, 139, 0.3);
-  }
-
-  .glow-border-grey {
-    box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.5), 0 0 20px rgba(148, 163, 184, 0.3);
-  }
-
   .glow-border-cyan {
     box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.5), 0 0 20px rgba(6, 182, 212, 0.3);
   }
 
-  .glow-border-red {
-    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.5), 0 0 20px rgba(239, 68, 68, 0.3);
-  }
-
-  .transition-smooth {
-    @apply transition-all duration-300 ease-out;
-  }
-
-  .transition-premium {
-    @apply transition-all duration-500 ease-in-out;
-  }
 }
 
 /* 🌊 Smooth Scrollbar - Chrome, Edge, Safari */
@@ -264,200 +217,11 @@
   scrollbar-color: hsl(var(--border) / 0.5) transparent;
 }
 
-/* 🎭 Gradient Backgrounds */
-@keyframes gradient-flow {
-
-  0%,
-  100% {
-    background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%;
-  }
-
-  25% {
-    background-position: 40% 20%, 80% 30%, 60% 80%, 20% 60%;
-  }
-
-  50% {
-    background-position: 60% 40%, 60% 60%, 40% 60%, 40% 40%;
-  }
-
-  75% {
-    background-position: 80% 30%, 40% 20%, 20% 60%, 60% 80%;
-  }
-}
-
-.gradient-mesh {
-  background:
-    radial-gradient(at 0% 0%, hsla(217, 91%, 60%, 0.18) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, hsla(215, 25%, 50%, 0.16) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, hsla(215, 20%, 45%, 0.15) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, hsla(189, 94%, 43%, 0.17) 0px, transparent 50%);
-  background-size: 200% 200%;
-  animation: gradient-flow 45s ease-in-out infinite;
-}
-
-.dark .gradient-mesh {
-  background:
-    radial-gradient(at 0% 0%, hsla(217, 91%, 60%, 0.20) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, hsla(215, 25%, 50%, 0.18) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, hsla(215, 20%, 45%, 0.17) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, hsla(189, 94%, 43%, 0.19) 0px, transparent 50%);
-  background-size: 200% 200%;
-  animation: gradient-flow 45s ease-in-out infinite;
-}
-
-.gradient-shimmer {
-  background: linear-gradient(90deg,
-      transparent,
-      rgba(255, 255, 255, 0.1),
-      transparent);
-  background-size: 200% 100%;
-}
-
 /*
  * Tailwind's own `animate-pulse` is used here. A local override previously
  * redefined it to 4s with transform: scale(1.05), so every <Skeleton> in the
  * app grew and shrank instead of fading.
  */
-
-.delay-1000 {
-  animation-delay: 1s;
-}
-
-.delay-2000 {
-  animation-delay: 2s;
-}
-
-/* Custom Checkbox Styling */
-.custom-checkbox {
-  @apply h-4 w-4 rounded border-border bg-transparent cursor-pointer;
-  @apply checked:bg-primary checked:border-primary;
-  @apply focus:ring-2 focus:ring-primary focus:ring-offset-2;
-  @apply transition-all duration-200;
-}
-
-/* Animation Keyframes for Auth Pages */
-@keyframes fadeSlideIn {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0px);
-  }
-}
-
-@keyframes slideRightIn {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateX(40px);
-  }
-
-  to {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateX(0px);
-  }
-}
-
-@keyframes testimonialIn {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateY(20px) scale(0.95);
-  }
-
-  to {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0px) scale(1);
-  }
-}
-
-@keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-/* Animation Classes */
-.animate-element {
-  animation: fadeSlideIn 0.6s ease-out forwards;
-  opacity: 0;
-}
-
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-.animate-slide-right {
-  animation: slideRightIn 0.8s ease-out forwards;
-  opacity: 0;
-}
-
-.animate-testimonial {
-  animation: testimonialIn 0.6s ease-out forwards;
-  opacity: 0;
-}
-
-/* Animation Delays */
-.animate-delay-100 {
-  animation-delay: 0.1s;
-}
-
-.animate-delay-200 {
-  animation-delay: 0.2s;
-}
-
-.animate-delay-300 {
-  animation-delay: 0.3s;
-}
-
-.animate-delay-400 {
-  animation-delay: 0.4s;
-}
-
-.animate-delay-500 {
-  animation-delay: 0.5s;
-}
-
-.animate-delay-600 {
-  animation-delay: 0.6s;
-}
-
-.animate-delay-700 {
-  animation-delay: 0.7s;
-}
-
-.animate-delay-800 {
-  animation-delay: 0.8s;
-}
-
-.animate-delay-900 {
-  animation-delay: 0.9s;
-}
-
-.animate-delay-1000 {
-  animation-delay: 1.0s;
-}
-
-.animate-delay-1200 {
-  animation-delay: 1.2s;
-}
-
-.animate-delay-1400 {
-  animation-delay: 1.4s;
-}
 
 /* 🎯 Professional Toast Notifications */
 /*
@@ -479,9 +243,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .gradient-mesh {
-    animation: none !important;
   }
 }

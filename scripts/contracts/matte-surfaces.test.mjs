@@ -25,7 +25,8 @@ test('no backdrop blur or backdrop-filter in the app', () => {
 
 test('legacy glass classes are solid surfaces', () => {
   const css = read('src/app/globals.css');
-  for (const name of ['glass', 'glass-dark', 'glass-premium']) {
+  // glass and glass-dark went in OLD-UI-002: nothing used them.
+  for (const name of ['glass-premium']) {
     const rule = css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1];
     assert.ok(rule, `.${name} exists`);
     assert.doesNotMatch(rule, /backdrop|\/\d+/, `.${name} is opaque and unblurred`);

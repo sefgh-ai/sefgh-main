@@ -109,6 +109,26 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 - **Active writer:** none
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
 
+## Handoff: OLD-UI-002 unused packages and global CSS (Claude Code, 2026-12-09)
+
+- **Status:** implementation complete; not reviewed; not deployed. Uncommitted; the PR goes to `redesign/integration`, never `main`.
+- **Branch and base:** `claude/old-ui-deps` from `redesign/integration` `3b55756` (OLD-UI-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743` (the same worktree; its old branch was merged).
+- **Changed files:**
+  - `package.json`, `package-lock.json`: `npm uninstall` of 14 packages nothing imports: `@radix-ui/react-checkbox`, `-navigation-menu`, `-popover`, `-progress`, `-radio-group`, `-tooltip`, `@react-three/drei`, `@react-three/fiber`, `three`, `framer-motion`, `cmdk`, `next-intl`, `rehype-raw`, `tw-animate-css`. No remaining package changed version; npm only re-hoisted some transitive packages.
+  - `next.config.mjs`: `optimizePackageImports` keeps `recharts` and `sonner`; it also named `lucide-react`, `@radix-ui/react-icons` and `@heroicons/react`, which are not installed or imported.
+  - `src/app/globals.css`: 487 to about 245 lines. Removed 33 classes nothing uses (`glass`, `glass-dark`, shadow, glow-border, transition, gradient-mesh/shimmer, delay, `custom-checkbox`, the auth-page `animate-*` and `animate-delay-*` classes) and the five keyframes only they used. Kept: `glass-premium`, `shadow-glow-blue`, `glow-border-cyan`, scrollbars, `safe-area-bottom`, the reduced-motion guard.
+  - Guards: `scripts/contracts/old-ui-cleanup.test.mjs` adds two tests: every npm package is referenced by the app, config or scripts (tooling loaded by name only is listed), and every class `globals.css` defines is used in `src` (checked to fail on a planted unused class). `matte-surfaces.test.mjs` checks only `glass-premium`, the one glass class left.
+  - No bug-register entry: unused code, no broken behaviour.
+- **Kept on purpose:** `babel-plugin-react-compiler` (the compiler is only switched off in `next.config.mjs`), `baseline-browser-mapping` (Next.js and browserslist use it), `postcss`, `autoprefixer`, `eslint`.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 853/853.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed.
+  - Local dev server with the Go backend (`/healthz` ok): `/`, `/home`, `/search?q=react`, `/trending`, `/login`, `/about`, `/docs`, `/terms`, `/blog`, `/versions` 200; `/settings`, `/submissions` 307; `/no-such-page` 404. Browser on `/`, `/search?q=react`, `/login`: styled as before, Next dev badge no errors, no console errors.
+  - **Not checked:** signed-in pages in a browser (the browser pane is signed out); `NotificationBell`, which uses `glass-premium`, is only shown signed in.
+- **Next:** PR into `redesign/integration`. Then, for the owner: a signed-in look at the redesign, R-287, R-233 to R-235, the AGENTS.md wording, and when to merge the redesign into `main`.
+- **Writer:** released.
+
 ## Handoff: OLD-UI-001 old-UI clean-up (Claude Code, 2026-12-09)
 
 - **Status:** implementation complete; not reviewed; not deployed. Uncommitted apart from the merge of `main` (b8c724b); the PR goes to `redesign/integration`, never `main`.
