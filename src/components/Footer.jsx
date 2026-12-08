@@ -8,9 +8,8 @@ export default function Footer() {
 
   const footerLinks = [
     { href: "/status", label: "Status" },
-    { href: "/news", label: "Release Notes" },
+    { href: "/versions", label: "Changelog" },
     { href: "/research", label: "Research" },
-    { href: "/sitemap-preview", label: "Sitemap" },
     { href: "/download", label: "Downloads" },
     { href: "/playground", label: "Playground" },
     { href: "/about", label: "About" },

@@ -104,7 +104,11 @@ const nextConfig = {
   // LEGAL-001 (owner, 2026-12-08): /terms is the one Terms page. The second
   // document at /terms-of-use is retired; old links land on /terms.
   async redirects() {
-    return [{ source: '/terms-of-use', destination: '/terms', permanent: true }];
+    return [
+      { source: '/terms-of-use', destination: '/terms', permanent: true },
+      // CONTENT-001 (owner's pick K2): one list of changes, the Changelog.
+      { source: '/news', destination: '/versions', permanent: true },
+    ];
   },
 
   // beforeFiles rewrites run before route handlers, so an enabled route is

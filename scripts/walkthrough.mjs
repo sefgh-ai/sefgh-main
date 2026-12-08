@@ -21,8 +21,8 @@ const base = (process.argv[2] || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 const reportFile = process.argv[3];
 const PAGES = ['/', '/about', '/accessibility', '/api-reference', '/blog', '/brand', '/business', '/careers', '/chat', '/code-of-conduct',
   '/contact', '/cookie-policy', '/docs', '/download', '/faq', '/feedback', '/forum', '/help', '/history', '/home', '/links', '/login',
-  '/news', '/notifications', '/playground', '/pricing', '/privacy', '/profile', '/research', '/search', '/settings', '/signup',
-  '/sitemap-preview', '/starred', '/status', '/submissions', '/terms', '/trending', '/versions',
+  '/notifications', '/playground', '/pricing', '/privacy', '/profile', '/research', '/search', '/settings', '/signup',
+  '/sitemap.xml', '/starred', '/status', '/submissions', '/terms', '/trending', '/versions',
   '/auth/update-password', '/repo/vercel/next.js', '/s/no-such-share', '/no-such-page'];
 const WIDTHS = [{ name: 'desktop', width: 1280, height: 800, mobile: false }, { name: 'phone', width: 390, height: 844, mobile: true }];
 const SETTLE_MS = 4000;

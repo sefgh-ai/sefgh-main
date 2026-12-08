@@ -108,7 +108,9 @@ function deadPaths() {
           || (kind === 'link' && existsSync(join(root, 'public', path)) && statSync(join(root, 'public', path)).isFile())
           // Files Next.js serves from the app folder itself, such as
           // src/app/favicon.ico at /favicon.ico (BRAND-001).
-          || (kind === 'link' && /^\/(favicon\.ico|(icon|apple-icon)\.\w+|robots\.txt|sitemap\.xml|manifest\.(json|webmanifest))$/.test(path) && existsSync(join(root, 'src', 'app', path)));
+          || (kind === 'link' && /^\/(favicon\.ico|(icon|apple-icon)\.\w+|robots\.txt|sitemap\.xml|manifest\.(json|webmanifest))$/.test(path)
+            // ...or generates there: src/app/sitemap.js serves /sitemap.xml (CONTENT-001).
+            && (existsSync(join(root, 'src', 'app', path)) || existsSync(join(root, 'src', 'app', path.replace(/\.xml$/, '.js')))));
         if (!found) dead.push({ key: `${kind === 'api' ? 'api' : 'page'} ${path}`, at });
       }
     }

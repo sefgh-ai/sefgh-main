@@ -11,7 +11,7 @@ import { faqs as pricingFaqs } from '../../src/lib/company/pricing-faqs.js';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
-const SLUGS = ['about', 'careers', 'business', 'pricing', 'brand', 'links', 'download', 'versions'];
+const SLUGS = ['about', 'careers', 'business', 'pricing', 'brand', 'links', 'download', 'versions', 'blog', 'research'];
 // What a visitor can see: the page without its comments, which quote the
 // old text they replace.
 const shown = (path) => read(path).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

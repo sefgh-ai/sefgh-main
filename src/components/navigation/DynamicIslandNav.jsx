@@ -71,6 +71,8 @@ export function DynamicIslandNav() {
     pathname === "/links" ||
     pathname === "/download" ||
     pathname === "/versions" ||
+    pathname === "/blog" ||
+    pathname === "/research" ||
     pathname.startsWith("/repo/")
   )
     return null;

@@ -61,7 +61,10 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     // COMPANY-001: the company pages carry the landing footer.
     pathname === "/download" ||
     pathname === "/business" ||
-    pathname === "/links";
+    pathname === "/links" ||
+    // CONTENT-001: Blog and Research joined the company pages.
+    pathname === "/blog" ||
+    pathname === "/research";
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">

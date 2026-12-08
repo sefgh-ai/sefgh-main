@@ -11,6 +11,9 @@ export const COMPANY_PAGES = [
   { href: "/links", label: "Links" },
   { href: "/download", label: "Download" },
   { href: "/versions", label: "Changelog" },
+  // CONTENT-001 (owner's pick K2 Fold in): Blog and Research joined the rail.
+  { href: "/blog", label: "Blog" },
+  { href: "/research", label: "Research" },
 ];
 
 /**
