@@ -103,7 +103,7 @@ export default function LinksPage() {
     { name: "Privacy Policy", url: "/privacy" },
     { name: "Terms of Service", url: "/terms" },
     { name: "Cookie Policy", url: "/cookie-policy" },
-    { name: "Terms of Use", url: "/terms-of-use" },
+    { name: "Terms of Use", url: "/terms" },
     { name: "Accessibility", url: "/accessibility" },
   ];
 

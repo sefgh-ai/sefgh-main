@@ -145,7 +145,7 @@ export default function FooterNewsletter() {
                 {[
                   { name: "Cookie Policy", href: "/cookie-policy" },
                   { name: "Terms & Conditions", href: "/terms" },
-                  { name: "Terms of Use", href: "/terms-of-use" },
+                  { name: "Terms of Use", href: "/terms" },
                   { name: "Privacy Policy", href: "/privacy" },
                   { name: "Accessibility", href: "/accessibility" },
                   { name: "Code of Conduct", href: "/code-of-conduct" },

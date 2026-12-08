@@ -45,9 +45,10 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     pathname === "/pricing" ||
     pathname === "/cookie-policy" ||
     pathname === "/terms" ||
-    pathname === "/terms-of-use" ||
     pathname === "/privacy" ||
     pathname === "/accessibility" ||
+    // LEGAL-001: the legal pages carry the landing footer.
+    pathname === "/code-of-conduct" ||
     pathname === "/versions" ||
     pathname === "/feedback" ||
     pathname === "/business" ||

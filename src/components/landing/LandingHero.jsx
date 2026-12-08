@@ -20,7 +20,8 @@ function initials(user) {
   return user?.email?.[0]?.toUpperCase() || "U";
 }
 
-function LandingNav() {
+// Also the header of the static pages (LEGAL-001).
+export function LandingNav() {
   const { t } = useLanguage();
   const { user } = useAuth();
   const name = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User";
