@@ -1,0 +1,56 @@
+// CONTENT-001: the content pages on the owner's pick K2 Fold in. /news opens
+// the Changelog, Blog and Research join the Company rail, the sitemap
+// preview is gone and /sitemap.xml is generated (R-278 to R-281).
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { COMPANY_PAGES } from '../../src/lib/company/company-view.js';
+import { PUBLIC_PAGES, SITE_URL, sitemapEntries } from '../../src/lib/site/public-pages.js';
+
+const root = new URL('../../', import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), 'utf8');
+const exists = (path) => existsSync(new URL(path, root));
+const shown = (path) => read(path).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+test('R-280: /news opens the Changelog, and nothing links to /news', () => {
+  assert.equal(exists('src/app/news'), false);
+  assert.equal(exists('src/data/releaseNotes.js'), false);
+  assert.match(read('next.config.mjs'), /source: '\/news', destination: '\/versions', permanent: true/);
+  for (const file of ['src/components/Footer.jsx', 'src/components/AnimatedNavbar.jsx']) {
+    assert.doesNotMatch(read(file), /href="\/news"|Release Notes/, file);
+  }
+});
+
+test('R-278, R-279: Blog and Research are honest and in the Company rail', () => {
+  const rail = COMPANY_PAGES.map((p) => p.href);
+  assert.ok(rail.includes('/blog') && rail.includes('/research'));
+  const blog = shown('src/app/blog/page.js');
+  assert.match(blog, /No posts yet/);
+  assert.doesNotMatch(blog, /Read more|CMS|2026/);
+  const research = shown('src/app/research/page.js');
+  assert.match(research, /no research to publish yet/);
+  assert.doesNotMatch(research, /openai\.com|OpenAI/);
+  assert.equal(exists('src/data/researchHighlights.js'), false);
+});
+
+test('R-281: /sitemap.xml is generated from pages that exist', () => {
+  assert.equal(exists('public/sitemap.xml'), false, 'no hand-written sitemap beside the generated one');
+  assert.equal(exists('src/app/sitemap-preview'), false);
+  assert.doesNotMatch(read('src/components/Footer.jsx'), /sitemap-preview/);
+  assert.match(read('src/app/sitemap.js'), /sitemapEntries/);
+  for (const path of PUBLIC_PAGES) {
+    const page = path === '/' ? 'src/app/page.js' : `src/app${path}/page.js`;
+    assert.ok(exists(page), `${path} has a page`);
+  }
+  for (const must of ['/', '/pricing', '/privacy', '/terms', '/status', '/versions', '/blog']) {
+    assert.ok(PUBLIC_PAGES.includes(must), must);
+  }
+  for (const never of ['/login', '/signup', '/settings', '/history', '/playground', '/news', '/sitemap-preview']) {
+    assert.ok(!PUBLIC_PAGES.includes(never), never);
+  }
+  const urls = sitemapEntries().map((e) => e.url);
+  assert.equal(new Set(urls).size, urls.length, 'no duplicates');
+  assert.equal(urls[0], SITE_URL);
+  assert.ok(urls.every((u) => u.startsWith(`${SITE_URL}`) && !u.endsWith('/')));
+  assert.match(read('public/robots.txt'), /Sitemap: https:\/\/sefgh\.org\/sitemap\.xml/);
+});

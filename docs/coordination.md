@@ -108,6 +108,27 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
 - **Active writer:** none
 
+## Handoff: CONTENT-001 content pages (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the PR goes to `redesign/integration`, never `main`.
+- **Branch and base:** `claude/content-pages-redesign` from `redesign/integration` `30f276e` (COMPANY-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** structure K2 Fold in; Blog "No posts yet"; Research "Nothing yet"; Sitemap "Generate it". Recorded in the Design System (`project/content-pages.md` Picks; K2 card marked Chosen, K1 removed).
+- **Changed files:**
+  - `next.config.mjs`: `/news` redirects permanently (308) to `/versions`. Removed `src/app/news` and `src/data/releaseNotes.js`.
+  - `src/app/{blog,research}/page.js`: server pages in the company shell with honest notices; `COMPANY_PAGES` in `src/lib/company/company-view.js` gains Blog and Research. Removed `src/data/researchHighlights.js`.
+  - New `src/lib/site/public-pages.js` (the public pages: Home, Search, Trending, Submissions and the support, company and legal lists) and `src/app/sitemap.js`; removed `public/sitemap.xml` and `src/app/sitemap-preview/*`.
+  - `PageWrapper.jsx`, `DynamicIslandNav.jsx`: Blog and Research draw only their own nav and footer. Old `Footer.jsx` (still used by Submissions) and the unused `AnimatedNavbar.jsx`: "Release Notes" `/news` became "Changelog" `/versions`; the Sitemap link was removed.
+  - `scripts/walkthrough.mjs`: page list follows the changes. `scripts/contracts/internal-paths.test.mjs`: `/sitemap.xml` also counts as served when `src/app/sitemap.js` exists. `company-pages.test.mjs`: Blog and Research in the rail. New `content-pages.test.mjs` (3).
+  - `docs/bug-register.md`: R-278 Blog and R-279 Research (content removed; open for the owner to look into); R-280 News and R-281 Sitemap fixed.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 843/843.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed; `/blog`, `/research`, `/sitemap.xml` static.
+  - Local dev server: `/blog`, `/research`, `/versions` 200; `/news` 308 to `/versions`; `/sitemap-preview` 404; `/sitemap.xml` lists 27 pages. Built-in browser: Blog marked current in the Company rail, one footer; `/news` lands on the Changelog; 375px wide, Blog and Research have no horizontal overflow and Research has no OpenAI link.
+  - Not checked: the sitemap as a search engine reads it in production; `robots.txt` still lists its own Allow lines (harmless with `Allow: /`).
+- **Next:** the owner pushes and opens the PR into `redesign/integration`. Owner follow-ups: R-278, R-279 (and R-217, R-271 to R-274, R-276). Next batch: Submissions, then the old-UI clean-up (which can remove `AnimatedNavbar.jsx` and the old `Footer.jsx`).
+- **Writer:** released.
+
 ## Handoff: COMPANY-001 company pages redesign (Claude Code, 2026-12-08)
 
 - **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).

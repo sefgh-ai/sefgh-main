@@ -244,8 +244,8 @@ export function AnimatedNavbar({ className }) {
                   description="Discover the hottest repositories on GitHub"
                 />
                 <ProductCard
-                  title="Release Notes"
-                  href="/news"
+                  title="Changelog"
+                  href="/versions"
                   src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=200&fit=crop"
                   description="Catch up on SEFGH launches and fixes"
                 />

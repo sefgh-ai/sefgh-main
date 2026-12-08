@@ -1,0 +1,33 @@
+// CONTENT-001 (owner, 2026-12-08: "Generate it"): the pages search engines
+// should list, which src/app/sitemap.js turns into /sitemap.xml. It replaces
+// the hand-written public/sitemap.xml, which listed 14 pages and missed
+// Pricing, the legal pages and Status. Relative imports, so the contract
+// tests can run it in Node.
+import { COMPANY_PAGES } from "../company/company-view.js";
+import { LEGAL_PAGES } from "../legal/legal-view.js";
+import { SUPPORT_PAGES } from "../support/support-view.js";
+
+export const SITE_URL = "https://sefgh.org";
+
+/**
+ * Public pages that do not depend on who is signed in. Left out on purpose:
+ * Log in and Sign up, the pages behind an account (Home, Chat, History,
+ * Starred, Settings, Notifications, Profile, Playground), and pages made per
+ * repository or share link.
+ */
+export const PUBLIC_PAGES = [
+  "/",
+  "/search",
+  "/trending",
+  "/submissions",
+  ...SUPPORT_PAGES.map((p) => p.href),
+  ...COMPANY_PAGES.map((p) => p.href),
+  ...LEGAL_PAGES.map((p) => p.href),
+];
+
+/** The sitemap entries, one per page, without duplicates. */
+export function sitemapEntries() {
+  return [...new Set(PUBLIC_PAGES)].map((path) => ({
+    url: path === "/" ? SITE_URL : `${SITE_URL}${path}`,
+  }));
+}
