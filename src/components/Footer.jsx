@@ -16,7 +16,7 @@ export default function Footer() {
     { href: "/about", label: "About" },
     { href: "/contact", label: "Contact" },
     { href: "/privacy", label: "Privacy" },
-    { href: "/terms-of-use", label: "Terms" },
+    { href: "/terms", label: "Terms" },
     { href: "/cookie-policy", label: "Cookies" },
   ];
 

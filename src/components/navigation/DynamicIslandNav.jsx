@@ -50,6 +50,11 @@ export function DynamicIslandNav() {
     pathname === "/login" ||
     pathname === "/signup" ||
     pathname.startsWith("/s/") ||
+    pathname === "/privacy" ||
+    pathname === "/terms" ||
+    pathname === "/cookie-policy" ||
+    pathname === "/accessibility" ||
+    pathname === "/code-of-conduct" ||
     pathname.startsWith("/repo/")
   )
     return null;

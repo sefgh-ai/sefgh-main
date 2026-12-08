@@ -1,0 +1,132 @@
+/*
+ * LEGAL-001 (D1 contents rail). The policies keep their own markup and words;
+ * these rules restyle it in the Commit direction. They are plain CSS-module
+ * rules, so they win over the old pages' Tailwind utilities (which sit in a
+ * cascade layer) without touching the text.
+ */
+
+.doc {
+  color: #c9d1d9;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.doc :global(.prose) {
+  max-width: none;
+  color: inherit;
+}
+.doc h2 {
+  margin: 44px 0 12px;
+  scroll-margin-top: 24px;
+  font-family: var(--font-landing-display), ui-monospace, monospace;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  color: var(--l-ink);
+}
+.doc section:first-child h2,
+.doc > :global(.prose) > :first-child h2 {
+  margin-top: 0;
+}
+.doc h3 {
+  margin: 24px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--l-ink);
+}
+.doc p,
+.doc li {
+  color: #c9d1d9;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.doc p {
+  margin: 0 0 12px;
+}
+.doc ul,
+.doc ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+.doc ul {
+  list-style: disc;
+}
+.doc ol {
+  list-style: decimal;
+}
+.doc li {
+  margin: 4px 0;
+}
+.doc strong {
+  color: var(--l-ink);
+  font-weight: 600;
+}
+.doc a {
+  color: var(--l-blue);
+  text-decoration: none;
+}
+.doc a:hover {
+  text-decoration: underline;
+}
+.doc section {
+  margin: 0;
+}
+/* The old pages' callout boxes become matte Commit cards. */
+.doc :global([class*="border-border"][class*="rounded"]) {
+  margin: 16px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-sm, 8px);
+  background: var(--l-surface);
+}
+.doc table {
+  width: 100%;
+  margin: 12px 0 18px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.doc th,
+.doc td {
+  padding: 10px 12px;
+  border: 1px solid var(--l-line);
+  text-align: left;
+  vertical-align: top;
+}
+.doc th {
+  background: var(--l-bg-deep);
+  color: var(--l-ink);
+  font-weight: 600;
+}
+
+.rail {
+  position: sticky;
+  top: 24px;
+}
+.rail a {
+  display: block;
+  padding: 7px 12px;
+  border-left: 2px solid var(--l-line);
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--l-muted);
+}
+.rail a:hover {
+  color: var(--l-ink);
+}
+.rail a[aria-current="location"],
+.rail a[aria-current="page"] {
+  border-left-color: var(--l-green);
+  background: rgba(63, 185, 80, 0.07);
+  color: var(--l-ink);
+}
+
+.toc summary {
+  cursor: pointer;
+  list-style: none;
+}
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+.toc .rail {
+  position: static;
+}

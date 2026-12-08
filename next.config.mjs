@@ -101,6 +101,12 @@ const nextConfig = {
     ];
   },
 
+  // LEGAL-001 (owner, 2026-12-08): /terms is the one Terms page. The second
+  // document at /terms-of-use is retired; old links land on /terms.
+  async redirects() {
+    return [{ source: '/terms-of-use', destination: '/terms', permanent: true }];
+  },
+
   // beforeFiles rewrites run before route handlers, so an enabled route is
   // served by Go even though its route.js still exists.
   async rewrites() {

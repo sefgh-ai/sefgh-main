@@ -106,7 +106,29 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. SHARED-001 handed off; see its handoff record below.
+- **Active writer:** none
+
+## Handoff: LEGAL-001 legal pages redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).
+- **Branch and base:** `claude/static-pages-redesign` from `redesign/integration` `faf688f`, in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** layout D1 Contents rail; "Keep /terms" (redirect `/terms-of-use`); Code of Conduct notes "Keep them for now". Recorded in the Design System (`project/legal-pages.md` Picks; D1 card marked Chosen, D2 removed).
+- **Changed files:**
+  - New `src/components/legal-page/LegalDocument.jsx` + `legal.module.css`: landing nav and footer, sticky "On this page" rail built from the policy's own `<h2>`s (anchors, current section marked), other policies below it; on phones a folding menu and policy chips. The contents list shows only for two or more sections.
+  - New `src/lib/legal/legal-view.js`: policy list, section anchors, en-IN dates.
+  - `src/app/{privacy,terms,cookie-policy,accessibility,code-of-conduct}/page.js`: server pages with metadata in the shell; policy text word for word (checked against the old files, then pinned by fingerprint).
+  - `src/app/terms-of-use/page.js` removed; `next.config.mjs` redirects it (308) to `/terms`. Links repointed in `Footer.jsx`, `ui/footer-newsletter.jsx`, `app/links/page.js`; entry dropped from `scripts/walkthrough.mjs`.
+  - `src/components/landing/LandingHero.jsx`: `LandingNav` exported. `PageWrapper.jsx`, `DynamicIslandNav.jsx`: legal routes hidden from the island nav; `/code-of-conduct` draws one footer.
+  - Guard: new `scripts/contracts/legal-pages.test.mjs` (6).
+  - `docs/bug-register.md`: R-263 (fixed), R-264 (open, needs owner), R-265 (fixed).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 827/827.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed; the five legal pages are static.
+  - Browser (built-in, localhost:3000): all five pages 200, `/terms-of-use` 308 to `/terms`, per-page titles, the rail marks the section being read, phone width 375px with no horizontal overflow, Code of Conduct with no contents menu.
+  - Not checked: the cookie banner was left untouched; no signed-in check (pages are public).
+- **Next:** the owner pushes and opens the PR into `redesign/integration`. Next batch: Support pages (help, faq, docs, api-reference, contact, feedback R-248, forum, status). R-256 and R-264 are open.
+- **Writer:** released.
 
 ## Handoff: SHARED-001 shared-chat page redesign (Claude Code, 2026-12-08)
 
