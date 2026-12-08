@@ -12,14 +12,14 @@ export const SITE_URL = "https://sefgh.org";
 /**
  * Public pages that do not depend on who is signed in. Left out on purpose:
  * Log in and Sign up, the pages behind an account (Home, Chat, History,
- * Starred, Settings, Notifications, Profile, Playground), and pages made per
+ * Starred, Submissions, Settings, Notifications, Profile, Playground;
+ * Submissions was listed by mistake until SUBMISSIONS-001, R-285), and pages made per
  * repository or share link.
  */
 export const PUBLIC_PAGES = [
   "/",
   "/search",
   "/trending",
-  "/submissions",
   ...SUPPORT_PAGES.map((p) => p.href),
   ...COMPANY_PAGES.map((p) => p.href),
   ...LEGAL_PAGES.map((p) => p.href),

@@ -45,7 +45,7 @@ test('R-281: /sitemap.xml is generated from pages that exist', () => {
   for (const must of ['/', '/pricing', '/privacy', '/terms', '/status', '/versions', '/blog']) {
     assert.ok(PUBLIC_PAGES.includes(must), must);
   }
-  for (const never of ['/login', '/signup', '/settings', '/history', '/playground', '/news', '/sitemap-preview']) {
+  for (const never of ['/login', '/signup', '/submissions', '/settings', '/history', '/playground', '/news', '/sitemap-preview']) {
     assert.ok(!PUBLIC_PAGES.includes(never), never);
   }
   const urls = sitemapEntries().map((e) => e.url);
