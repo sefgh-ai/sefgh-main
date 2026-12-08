@@ -49,6 +49,13 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     pathname === "/accessibility" ||
     // LEGAL-001: the legal pages carry the landing footer.
     pathname === "/code-of-conduct" ||
+    // SUPPORT-001: the support pages carry the landing footer (R-266).
+    pathname === "/help" ||
+    pathname === "/docs" ||
+    pathname === "/api-reference" ||
+    pathname === "/faq" ||
+    pathname === "/status" ||
+    pathname === "/forum" ||
     pathname === "/versions" ||
     pathname === "/feedback" ||
     pathname === "/business" ||
