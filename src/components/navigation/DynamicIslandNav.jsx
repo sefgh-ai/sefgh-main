@@ -63,6 +63,14 @@ export function DynamicIslandNav() {
     pathname === "/contact" ||
     pathname === "/feedback" ||
     pathname === "/forum" ||
+    pathname === "/about" ||
+    pathname === "/careers" ||
+    pathname === "/business" ||
+    pathname === "/pricing" ||
+    pathname === "/brand" ||
+    pathname === "/links" ||
+    pathname === "/download" ||
+    pathname === "/versions" ||
     pathname.startsWith("/repo/")
   )
     return null;
