@@ -108,6 +108,29 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
 - **Active writer:** none
 
+## Handoff: COMPANY-001 company pages redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).
+- **Branch and base:** `claude/company-pages-redesign` from `redesign/integration` `50f5df5` (SUPPORT-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** layout C1 Company rail; "Remove what isn't real", with each removal logged in the bug register to look into later; Pricing "Keep the plans"; Download "Say it runs in the browser". Recorded in the Design System (`project/company-pages.md` Picks; C1 card marked Chosen, C2 removed).
+- **Changed files:**
+  - `src/components/site-page/SitePage.jsx`: new `lead` prop, drawn above the text column for self-styled parts (the pricing cards). New `CompanyPage.jsx` (Company rail before "On this page", Legal after).
+  - New `src/lib/company/company-view.js` (rail, changelog from the git history, install steps, brand logos/colours/fonts, social and RSS links) and `pricing-faqs.js`; new `src/components/company/PricingPlans.jsx` (Monthly/Annual toggle, plan text word for word) and `CopyHex.jsx`.
+  - `src/app/{about,careers,business,pricing,brand,links,download,versions}/page.js`: all server pages in the company shell. About drops invented figures and timeline; Careers says there are no open roles; Business ("SEFGH for teams") says there are no enterprise plans; Pricing keeps the plans, FAQ and guarantee word for word; Brand shows SEFGH's own logos and the Commit colours and fonts; Links drops the duplicate Terms entry and keeps Blog RSS (R-051); Download says there is nothing to download and how to install the site; Versions is a "Changelog" by month.
+  - Removed `src/components/downloads/*` and `src/lib/utils/download/platformData.js` (only the old Download page used them).
+  - `PageWrapper.jsx` (adds `/download`), `DynamicIslandNav.jsx` (hides the island on all eight pages).
+  - Guard: new `scripts/contracts/company-pages.test.mjs` (7).
+  - `docs/bug-register.md`: R-217 updated (content removed; option B open for the owner); new R-271 Careers, R-272 Business, R-273 Versions, R-274 Pricing (kept per owner, still open), R-276 Links (social accounts unconfirmed), all open for the owner to look into; R-275 Brand and R-277 Download fixed.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 840/840.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed; all eight company pages static.
+  - Browser (built-in, localhost:3000 with the Go API): all eight pages 200 with one footer each and the expected titles; Pricing toggle switches to Annual ($0/$15/$39, `aria-pressed` follows); 375px wide: Brand, Pricing, Download and Links have no horizontal overflow (only the footer's clipped marquee extends past the edge).
+  - Not checked: Brand's copy button against a real clipboard; installing the site from a browser as the Download page describes; whether the X, LinkedIn, YouTube and Discord accounts exist (R-276).
+- **Noticed, not changed:** the Privacy Policy still mentions Stripe payment data although there is no payment code (with R-274, for the owner).
+- **Next:** the owner pushes and opens the PR into `redesign/integration`. Owner follow-ups: R-217, R-271, R-272, R-273, R-274, R-276. Next batch: content pages (blog, news, research, sitemap-preview), then Submissions, then the old-UI clean-up.
+- **Writer:** released.
+
 ## Handoff: SUPPORT-001 support pages redesign (Claude Code, 2026-12-08)
 
 - **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).

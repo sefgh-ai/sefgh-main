@@ -21,9 +21,11 @@ import styles from "./site-page.module.css";
  * contents fold into a menu above the page and the links become chips below.
  *
  * A group is { label, links: [{ href, label }] }; the link to the page being
- * shown is marked aria-current="page".
+ * shown is marked aria-current="page". `lead` is drawn under the title and
+ * outside the document styles, for components that style themselves (the
+ * pricing plans).
  */
-export default function SitePage({ title, details, before = [], after = [], children }) {
+export default function SitePage({ title, details, before = [], after = [], lead, children }) {
   const pathname = usePathname();
   const doc = useRef(null);
   const [sections, setSections] = useState([]);
@@ -117,6 +119,8 @@ export default function SitePage({ title, details, before = [], after = [], chil
               <nav className={`${styles.rail} static px-2 pb-3`}>{sectionLinks}</nav>
             </details>
           )}
+
+          {lead && <div className="mt-8">{lead}</div>}
 
           <div ref={doc} className={`${styles.doc} mt-10`}>
             {children}

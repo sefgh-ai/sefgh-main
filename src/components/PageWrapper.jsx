@@ -58,6 +58,8 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     pathname === "/forum" ||
     pathname === "/versions" ||
     pathname === "/feedback" ||
+    // COMPANY-001: the company pages carry the landing footer.
+    pathname === "/download" ||
     pathname === "/business" ||
     pathname === "/links";
 
