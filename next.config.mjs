@@ -101,6 +101,16 @@ const nextConfig = {
     ];
   },
 
+  // LEGAL-001 (owner, 2026-12-08): /terms is the one Terms page. The second
+  // document at /terms-of-use is retired; old links land on /terms.
+  async redirects() {
+    return [
+      { source: '/terms-of-use', destination: '/terms', permanent: true },
+      // CONTENT-001 (owner's pick K2): one list of changes, the Changelog.
+      { source: '/news', destination: '/versions', permanent: true },
+    ];
+  },
+
   // beforeFiles rewrites run before route handlers, so an enabled route is
   // served by Go even though its route.js still exists.
   async rewrites() {
@@ -164,16 +174,11 @@ const nextConfig = {
   },
 
   experimental: {
+    // OLD-UI-002: only packages the app imports. lucide-react, the Radix and
+    // Hero icons, three, @react-three/* and framer-motion are gone or unused.
     optimizePackageImports: [
-      'lucide-react',
       'recharts',
-      '@radix-ui/react-icons',
-      '@heroicons/react',
       'sonner',
-      '@react-three/fiber',
-      '@react-three/drei',
-      'three',
-      'framer-motion',
     ],
   },
 };

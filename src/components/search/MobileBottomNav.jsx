@@ -78,7 +78,7 @@ export function MobileBottomNav({ user }) {
   );
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/95 backdrop-blur-lg border-t border-border safe-area-bottom">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background border-t border-border safe-area-bottom">
       <div className="flex items-center justify-around h-16 px-2">
         {primaryItems.map((item) => {
           const isActive = pathname === item.href;

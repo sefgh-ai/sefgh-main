@@ -46,7 +46,10 @@ export function RepositoryCard({ repo, onSelect }) {
 
 
   const formatDate = (dateString) => {
+    // A missing or unreadable date shows nothing, never "NaN years ago" (R-225).
+    if (!dateString) return null;
     const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return null;
     const now = new Date();
     const diffTime = Math.abs(now - date);
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -194,10 +197,12 @@ export function RepositoryCard({ repo, onSelect }) {
 
       {/* Metadata Row */}
       <div className="flex items-center gap-4 mb-4 text-xs text-muted-foreground">
-        <div className="flex items-center gap-1.5">
-          <ClockIcon className="h-3 w-3" />
-          <span>Updated {formatDate(repo.updated_at)}</span>
-        </div>
+        {formatDate(repo.updated_at) && (
+          <div className="flex items-center gap-1.5">
+            <ClockIcon className="h-3 w-3" />
+            <span>Updated {formatDate(repo.updated_at)}</span>
+          </div>
+        )}
         {repo.license && (
           <div className="flex items-center gap-1.5">
             <ScalesIcon className="h-3 w-3" />

@@ -1,0 +1,118 @@
+/*
+ * Settings (SETTINGS-001) on the owner's pick F1: settings grouped under a
+ * heading, one row each, the name and a line of explanation on the left and
+ * the control on the right. Commit tokens come from home.module.css's .root.
+ */
+
+.group + .group {
+  margin-top: 28px;
+}
+.groupTitle {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.groupNote {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--l-muted);
+}
+.list {
+  margin-top: 10px;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius);
+  background: var(--l-surface);
+  overflow: hidden;
+}
+.danger {
+  border-color: rgba(248, 81, 73, 0.45);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--l-line);
+}
+.row:first-child {
+  border-top: 0;
+}
+.rowTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+.rowText {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--l-muted);
+}
+.control {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 639px) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .control {
+    justify-content: flex-start;
+  }
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--l-ink);
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+.action:hover {
+  background: rgba(230, 237, 243, 0.04);
+}
+.action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.actionDanger {
+  color: #f85149;
+  border-color: rgba(248, 81, 73, 0.45);
+}
+.actionDanger:hover {
+  background: rgba(248, 81, 73, 0.08);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(63, 185, 80, 0.12);
+  color: var(--l-green);
+}
+.badgeMuted {
+  background: rgba(145, 152, 161, 0.12);
+  color: var(--l-muted);
+}
+.confirm {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(248, 81, 73, 0.35);
+  border-radius: var(--l-radius-sm);
+  background: rgba(248, 81, 73, 0.06);
+  font-size: 13px;
+}

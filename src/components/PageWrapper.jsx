@@ -17,8 +17,24 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     pathname === "/search" ||
     pathname === "/chat" ||
     pathname === "/trending" ||
+    pathname === "/profile" ||
     pathname === "/playground" ||
-    pathname === "/submissions";
+    // STARRED-HISTORY-001: the redesigned Starred and History pages.
+    pathname === "/starred" ||
+    pathname === "/history" ||
+    // SETTINGS-001: the redesigned Settings console.
+    pathname === "/settings" ||
+    // NOTIFICATIONS-001: the redesigned Notifications page.
+    pathname === "/notifications" ||
+    // AUTH-001: Login and Signup are one seamless full-screen page.
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    // SHARED-001: the redesigned shared-chat page has its own header.
+    pathname?.startsWith("/s/") ||
+    pathname === "/submissions" ||
+    // REPO-001: the redesigned repository page has the app rail and its own
+    // floating action bar, like Home and Search.
+    pathname?.startsWith("/repo/");
 
   // Pages that use AppFooter (big main site footer) - don't add small Footer
   const hasAppFooter =
@@ -29,13 +45,26 @@ const PageWrapper = memo(function PageWrapper({ children }) {
     pathname === "/pricing" ||
     pathname === "/cookie-policy" ||
     pathname === "/terms" ||
-    pathname === "/terms-of-use" ||
     pathname === "/privacy" ||
     pathname === "/accessibility" ||
+    // LEGAL-001: the legal pages carry the landing footer.
+    pathname === "/code-of-conduct" ||
+    // SUPPORT-001: the support pages carry the landing footer (R-266).
+    pathname === "/help" ||
+    pathname === "/docs" ||
+    pathname === "/api-reference" ||
+    pathname === "/faq" ||
+    pathname === "/status" ||
+    pathname === "/forum" ||
     pathname === "/versions" ||
     pathname === "/feedback" ||
+    // COMPANY-001: the company pages carry the landing footer.
+    pathname === "/download" ||
     pathname === "/business" ||
-    pathname === "/links";
+    pathname === "/links" ||
+    // CONTENT-001: Blog and Research joined the company pages.
+    pathname === "/blog" ||
+    pathname === "/research";
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">

@@ -40,6 +40,7 @@ The architecture snapshot is based on commit `42759dd`; recheck affected source 
 - Go is installed for the owner's Windows user at `%LOCALAPPDATA%\Programs\Go\bin`. A shell started before the install may not find `go`; add that folder to `PATH` for the command.
 - A new worktree has no `node_modules`: run `npm ci` in it before `npm run lint`, `npm run build` or `npm run test:contracts`.
 - Claude Code only: `.claude/agents/page-qa.md` is a read-only page-QA subagent; `.claude/skills/` holds `qa-pages` and `bug-fix`. They point at the documents above and add no rules of their own.
+- `learn-go/` is gone (TUTORIAL-REMOVE-001); Go changes need no lesson.
 - Local secrets live outside shared documentation. Never copy `.env.local`, tokens, cookie values, or private agent transcripts into handoffs.
 
 ## Cooperation
@@ -62,6 +63,18 @@ These apply to every agent session: Codex, Claude Code in the terminal, and ever
 4. **Busy means hands off.** On `VERIFICATION_BUSY`, `STATUS_ERROR` or someone else's `WRITER_ACTIVE`: do not edit, commit, synchronize or start checks. Wait for the owner (`Wait-Process -Id <pid>` for a lease), then check `--status` again. Never reset, delete or steal a lease or another writer's flag; an interrupted or unknown lease is recovered only after verifying that its owner and child processes have stopped, as `docs/verification/handoff-concurrency.md` says. A lease coordinates cooperating agents; it is not a filesystem or Git lock.
 5. **No waiting while holding.** Do not hold the flag while you wait on the owner, CI, a review or another agent. Release it, or write a paused checkpoint, first. This is what stops two agents, or an agent and the Git Agent, from waiting on each other.
 
+## Redesign integration branch and deploy hold (owner, 2026-11-07)
+
+The UI redesign ("Commit", in the SEFGH Design System artifact) collects on **`redesign/integration`** until the owner says it is finished.
+
+1. **Base and target.** Start redesign tasks from `redesign/integration` and merge them into it, never into `main`.
+2. **Keep the history.** Merge with `git merge --no-ff`; never squash, rebase or force-push it.
+3. **Keep it current.** Merge `main` into it when `main` moves; never the other direction.
+4. **Check locally.** Test with the real `.env.local` and, where a route runs in Go, the Go backend; record what was checked, against which data.
+5. **No deploys.** `vercel.json` turns off deployments for `main` and `redesign/integration`. Agents never deploy, lift or edit this hold, or merge the redesign into `main`; only the owner does.
+6. **Old UI.** A bounded clean-up (OLD-UI-001) removes unused old UI before the owner's merge.
+7. **One worktree at a time.** Keep at most one redesign worktree; once its branch is merged, the Git Agent removes it and deletes the branch.
+
 ## Bugs and broken UI/UX (Phase 6)
 
 - When you find a bug or a broken UI/UX path, add it to `docs/bug-register.md` in the same change, even if you do not fix it. Take the next free ID; never renumber or reuse one. Branches and worktrees each carry their own copy of the register, so the next free ID is one above the highest on any of them, not only yours: `git grep -ohE "R-[0-9]{3}|BUG-[0-9]{3}" $(git for-each-ref --format="%(refname)" refs/heads) -- docs/bug-register.md | sort -u | tail`.
@@ -78,10 +91,6 @@ These apply to every agent session: Codex, Claude Code in the terminal, and ever
 - Leave files in place. Do not reset, clean, stash, commit partial work merely to tidy it, or overwrite another agent's changes. Record any partial edit or currently failing check explicitly. Set **Active writer: none** after the checkpoint is written.
 - If the bounded task is incomplete, do **not** run `npm run handoff` merely to signal completion: that script signals the Git Agent to synchronize. Use the documentation checkpoint and tell the owner the task needs pickup. Run the normal handoff only when the bounded task is actually complete and its checks can finish.
 - The incoming agent must read the checkpoint, inspect Git status and the diff, then claim the writer role before continuing. A checkpoint does not notify a running agent; do not claim another agent has received or accepted it without evidence.
-
-## Go tutorial removed
-
-`learn-go/` was removed from the repository at the owner's request (2026-11-05, TUTORIAL-REMOVE-001); the owner keeps a local copy. Go changes no longer need a lesson, and handoff and CI no longer run lesson checks. Older handoff records that mention lessons are history.
 
 ## Migration constraints
 

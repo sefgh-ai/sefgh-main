@@ -3,7 +3,7 @@
 **Version 2** (AI-002a, 2026-10-13) is current: 76 cases, 12 marked `defect`,
 plus an integrity check. Read "Version 2" at the end first. Version 1 recorded
 the route as it was, with 62 cases; none of those cases changed. The
-caller is `src/components/search/SearchBox.jsx`. No production source changed.
+caller was `src/components/search/SearchBox.jsx`; since OLD-UI-001 (2026-12-08) it is `src/components/search-page/SearchBar.jsx`. No production source changed.
 
 ```text
 node --test scripts/contracts/ai-enhance-query.test.mjs

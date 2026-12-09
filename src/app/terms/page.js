@@ -1,62 +1,16 @@
-"use client";
+import LegalDocument from "@/components/legal-page/LegalDocument";
 
-import Link from "next/link";
-import AppFooter from "@/components/ui/app-footer";
+export const metadata = {
+  title: "Terms & Conditions | SEFGH",
+  description: "The terms for using SEFGH.",
+  alternates: { canonical: "https://sefgh.org/terms" },
+};
 
+// LEGAL-001 (owner's pick D1): the policy text below is unchanged; only the
+// shell around it is new. The dates are the ones the page showed before.
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-background overflow-y-auto">
-      {/* Header */}
-      <header className="border-b border-border/50 bg-background/80 backdrop-blur-lg sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-          <Link href="/" className="text-2xl font-bold text-foreground">
-            SEFGH<span className="text-primary">-AI</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-6">
-            <Link
-              href="/"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Home
-            </Link>
-            <Link
-              href="/search"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Features
-            </Link>
-            <Link
-              href="/pricing"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/about"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              About
-            </Link>
-            <Link
-              href="/contact"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Contact
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h1 className="text-4xl font-bold text-foreground mb-4">
-          Terms & Conditions
-        </h1>
-        <p className="text-muted-foreground mb-8">
-          Effective Date: January 8, 2026 | Last Updated: January 8, 2026
-        </p>
-
-        <div className="prose prose-invert prose-slate max-w-none">
+    <LegalDocument title="Terms & Conditions" effective="2026-01-08" updated="2026-01-08">
           <div className="bg-muted/50 border border-border rounded-lg p-4 mb-8">
             <p className="text-muted-foreground text-sm">
               <strong className="text-foreground">Important:</strong> These terms
@@ -287,10 +241,6 @@ export default function TermsPage() {
               </p>
             </div>
           </section>
-        </div>
-      </div>
-
-      <AppFooter />
-    </main>
+    </LegalDocument>
   );
 }

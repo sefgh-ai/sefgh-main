@@ -1,58 +1,42 @@
-"use client";
+import Link from "next/link";
+import CompanyPage from "@/components/site-page/CompanyPage";
+import { INSTALL_STEPS } from "@/lib/company/company-view";
+import styles from "@/components/site-page/site-page.module.css";
 
-import React from "react";
-import DownloadHeader from "@/components/downloads/DownloadHeader";
-import PlatformCard from "@/components/downloads/PlatformCard";
-import DownloadFooter from "@/components/downloads/DownloadFooter";
-import { platformData } from "@/lib/utils/download/platformData";
+export const metadata = {
+  title: "Download | SEFGH",
+  description: "SEFGH runs in your browser, and you can install it like an app.",
+  alternates: { canonical: "https://sefgh.org/download" },
+};
 
-export default function DownloadsPage() {
-  const desktopPlatforms = ["macOS", "Windows", "Linux"];
-  const mobilePlatforms = ["iOS", "Android"];
-
+// COMPANY-001 (owner, 2026-12-08: "Say it runs in the browser"). The old page
+// offered apps for macOS, Windows, Linux, iOS and Android, and every button
+// linked to "#" (R-277). There are no store apps; the site has a web app
+// manifest and a service worker, so browsers can install it.
+export default function DownloadPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-gray-50 to-blue-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/20 py-10 sm:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <DownloadHeader />
-
-        {/* Desktop Download Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-10 md:gap-14 max-w-7xl mx-auto mb-8 sm:mb-14">
-          {desktopPlatforms.map((platform) => {
-            const data = platformData[platform];
-            return (
-              <PlatformCard
-                key={platform}
-                name={data.name}
-                icon={data.icon}
-                gradient={data.gradient}
-                hoverGradient={data.hoverGradient}
-                iconBg={data.iconBg}
-                downloads={data.downloads}
-              />
-            );
-          })}
-        </div>
-
-        {/* Mobile Download Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-14 max-w-4xl mx-auto">
-          {mobilePlatforms.map((platform) => {
-            const data = platformData[platform];
-            return (
-              <PlatformCard
-                key={platform}
-                name={data.name}
-                icon={data.icon}
-                gradient={data.gradient}
-                hoverGradient={data.hoverGradient}
-                iconBg={data.iconBg}
-                downloads={data.downloads}
-              />
-            );
-          })}
-        </div>
-
-        <DownloadFooter />
+    <CompanyPage title="Use SEFGH anywhere">
+      <div className={styles.notice}>
+        <p>
+          <strong>There is nothing to download.</strong> SEFGH runs in any modern browser on a computer, tablet or phone. There are no desktop or store apps.
+        </p>
       </div>
-    </div>
+      <p>
+        To start, open <Link href="/search">search</Link>. Signing in saves your stars, history and chats to your account.
+      </p>
+      <section>
+        <h2>Install it like an app</h2>
+        <p>Most browsers can install SEFGH so it opens in its own window, from your dock, Start menu or home screen.</p>
+        <dl>
+          {INSTALL_STEPS.map(({ platform, steps }) => (
+            <div key={platform}>
+              <dt>{platform}</dt>
+              <dd>{steps}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>The menu names differ a little between browser versions. Firefox on a computer does not install sites as apps.</p>
+      </section>
+    </CompanyPage>
   );
 }

@@ -13,7 +13,14 @@
  *   - CACHE_VERSION must change per deploy so old entries are evicted.
  */
 
-const CACHE_VERSION = "sefgh-static-v3";
+// v4 (AUTH-002, R-254): a new version so browsers install this worker and
+// drop the old cache, which held stale development chunks.
+const CACHE_VERSION = "sefgh-static-v4";
+
+// R-254: on a development host, /_next/static/ chunk names do not change when
+// the code does, so caching them served stale JavaScript indefinitely (the
+// redesigned pages hydrated with old layout code). Development never caches.
+const IS_LOCAL_DEV = ["localhost", "127.0.0.1", "[::1]"].includes(self.location.hostname);
 const OFFLINE_URL = "/offline.html";
 
 // Safe to precache: neither is user-specific.
@@ -35,7 +42,9 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((names) =>
         Promise.all(
-          names.filter((n) => n !== CACHE_VERSION).map((n) => caches.delete(n))
+          names
+            .filter((n) => IS_LOCAL_DEV || n !== CACHE_VERSION)
+            .map((n) => caches.delete(n))
         )
       )
       .then(() => self.clients.claim())
@@ -86,7 +95,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (!isCacheableAsset(url)) return;
+  if (IS_LOCAL_DEV || !isCacheableAsset(url)) return;
 
   // Cache-first for immutable assets.
   event.respondWith(

@@ -37,7 +37,8 @@ test('repository page uses Go without the old public-repo switch', async t => {
     sent.push({ url, init });
     return Response.json({ id: 1, private: false });
   });
-  assert.deepEqual(await fetchRepoForPage('octo', 'demo'), { id: 1, private: false });
+  // Contract version 2 (BUG-075): the page read says ok, missing or busy.
+  assert.deepEqual(await fetchRepoForPage('octo', 'demo'), { status: 'ok', repo: { id: 1, private: false } });
   assert.equal(sent.length, 1);
   assert.equal(sent[0].url, 'https://go.example/api/github/public-repo/octo/demo');
   assert.equal(new Headers(sent[0].init.headers).has('authorization'), false);
@@ -48,7 +49,7 @@ test('repository page has no GitHub fallback when the Go origin is absent', asyn
   environment(t, undefined);
   let sent = 0;
   t.mock.method(globalThis, 'fetch', async () => { sent++; return Response.json({ private: false }); });
-  assert.equal(await fetchRepoForPage('octo', 'demo'), null);
+  assert.deepEqual(await fetchRepoForPage('octo', 'demo'), { status: 'missing' });
   assert.equal(sent, 0);
 });
 test('retained Go contracts have no Next-only expectations', () => {

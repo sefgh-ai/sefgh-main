@@ -1,0 +1,123 @@
+/*
+ * AI Chat (CHAT-001) motion, as the design system's "Chat motion" card
+ * specifies. Every transition stops with prefers-reduced-motion.
+ */
+
+/* Sidebar: 264px open, 72px rail closed. */
+.sidebar {
+  width: 264px;
+  overflow-x: hidden;
+  transition: width 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+.sidebarCollapsed {
+  width: 72px;
+}
+.label {
+  transition: opacity 120ms ease;
+  white-space: nowrap;
+}
+/* Collapsed, a label leaves the row's layout (an absolute child takes no
+ * width and no flex gap), so the icon centres in the rail instead of being
+ * pushed off its left edge. It stays in the DOM as the row's accessible name. */
+.sidebarCollapsed .label {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Canvas panel: grows from 0 while the chat column narrows beside it. */
+.panel {
+  width: 0;
+  flex: none;
+  overflow: hidden;
+  transition: width 220ms cubic-bezier(0.4, 0, 1, 1);
+}
+.panelOpen {
+  width: 45%;
+  transition: width 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+.panelInner {
+  height: 100%;
+  min-width: 420px;
+  opacity: 0;
+  transform: translateX(24px);
+  transition:
+    opacity 200ms ease,
+    transform 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+.panelOpen .panelInner {
+  opacity: 1;
+  transform: none;
+}
+/* Phones and small tablets: the open panel covers the screen. */
+@media (max-width: 1023px) {
+  .panelOpen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+  }
+  .panelInner {
+    min-width: 0;
+  }
+}
+
+/* A new message fades in and rises 6px. */
+.rise {
+  animation: rise 180ms ease-out both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The + menu opens upward from the button. */
+.menu {
+  transform-origin: bottom left;
+  animation: menuIn 140ms ease-out both;
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* The answer is being written: a soft blinking caret. */
+.caret {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-left: 2px;
+  vertical-align: -3px;
+  background: var(--l-green);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Long-form answer text: a readable measure inside the column. */
+.answer :global(.prose) {
+  max-width: none;
+  color: var(--l-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .label,
+  .panel,
+  .panelOpen,
+  .panelInner {
+    transition: none;
+  }
+  .rise,
+  .menu,
+  .caret {
+    animation: none;
+  }
+}

@@ -1,0 +1,248 @@
+/*
+ * The static pages' shell: LEGAL-001 (D1 contents rail) and SUPPORT-001 (P1
+ * support rail). The policies keep their own markup and words; these rules
+ * restyle it in the Commit direction. They are plain CSS-module
+ * rules, so they win over the old pages' Tailwind utilities (which sit in a
+ * cascade layer) without touching the text.
+ */
+
+.doc {
+  color: #c9d1d9;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.doc :global(.prose) {
+  max-width: none;
+  color: inherit;
+}
+.doc h2 {
+  margin: 44px 0 12px;
+  scroll-margin-top: 24px;
+  font-family: var(--font-landing-display), ui-monospace, monospace;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  color: var(--l-ink);
+}
+.doc section:first-child h2,
+.doc > :global(.prose) > :first-child h2 {
+  margin-top: 0;
+}
+.doc h3 {
+  margin: 24px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--l-ink);
+}
+.doc p,
+.doc li {
+  color: #c9d1d9;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.doc p {
+  margin: 0 0 12px;
+}
+.doc ul,
+.doc ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+.doc ul {
+  list-style: disc;
+}
+.doc ol {
+  list-style: decimal;
+}
+.doc li {
+  margin: 4px 0;
+}
+.doc strong {
+  color: var(--l-ink);
+  font-weight: 600;
+}
+.doc a {
+  color: var(--l-blue);
+  text-decoration: none;
+}
+.doc a:hover {
+  text-decoration: underline;
+}
+.doc section {
+  margin: 0;
+}
+/* The old pages' callout boxes become matte Commit cards. */
+.doc :global([class*="border-border"][class*="rounded"]) {
+  margin: 16px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-sm, 8px);
+  background: var(--l-surface);
+}
+.doc table {
+  width: 100%;
+  margin: 12px 0 18px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.doc th,
+.doc td {
+  padding: 10px 12px;
+  border: 1px solid var(--l-line);
+  text-align: left;
+  vertical-align: top;
+}
+.doc th {
+  background: var(--l-bg-deep);
+  color: var(--l-ink);
+  font-weight: 600;
+}
+
+.rail {
+  position: sticky;
+  top: 24px;
+}
+.rail a {
+  display: block;
+  padding: 7px 12px;
+  border-left: 2px solid var(--l-line);
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--l-muted);
+}
+.rail a:hover {
+  color: var(--l-ink);
+}
+.rail a[aria-current="location"],
+.rail a[aria-current="page"] {
+  border-left-color: var(--l-green);
+  background: rgba(63, 185, 80, 0.07);
+  color: var(--l-ink);
+}
+
+.toc summary {
+  cursor: pointer;
+  list-style: none;
+}
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+.toc .rail {
+  position: static;
+}
+
+/* SUPPORT-001: code, definitions, the Help hub's tiles and Status rows. */
+.doc code {
+  padding: 2px 6px;
+  border: 1px solid var(--l-line);
+  border-radius: 5px;
+  background: var(--l-bg-deep);
+  font-family: var(--font-landing-mono), ui-monospace, monospace;
+  font-size: 13px;
+}
+.doc pre {
+  margin: 12px 0 16px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-sm, 8px);
+  background: var(--l-bg-deep);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.doc pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.doc dl {
+  margin: 8px 0 16px;
+}
+.doc dt {
+  margin-top: 10px;
+  font-family: var(--font-landing-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--l-ink);
+}
+.doc dd {
+  margin: 2px 0 0;
+  color: #c9d1d9;
+  font-size: 15px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 24px 0 8px;
+}
+.doc a.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius, 12px);
+  background: var(--l-surface);
+  color: var(--l-ink);
+  text-decoration: none;
+}
+.doc a.tile:hover {
+  border-color: var(--l-muted);
+  text-decoration: none;
+}
+.tile b {
+  font-family: var(--font-landing-display), ui-monospace, monospace;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.tile span {
+  color: var(--l-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.checks {
+  margin: 16px 0 20px;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-sm, 8px);
+  background: var(--l-surface);
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.check + .check {
+  border-top: 1px solid var(--l-line);
+}
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 8px;
+  border-radius: 50%;
+}
+.up {
+  background: var(--l-green);
+}
+.down {
+  background: #f85149;
+}
+.unknown {
+  background: var(--l-muted);
+}
+.notice {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--l-line);
+  border-left: 2px solid #d29922;
+  border-radius: var(--l-radius-sm, 8px);
+  background: var(--l-surface);
+}
+.notice p:last-child {
+  margin-bottom: 0;
+}

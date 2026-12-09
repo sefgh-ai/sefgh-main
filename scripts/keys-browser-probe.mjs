@@ -85,6 +85,8 @@ async function browserSession(view){
  const wait=async expression=>{const end=Date.now()+12000;while(Date.now()<end){if(await evaluate(`Boolean(document.body && (${expression}))`))return;await sleep(80);}throw Error('UI wait failed: '+expression);};
  const clickExpression=async expression=>{await wait(`!!(${expression}) && !(${expression}).disabled && (${expression}).getBoundingClientRect().height>0`);await evaluate(`(${expression}).click()`);};
  const click=label=>clickExpression(`[...document.querySelectorAll('button,a')].find(e=>e.textContent.trim()===${JSON.stringify(label)})`);
+ // The redesigned page (PLAYGROUND-001) has a rail with its own "API keys" and "API reference" (hidden on phones); the view controls are in their own group (R-289).
+ const clickView=label=>clickExpression(`[...document.querySelectorAll('[aria-label="Playground views"] :is(button,a)')].find(e=>e.textContent.trim()===${JSON.stringify(label)})`);
  const clickSelector=selector=>clickExpression(`document.querySelector(${JSON.stringify(selector)})`);
  const input=async(selector,value)=>{await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.focus();e.select();})()`);await send('Input.insertText',{text:value});};
  const key=async(key,code=key,modifiers=0)=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key,code,modifiers,windowsVirtualKeyCode:key==='Enter'?13:key==='Escape'?27:9,...(key==='Enter'?{text:'\r',unmodifiedText:'\r'}:{})});await send('Input.dispatchKeyEvent',{type:'keyUp',key,code,modifiers,windowsVirtualKeyCode:key==='Enter'?13:key==='Escape'?27:9});};
@@ -96,7 +98,7 @@ async function browserSession(view){
  await setOwner(0);
  await send('Page.navigate',{url:base+'/playground'});
  if(view.name==='zoom200')await prepareKeyProbeZoom(evaluate,base+'/playground');
- return {send,evaluate,wait,click,clickSelector,input,key,setOwner,exceptions,close:async()=>{rejectAll();ws.close();await fetch(`http://127.0.0.1:${debugPort}/json/close/${target.id}`).catch(()=>{});}};
+ return {send,evaluate,wait,click,clickView,clickSelector,input,key,setOwner,exceptions,close:async()=>{rejectAll();ws.close();await fetch(`http://127.0.0.1:${debugPort}/json/close/${target.id}`).catch(()=>{});}};
 }
 try {
  if(!reuse){
@@ -113,7 +115,7 @@ try {
  for(const view of enabled?[{name:'desktop',width:1280},{name:'phone',width:390},{name:'zoom200',width:640}]:[{name:'default-off',width:1280}]){
   const s=await browserSession(view);
   try {
-   if(!enabled){await s.wait(`document.body.textContent.includes('API Playground')&&!!document.querySelector('[role="tablist"]')`);assert.equal(await s.evaluate(`!!document.querySelector('[data-key-mode="v1"]')`),false);assert.equal(await s.evaluate(`window.__keysProbe.calls.some(c=>c.path.startsWith('/api/v1/'))`),false);results.push({view:view.name,checks:['legacy retained','no v1 request']});continue;}
+   if(!enabled){await s.wait(`document.body.textContent.includes('Your API Keys')&&document.body.textContent.includes('Test requests')`);assert.equal(await s.evaluate(`!!document.querySelector('[data-key-mode="v1"]')`),false);assert.equal(await s.evaluate(`window.__keysProbe.calls.some(c=>c.path.startsWith('/api/v1/'))`),false);results.push({view:view.name,checks:['legacy retained','no v1 request']});continue;}
    await s.wait(`document.body.textContent.includes('No keys yet.')`);
    if(view.name==='zoom200')assert.equal(await s.evaluate(`Number(getComputedStyle(document.documentElement).zoom)`),2,'destination page remains at 200% zoom');
    await s.wait(`!!document.querySelector('[aria-label="Cookie choices"]')`);
@@ -141,10 +143,10 @@ try {
    await s.click('Cancel');await s.wait(`document.activeElement.getAttribute('aria-label')==='Revoke Fixture key'`);
    await s.evaluate(`window.__keysProbe.revokeStatus=204`);await s.clickSelector('button[aria-label="Revoke Fixture key"]');await s.click('Confirm revocation');await s.wait(`document.body.textContent.includes('Key revoked.')`);await s.wait(`document.activeElement.textContent==='Refresh key list'`);
    assert.equal(await s.evaluate(`document.querySelector('button[aria-label="Revoke Fixture key"]').disabled`),true);
-   await s.click('Test public search');await s.input('#v1-test-key','sk_sefgh_v1_'+ 'B'.repeat(16)+'.'+'A'.repeat(43));await s.input('#v1-test-query','Go server');await s.click('Run public search');await s.wait(`document.body.textContent.includes('fixture/public-repo')`);
+   await s.clickView('Test public search');await s.input('#v1-test-key','sk_sefgh_v1_'+ 'B'.repeat(16)+'.'+'A'.repeat(43));await s.input('#v1-test-query','Go server');await s.click('Run public search');await s.wait(`document.body.textContent.includes('fixture/public-repo')`);
    assert.equal(await s.evaluate(`window.__keysProbe.calls.find(c=>c.path==='/api/v1/search').pasted`),true);
    await s.evaluate('window.__keysProbe.slowSearch=true');await s.click('Run public search');await s.wait('window.__keysProbe.pending.length===1');await s.input('#v1-test-query','Changed query');await s.evaluate('window.__keysProbe.pending.shift()()');await sleep(120);assert.equal(await s.evaluate(`document.body.textContent.includes('fixture/public-repo')`),false,'edited query invalidates pending result');await s.evaluate('window.__keysProbe.slowSearch=false');
-   await s.click('API keys');await s.click('Test public search');assert.equal(await s.evaluate(`document.querySelector('#v1-test-key').value`),'','tab clears pasted key');await s.click('API keys');await s.wait(`!!document.querySelector('button[aria-label="Revoke Fixture key"]')`);
+   await s.clickView('API keys');await s.clickView('Test public search');assert.equal(await s.evaluate(`document.querySelector('#v1-test-key').value`),'','tab clears pasted key');await s.clickView('API keys');await s.wait(`!!document.querySelector('button[aria-label="Revoke Fixture key"]')`);
    await s.evaluate('window.__keysProbe.slowCreate=true');await s.input('#v1-key-name','A pending key');await s.key('Enter');await s.wait('window.__keysProbe.pending.length===1');
    await s.setOwner(1);await s.evaluate(`new BroadcastChannel('sb-127-auth-token').postMessage({event:'SIGNED_IN',session:${JSON.stringify(sessions[1])}})`);
    await s.wait(`document.body.textContent.includes('No keys yet.')`);await s.evaluate('window.__keysProbe.pending.shift()()');await sleep(150);
@@ -153,7 +155,7 @@ try {
    const count=await s.evaluate('window.__keysProbe.creates');await s.key('Enter');assert.equal(await s.evaluate('window.__keysProbe.creates'),count,'no retry');
    await s.click('Refresh key list');await s.wait(`!!document.querySelector('button[aria-label="Revoke Ambiguous key"]')`);
    await s.evaluate('window.__keysProbe.slowCreate=true;window.__keysProbe.createStatus=201');await s.input('#v1-key-name','Unmount pending');await s.key('Enter');await s.wait('window.__keysProbe.pending.length===1');
-   await s.click('API reference');await s.wait(`location.pathname==='/api-reference'`);await s.evaluate('window.__keysProbe.pending.shift()()');await sleep(120);assert.equal(await s.evaluate(`!!document.querySelector('[aria-label="New API key"]')`),false);
+   await s.clickView('API reference');await s.wait(`location.pathname==='/api-reference'`);await s.evaluate('window.__keysProbe.pending.shift()()');await sleep(120);assert.equal(await s.evaluate(`!!document.querySelector('[aria-label="New API key"]')`),false);
    await s.evaluate(`[...document.querySelectorAll('a')].find(e=>e.textContent==='Back to playground').click()`);await s.wait(`document.body.textContent.includes('Unmount pending')`);assert.equal(await s.evaluate(`!!document.querySelector('[aria-label="New API key"]')`),false);
    assert.equal(await s.evaluate(`document.documentElement.scrollWidth>innerWidth+1`),false,'horizontal overflow');
    assert.deepEqual(await s.evaluate('window.__keysProbe.unexpected'),[],'unapproved API/data access');assert.deepEqual(s.exceptions,[],'uncaught browser exceptions');

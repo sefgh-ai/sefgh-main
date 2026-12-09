@@ -13,7 +13,8 @@ export default function MonitoringTab({ userId }) {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [filterStatus, setFilterStatus] = useState('all');
   const [healthMetrics, setHealthMetrics] = useState({
-    uptime: 99.9,
+    // R-238: no made-up figure before there are requests to measure.
+    uptime: null,
     avgLatency: 0,
     errorRate: 0,
     requestsPerSecond: 0,
@@ -95,9 +96,9 @@ export default function MonitoringTab({ userId }) {
 
   const getStatusBadge = (statusCode) => {
     if (statusCode >= 200 && statusCode < 300) {
-      return <Badge variant="success" className="bg-green-500">Success</Badge>;
+      return <Badge variant="success" className="bg-[#3fb950]">Success</Badge>;
     } else if (statusCode >= 400 && statusCode < 500) {
-      return <Badge variant="warning" className="bg-yellow-500">Client Error</Badge>;
+      return <Badge variant="warning" className="bg-[#d29922]">Client Error</Badge>;
     } else if (statusCode >= 500) {
       return <Badge variant="destructive">Server Error</Badge>;
     }
@@ -106,11 +107,11 @@ export default function MonitoringTab({ userId }) {
 
   const getMethodColor = (method) => {
     const colors = {
-      GET: 'text-blue-500',
-      POST: 'text-green-500',
-      PUT: 'text-yellow-500',
-      DELETE: 'text-red-500',
-      PATCH: 'text-purple-500',
+      GET: 'text-[#58a6ff]',
+      POST: 'text-[#3fb950]',
+      PUT: 'text-[#d29922]',
+      DELETE: 'text-[#f85149]',
+      PATCH: 'text-[#a371f7]',
     };
     return colors[method] || 'text-muted-foreground';
   };
@@ -130,8 +131,8 @@ export default function MonitoringTab({ userId }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Real-time Monitoring</h2>
+      <div className="flex flex-wrap justify-end items-center gap-3">
+
         <div className="flex items-center gap-4">
           <Select value={filterStatus} onValueChange={setFilterStatus}>
             <SelectTrigger className="w-[180px]">
@@ -144,7 +145,7 @@ export default function MonitoringTab({ userId }) {
             </SelectContent>
           </Select>
           <div className="flex items-center gap-2">
-            <div className={`h-2 w-2 rounded-full ${autoRefresh ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`} />
+            <div className={`h-2 w-2 rounded-full ${autoRefresh ? 'bg-[#3fb950] animate-pulse' : 'bg-[#9198a1]'}`} />
             <span className="text-sm text-muted-foreground">
               {autoRefresh ? 'Auto-refreshing' : 'Paused'}
             </span>
@@ -157,10 +158,10 @@ export default function MonitoringTab({ userId }) {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Uptime</CardTitle>
-            <CheckCircleIcon className="h-4 w-4 text-green-500" />
+            <CheckCircleIcon className="h-4 w-4 text-[#3fb950]" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{healthMetrics.uptime}%</div>
+            <div className="text-2xl font-bold">{healthMetrics.uptime === null ? "—" : `${healthMetrics.uptime}%`}</div>
             <p className="text-xs text-muted-foreground">Last 5 minutes</p>
           </CardContent>
         </Card>
@@ -179,7 +180,7 @@ export default function MonitoringTab({ userId }) {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Error Rate</CardTitle>
-            <WarningCircleIcon className={`h-4 w-4 ${parseFloat(healthMetrics.errorRate) > 5 ? 'text-red-500' : 'text-green-500'}`} />
+            <WarningCircleIcon className={`h-4 w-4 ${parseFloat(healthMetrics.errorRate) > 5 ? 'text-[#f85149]' : 'text-[#3fb950]'}`} />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{healthMetrics.errorRate}%</div>
@@ -256,7 +257,7 @@ export default function MonitoringTab({ userId }) {
         <CardContent>
           <div className="grid gap-4 md:grid-cols-3">
             <div className="flex items-center gap-3 p-4 border rounded-lg">
-              <CheckCircleIcon className="h-8 w-8 text-green-500" />
+              <CheckCircleIcon className="h-8 w-8 text-[#3fb950]" />
               <div>
                 <p className="text-2xl font-bold">
                   {recentLogs.filter(log => log.status_code >= 200 && log.status_code < 300).length}
@@ -265,7 +266,7 @@ export default function MonitoringTab({ userId }) {
               </div>
             </div>
             <div className="flex items-center gap-3 p-4 border rounded-lg">
-              <WarningCircleIcon className="h-8 w-8 text-yellow-500" />
+              <WarningCircleIcon className="h-8 w-8 text-[#d29922]" />
               <div>
                 <p className="text-2xl font-bold">
                   {recentLogs.filter(log => log.status_code >= 400 && log.status_code < 500).length}
@@ -274,7 +275,7 @@ export default function MonitoringTab({ userId }) {
               </div>
             </div>
             <div className="flex items-center gap-3 p-4 border rounded-lg">
-              <WarningCircleIcon className="h-8 w-8 text-red-500" />
+              <WarningCircleIcon className="h-8 w-8 text-[#f85149]" />
               <div>
                 <p className="text-2xl font-bold">
                   {recentLogs.filter(log => log.status_code >= 500).length}

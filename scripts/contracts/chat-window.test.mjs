@@ -39,7 +39,8 @@ test('messagesSent counts what prepareChatMessages forwards', () => {
 });
 
 test('the chat list shows a note when messages are left out', async () => {
-  const list = await readFile(new URL('../../src/components/chat/MessageList.jsx', import.meta.url), 'utf8');
+  // The redesigned chat (CHAT-001); the old chat/MessageList.jsx went in OLD-UI-001.
+  const list = await readFile(new URL('../../src/components/chat-page/ChatMessages.jsx', import.meta.url), 'utf8');
   assert.match(list, /import \{ CHAT_WINDOW, messagesSent \} from "@\/lib\/ai\/chat-window"/);
   assert.match(list, /const sent = messagesSent\(messages\)/);
   assert.match(list, /\{sent < messages\.length && \(\s*<p role="note"/);

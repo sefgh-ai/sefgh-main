@@ -151,7 +151,7 @@ function LoginForm() {
       loading={loading}
       error={error}
       testimonial={{
-        text: "SEFGH-AI has transformed how I search for GitHub repos. The AI-powered search is a game changer!",
+        text: "Finding the right repository used to take hours. Now it takes one search.",
         author: "Adeel, Developer",
       }}
     />

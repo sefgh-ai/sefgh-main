@@ -8,6 +8,7 @@ import { CopyIcon, CheckIcon, ArrowsOutIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import 'highlight.js/styles/github-dark.css'
+import { isInlineCode } from '@/lib/markdown/inline-code'
 
 function CodeBlock({ inline, className, children, language, onOpenInCanvas, ...props }) {
   const [copied, setCopied] = useState(false)
@@ -78,10 +79,11 @@ function CodeBlock({ inline, className, children, language, onOpenInCanvas, ...p
   )
 }
 
-export function MarkdownRenderer({ content, className = '', onOpenInCanvas }) {
+export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlTransform }) {
   return (
     <div className={`prose prose-sm dark:prose-invert max-w-none ${className}`}>
       <ReactMarkdown
+        urlTransform={urlTransform}
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}
         components={{
@@ -92,7 +94,7 @@ export function MarkdownRenderer({ content, className = '', onOpenInCanvas }) {
           
           return (
             <CodeBlock
-              inline={inline}
+              inline={isInlineCode({ inline, node, className })}
               className={className}
               language={language}
               onOpenInCanvas={onOpenInCanvas}

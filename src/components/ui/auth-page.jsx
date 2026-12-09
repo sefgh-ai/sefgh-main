@@ -3,12 +3,26 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Button } from "./button";
-import { AtIcon, CaretLeftIcon, SquaresFourIcon, EyeIcon, EyeSlashIcon, LockIcon, UserIcon } from "@phosphor-icons/react";
-import { Input } from "./input";
-import { cn } from "@/lib/utils";
+import { AtIcon, CaretLeftIcon, EyeIcon, EyeSlashIcon, LockIcon, UserIcon } from "@phosphor-icons/react";
+import { SefghGlyph } from "@/components/brand/SefghMark";
+import AsciiField from "@/components/auth-page/AsciiField";
+import { commitFontClassName } from "@/lib/fonts/commit";
+import home from "@/components/home/home.module.css";
+import styles from "@/components/auth-page/auth.module.css";
 
+/**
+ * Login and Signup (AUTH-001, the owner's direction of 2026-12-07): one
+ * seamless page, an animated ASCII field on the left (AUTH-002, the owner's
+ * pick) that fades out before
+ * the form, the owner's quote at the bottom left, and GitHub, then Google,
+ * then email. The props, the field names (name, email, password,
+ * confirmPassword) and the reset behaviour are unchanged, so the login and
+ * signup pages keep their logic.
+ *
+ * R-252: the old invented default quote is gone; the default is the
+ * owner's own. R-253: every field has a real label, and the show-password
+ * buttons have names.
+ */
 export function AuthPage({
   mode = "signin", // 'signin' or 'signup'
   onSubmit,
@@ -19,18 +33,17 @@ export function AuthPage({
   loading = false,
   error = null,
   homeLink = "/",
-  brandName = "SEFGH-AI",
   testimonial = {
-    text: "This Platform has helped me to save time and serve my clients faster than ever before.",
-    author: "Ali Hassan",
+    text: "Finding the right repository used to take hours. Now it takes one search.",
+    author: "Adeel, Developer",
   },
 }) {
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
   const formRef = React.useRef(null);
+  const signin = mode === "signin";
 
-  // "Forgot password?" sits inside the form, so read the email straight from it
-  // rather than making the field controlled.
+  // "Forgot password?" sits inside the form, so read the email straight from it.
   const handleResetClick = () => {
     if (!onResetPassword) return;
     const email = formRef.current?.elements?.email?.value?.trim() || "";
@@ -39,375 +52,185 @@ export function AuthPage({
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
-    if (onSubmit) {
-      onSubmit(e);
-    }
+    if (onSubmit) onSubmit(e);
   };
 
   return (
-    <main className="relative min-h-screen lg:h-screen lg:overflow-hidden lg:grid lg:grid-cols-2">
-      <div className="bg-muted/60 relative hidden h-full flex-col border-r p-8 xl:p-10 lg:flex">
-        <div className="from-background absolute inset-0 z-10 bg-gradient-to-t to-transparent" />
-        <div className="z-10 flex items-center gap-2">
-          <SquaresFourIcon className="size-6" />
-          <p className="text-xl font-semibold">{brandName}</p>
-        </div>
-        <div className="z-10 mt-auto">
-          <blockquote className="space-y-2">
-            <p className="text-lg xl:text-xl leading-relaxed">
-              &ldquo;{testimonial.text}&rdquo;
-            </p>
-            <footer className="font-mono text-sm font-semibold">
-              ~ {testimonial.author}
-            </footer>
-          </blockquote>
-        </div>
-        <div className="absolute inset-0">
-          <FloatingPaths position={1} />
-          <FloatingPaths position={-1} />
-        </div>
-      </div>
-      <div className="relative flex min-h-screen lg:min-h-0 lg:h-full flex-col justify-center px-4 py-12 sm:px-6 lg:px-8 lg:py-0 overflow-y-auto">
-        <div
-          aria-hidden
-          className="absolute inset-0 isolate contain-strict -z-10 opacity-60"
-        >
-          <div className="bg-[radial-gradient(68.54%_68.72%_at_55.02%_31.46%,--theme(--color-foreground/.06)_0,hsla(0,0%,55%,.02)_50%,--theme(--color-foreground/.01)_80%)] absolute top-0 right-0 h-320 w-140 -translate-y-87.5 rounded-full" />
-          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,--theme(--color-foreground/.04)_0,--theme(--color-foreground/.01)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 [translate:5%_-50%] rounded-full" />
-          <div className="bg-[radial-gradient(50%_50%_at_50%_50%,--theme(--color-foreground/.04)_0,--theme(--color-foreground/.01)_80%,transparent_100%)] absolute top-0 right-0 h-320 w-60 -translate-y-87.5 rounded-full" />
-        </div>
-        <Button
-          variant="ghost"
-          className="absolute top-4 left-4 sm:top-7 sm:left-5 z-20"
-          asChild
-        >
-          <Link href={homeLink}>
-            <CaretLeftIcon className="size-4 me-2" />
-            Home
+    <main className={`dark ${home.root} ${commitFontClassName} ${styles.page}`}>
+      <AsciiField />
+
+      <div className="relative z-10 grid min-h-[100dvh] lg:grid-cols-2">
+        {/* Left: the brand at the top, the quote at the bottom, over the graph. */}
+        <div className="hidden flex-col justify-between p-10 lg:flex xl:p-12">
+          <Link href={homeLink} className={`flex w-fit items-center gap-2.5 rounded-md ${home.focusRing}`} aria-label="SEFGH home">
+            <SefghGlyph size={26} />
+            <span className={`text-xl font-bold tracking-[-0.03em] ${home.display}`}>sefgh</span>
           </Link>
-        </Button>
-        <div className="mx-auto w-full max-w-sm space-y-4 lg:max-w-md">
-          <div className="flex items-center justify-center gap-2 lg:hidden mb-2">
-            <SquaresFourIcon className="size-6" />
-            <p className="text-xl font-semibold">{brandName}</p>
-          </div>
-          <div className="flex flex-col space-y-1 text-center lg:text-left">
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-wide">
-              {mode === "signin" ? "Welcome Back!" : "Create Your Account"}
-            </h1>
-            <p className="text-muted-foreground text-sm sm:text-base">
-              {mode === "signin"
-                ? `Sign in to your ${brandName} account.`
-                : `Join ${brandName} and start exploring.`}
-            </p>
-          </div>
-
-          {error && (
-            <div className="bg-destructive/10 text-destructive border border-destructive/20 rounded-lg p-3 text-sm">
-              {error}
-            </div>
+          {testimonial?.text && (
+            <blockquote className="max-w-[520px]">
+              <p className="text-xl leading-relaxed text-[var(--l-ink)] xl:text-[22px]">&ldquo;{testimonial.text}&rdquo;</p>
+              <footer className={`mt-3 text-sm font-bold ${home.mono}`}>~ {testimonial.author}</footer>
+            </blockquote>
           )}
+        </div>
 
-          <div className="space-y-2">
-            <Button
-              type="button"
-              size="lg"
-              variant="outline"
-              className="w-full"
-              onClick={onGoogleAuth}
-              disabled={loading}
-            >
-              <Image
-                src="/google.svg"
-                alt="Google"
-                width={16}
-                height={16}
-                className="size-4 me-2"
-              />
-              Continue with Google
-            </Button>
-            {onAppleAuth && (
-              <Button
-                type="button"
-                size="lg"
-                variant="outline"
-                className="w-full"
-                onClick={onAppleAuth}
-                disabled={loading}
-              >
-                <AppleIcon className="size-4 me-2" />
-                Continue with Apple
-              </Button>
-            )}
-            <Button
-              type="button"
-              size="lg"
-              variant="outline"
-              className="w-full"
-              onClick={onGithubAuth}
-              disabled={loading}
-            >
-              <Image
-                src="/github-mark.svg"
-                alt="GitHub"
-                width={16}
-                height={16}
-                className="size-4 me-2"
-              />
-              Continue with GitHub
-            </Button>
-          </div>
-
-          <AuthSeparator />
-
-          <form ref={formRef} className="space-y-3" onSubmit={handleFormSubmit}>
-            {/* Name field (signup only) */}
-            {mode === "signup" && (
-              <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <Input
-                    placeholder="John Doe"
-                    className="peer ps-9"
-                    type="text"
-                    name="name"
-                    required
-                    disabled={loading}
-                  />
-                  <div className="text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-3 peer-disabled:opacity-50">
-                    <UserIcon className="size-4" aria-hidden="true" />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Email field */}
-            <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">
-                Email Address
-              </label>
-              <div className="relative">
-                <Input
-                  placeholder="your.email@example.com"
-                  className="peer ps-9"
-                  type="email"
-                  name="email"
-                  required
-                  disabled={loading}
-                />
-                <div className="text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-3 peer-disabled:opacity-50">
-                  <AtIcon className="size-4" aria-hidden="true" />
-                </div>
-              </div>
-            </div>
-
-            {/* Password field */}
-            <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">
-                Password
-              </label>
-              <div className="relative">
-                <Input
-                  placeholder="••••••••"
-                  className="peer ps-9 pe-9"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  required
-                  disabled={loading}
-                />
-                <div className="text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-3 peer-disabled:opacity-50">
-                  <LockIcon className="size-4" aria-hidden="true" />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="text-muted-foreground hover:text-foreground absolute inset-y-0 end-0 flex items-center justify-center pe-3 transition-colors"
-                  disabled={loading}
-                >
-                  {showPassword ? (
-                    <EyeSlashIcon className="size-4" aria-hidden="true" />
-                  ) : (
-                    <EyeIcon className="size-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Confirm Password field (signup only) */}
-            {mode === "signup" && (
-              <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <Input
-                    placeholder="••••••••"
-                    className="peer ps-9 pe-9"
-                    type={showConfirmPassword ? "text" : "password"}
-                    name="confirmPassword"
-                    required
-                    disabled={loading}
-                  />
-                  <div className="text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-3 peer-disabled:opacity-50">
-                    <LockIcon className="size-4" aria-hidden="true" />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="text-muted-foreground hover:text-foreground absolute inset-y-0 end-0 flex items-center justify-center pe-3 transition-colors"
-                    disabled={loading}
-                  >
-                    {showConfirmPassword ? (
-                      <EyeSlashIcon className="size-4" aria-hidden="true" />
-                    ) : (
-                      <EyeIcon className="size-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Forgot Password (signin only) */}
-            {mode === "signin" && onResetPassword && (
-              <div className="text-right">
-                <button
-                  type="button"
-                  onClick={handleResetClick}
-                  className="text-sm text-primary hover:underline"
-                  disabled={loading}
-                >
-                  Forgot password?
-                </button>
-              </div>
-            )}
-
-            <Button type="submit" className="w-full" disabled={loading}>
-              <span>
-                {loading
-                  ? "Processing..."
-                  : mode === "signin"
-                  ? "Sign In"
-                  : "Create Account"}
-              </span>
-            </Button>
-          </form>
-
-          {/* Toggle between Sign In and Sign Up */}
-          <div className="text-center text-sm">
-            <p className="text-muted-foreground">
-              {mode === "signin" ? (
-                <>
-                  Don&apos;t have an account?{" "}
-                  <Link
-                    href="/signup"
-                    className="text-primary hover:underline font-semibold"
-                  >
-                    Sign up
-                  </Link>
-                </>
-              ) : (
-                <>
-                  Already have an account?{" "}
-                  <Link
-                    href="/login"
-                    className="text-primary hover:underline font-semibold"
-                  >
-                    Sign in
-                  </Link>
-                </>
-              )}
-            </p>
-          </div>
-
-          <p className="text-muted-foreground mt-4 text-xs text-center">
-            By continuing, you agree to our{" "}
+        {/* Right: the form. */}
+        <div className="flex flex-col justify-center px-5 py-12 sm:px-8 lg:px-10">
+          <div className="mx-auto w-full max-w-[400px]">
             <Link
-              href="/terms"
-              className="hover:text-primary underline underline-offset-4"
+              href={homeLink}
+              className={`mb-8 inline-flex items-center gap-1.5 rounded-md text-sm text-[var(--l-muted)] hover:text-[var(--l-ink)] ${home.focusRing}`}
             >
-              Terms of Service
-            </Link>{" "}
-            and{" "}
-            <Link
-              href="/privacy"
-              className="hover:text-primary underline underline-offset-4"
-            >
-              Privacy Policy
+              <CaretLeftIcon className="h-4 w-4" aria-hidden="true" />
+              Home
             </Link>
-            .
-          </p>
+            <div className="mb-6 flex items-center gap-2.5 lg:hidden">
+              <SefghGlyph size={24} />
+              <span className={`text-lg font-bold tracking-[-0.03em] ${home.display}`}>sefgh</span>
+            </div>
+
+            <h1 className={`text-[28px] font-bold leading-tight tracking-[-0.035em] ${home.display}`}>
+              {signin ? "Welcome back" : "Create your account"}
+            </h1>
+            <p className="mt-2 text-sm text-[var(--l-muted)]">
+              {signin ? "Sign in to search, star and chat with Scout." : "Free. Sign up to save repositories and chat with Scout."}
+            </p>
+
+            {error && (
+              <div role="alert" className="mt-5 rounded-[var(--l-radius-sm)] border border-[rgba(248,81,73,0.4)] bg-[rgba(248,81,73,0.08)] p-3 text-sm text-[#f85149]">
+                {error}
+              </div>
+            )}
+
+            <div className="mt-6 grid gap-2.5">
+              <button type="button" onClick={onGithubAuth} disabled={loading} className={`${styles.provider} ${styles.providerPrimary} ${home.focusRing}`}>
+                <Image src="/github-mark.svg" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
+                Continue with GitHub
+              </button>
+              <button type="button" onClick={onGoogleAuth} disabled={loading} className={`${styles.provider} ${home.focusRing}`}>
+                <Image src="/google.svg" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
+                Continue with Google
+              </button>
+              {onAppleAuth && (
+                <button type="button" onClick={onAppleAuth} disabled={loading} className={`${styles.provider} ${home.focusRing}`}>
+                  <AppleIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  Continue with Apple
+                </button>
+              )}
+            </div>
+
+            <div className={`${styles.or} ${home.mono} my-6`}>or with email</div>
+
+            <form ref={formRef} className="grid gap-4" onSubmit={handleFormSubmit}>
+              {!signin && (
+                <Field id="auth-name" label="Name" Icon={UserIcon}>
+                  <input id="auth-name" name="name" type="text" autoComplete="name" placeholder="Your name" required disabled={loading} />
+                </Field>
+              )}
+              <Field id="auth-email" label="Email" Icon={AtIcon}>
+                <input id="auth-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required disabled={loading} />
+              </Field>
+              <Field
+                id="auth-password"
+                label="Password"
+                Icon={LockIcon}
+                aside={
+                  signin && onResetPassword ? (
+                    <button type="button" onClick={handleResetClick} disabled={loading} className={`text-[13px] text-[var(--l-blue)] hover:underline ${home.focusRing}`}>
+                      Forgot password?
+                    </button>
+                  ) : null
+                }
+              >
+                <input
+                  id="auth-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={signin ? "current-password" : "new-password"}
+                  placeholder="••••••••"
+                  required
+                  disabled={loading}
+                />
+                <Reveal shown={showPassword} onToggle={() => setShowPassword((v) => !v)} disabled={loading} what="password" />
+              </Field>
+              {!signin && (
+                <Field id="auth-confirm" label="Confirm password" Icon={LockIcon}>
+                  <input
+                    id="auth-confirm"
+                    name="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="••••••••"
+                    required
+                    disabled={loading}
+                  />
+                  <Reveal shown={showConfirmPassword} onToggle={() => setShowConfirmPassword((v) => !v)} disabled={loading} what="confirmation password" />
+                </Field>
+              )}
+
+              <button type="submit" disabled={loading} className={`${styles.submit} mt-1 ${home.focusRing}`}>
+                {loading ? "Working…" : signin ? "Sign in" : "Create account"}
+              </button>
+            </form>
+
+            <p className="mt-6 text-center text-sm text-[var(--l-muted)]">
+              {signin ? "New to SEFGH? " : "Already have an account? "}
+              <Link href={signin ? "/signup" : "/login"} className={`font-semibold text-[var(--l-blue)] hover:underline ${home.focusRing}`}>
+                {signin ? "Create an account" : "Sign in"}
+              </Link>
+            </p>
+            <p className="mt-4 text-center text-xs leading-relaxed text-[var(--l-muted)]">
+              By continuing you agree to the{" "}
+              <Link href="/terms" className="text-[var(--l-blue)] hover:underline">Terms of Service</Link> and{" "}
+              <Link href="/privacy" className="text-[var(--l-blue)] hover:underline">Privacy Policy</Link>.
+            </p>
+
+            {/* Phones: the quote follows the form. */}
+            {testimonial?.text && (
+              <blockquote className="mt-10 border-t border-[var(--l-line)] pt-6 lg:hidden">
+                <p className="text-[15px] leading-relaxed text-[var(--l-ink)]">&ldquo;{testimonial.text}&rdquo;</p>
+                <footer className={`mt-2 text-xs font-bold ${home.mono}`}>~ {testimonial.author}</footer>
+              </blockquote>
+            )}
+          </div>
         </div>
       </div>
     </main>
   );
 }
 
-function FloatingPaths({ position }) {
-  const paths = Array.from({ length: 36 }, (_, i) => ({
-    id: i,
-    d: `M-${380 - i * 5 * position} -${189 + i * 6}C-${
-      380 - i * 5 * position
-    } -${189 + i * 6} -${312 - i * 5 * position} ${216 - i * 6} ${
-      152 - i * 5 * position
-    } ${343 - i * 6}C${616 - i * 5 * position} ${470 - i * 6} ${
-      684 - i * 5 * position
-    } ${875 - i * 6} ${684 - i * 5 * position} ${875 - i * 6}`,
-    color: `rgba(15,23,42,${0.1 + i * 0.03})`,
-    width: 0.5 + i * 0.03,
-  }));
-
+function Field({ id, label, Icon, aside = null, children }) {
   return (
-    <div className="pointer-events-none absolute inset-0">
-      <svg
-        className="h-full w-full text-slate-950 dark:text-foreground"
-        viewBox="0 0 696 316"
-        fill="none"
-      >
-        <title>Background Paths</title>
-        {paths.map((path) => (
-          <motion.path
-            key={path.id}
-            d={path.d}
-            stroke="currentColor"
-            strokeWidth={path.width}
-            strokeOpacity={0.1 + path.id * 0.03}
-            initial={{ pathLength: 0.3, opacity: 0.6 }}
-            animate={{
-              pathLength: 1,
-              opacity: [0.3, 0.6, 0.3],
-              pathOffset: [0, 1, 0],
-            }}
-            transition={{
-              duration: 20 + (path.id % 10),
-              repeat: Number.POSITIVE_INFINITY,
-              ease: "linear",
-            }}
-          />
-        ))}
-      </svg>
+    <div>
+      <div className="mb-1.5 flex items-center justify-between">
+        <label htmlFor={id} className="text-[13px] font-medium text-[var(--l-ink)]">{label}</label>
+        {aside}
+      </div>
+      <div className={styles.field}>
+        <Icon className="h-4 w-4 shrink-0 text-[var(--l-muted)]" aria-hidden="true" />
+        {children}
+      </div>
     </div>
   );
 }
 
+function Reveal({ shown, onToggle, disabled, what }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      disabled={disabled}
+      aria-label={shown ? `Hide ${what}` : `Show ${what}`}
+      aria-pressed={shown}
+      className={`shrink-0 text-[var(--l-muted)] hover:text-[var(--l-ink)] ${home.focusRing}`}
+    >
+      {shown ? <EyeSlashIcon className="h-4 w-4" aria-hidden="true" /> : <EyeIcon className="h-4 w-4" aria-hidden="true" />}
+    </button>
+  );
+}
+
 const AppleIcon = (props) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    {...props}
-  >
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" {...props}>
     <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
   </svg>
 );
-
-const AuthSeparator = () => {
-  return (
-    <div className="flex w-full items-center justify-center">
-      <div className="bg-border h-px w-full" />
-      <span className="text-muted-foreground px-2 text-xs">OR</span>
-      <div className="bg-border h-px w-full" />
-    </div>
-  );
-};

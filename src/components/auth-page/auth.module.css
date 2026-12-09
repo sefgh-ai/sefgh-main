@@ -1,0 +1,143 @@
+/*
+ * Login and Signup (AUTH-001). The owner asked for the split with an
+ * animated background on the left, seamless: one surface, no border or
+ * second colour between the halves. The backdrop covers the page
+ * and fades out under a mask before the form, so the two sides never meet
+ * at an edge. AUTH-002: the owner chose an ASCII field (AsciiField.jsx) in
+ * place of the first commit graph.
+ */
+
+.page {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--l-bg);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Strong on the left, gone by the form; one surface throughout. */
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 30%, rgba(0, 0, 0, 0.3) 45%, transparent 58%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 30%, rgba(0, 0, 0, 0.3) 45%, transparent 58%);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-landing-mono), ui-monospace, monospace;
+}
+/* Phones and small tablets: the graph sits faintly behind the form. */
+@media (max-width: 1023px) {
+  .backdrop {
+    opacity: 0.35;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
+  }
+}
+
+/* Keeps the quote readable over the graph. */
+.shade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  background: linear-gradient(0deg, var(--l-bg) 10%, transparent);
+  pointer-events: none;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-sm);
+  background: var(--l-bg-deep);
+  color: var(--l-ink);
+}
+.field:focus-within {
+  border-color: var(--l-blue);
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.3);
+}
+.field input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  color: inherit;
+}
+.field input::placeholder {
+  color: var(--l-muted);
+}
+
+.provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 44px;
+  width: 100%;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-sm);
+  background: var(--l-surface);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--l-ink);
+  transition: background 0.15s ease;
+}
+.provider:hover {
+  background: #1c2330;
+}
+.providerPrimary {
+  background: #e6edf3;
+  border-color: #e6edf3;
+  color: #0d1117;
+}
+.providerPrimary:hover {
+  background: #ffffff;
+}
+.provider:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.submit {
+  height: 44px;
+  width: 100%;
+  border-radius: var(--l-radius-sm);
+  background: var(--l-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+.submit:hover {
+  background: var(--l-accent-hover);
+}
+.submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--l-muted);
+}
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--l-line);
+}
+

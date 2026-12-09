@@ -1,200 +1,53 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import {
-  MagnifyingGlassIcon,
-  StarIcon,
-  TrendUpIcon,
-  BellIcon,
-  EnvelopeIcon,
-  LightbulbIcon,
-  ChatIcon,
-  GitBranchIcon,
-} from "@phosphor-icons/react";
 import { toast } from "sonner";
+import { useDevicePrefs } from "@/lib/settings/device-prefs";
+import { SettingGroup, SettingRow } from "@/components/settings-page/SettingRows";
+
+// SETTINGS-001 (F1 rows). R-242: nothing stored these choices, so a reload
+// put the defaults back. The owner chose (2026-12-05, SETTINGS-002) to keep
+// them in this browser for now; the page says so, and that nothing sends
+// notifications by them yet. The old tip pointed to per-search alerts in
+// History, which do not exist, so it is gone.
 
 const notificationSettings = [
-  {
-    id: "searchAlerts",
-    title: "Search Alerts",
-    description:
-      "Get notified when new repositories match your saved searches.",
-    icon: MagnifyingGlassIcon,
-    defaultValue: true,
-  },
-  {
-    id: "trendingRepos",
-    title: "Trending Repositories",
-    description:
-      "Weekly digest of trending GitHub repos in your preferred languages.",
-    icon: TrendUpIcon,
-    defaultValue: true,
-  },
-  {
-    id: "starredUpdates",
-    title: "Starred Repository Updates",
-    description:
-      "Notifications when your starred repos have major releases or updates.",
-    icon: StarIcon,
-    defaultValue: false,
-  },
-  {
-    id: "aiInsights",
-    title: "AI Insights",
-    description:
-      "Personalized recommendations based on your search patterns and interests.",
-    icon: LightbulbIcon,
-    defaultValue: true,
-  },
-  {
-    id: "communityUpdates",
-    title: "Community Updates",
-    description: "News about SEFGH features, tips, and community highlights.",
-    icon: ChatIcon,
-    defaultValue: false,
-  },
-  {
-    id: "forkAlerts",
-    title: "Fork & Clone Activity",
-    description:
-      "Track when repositories you follow are forked or gain traction.",
-    icon: GitBranchIcon,
-    defaultValue: false,
-  },
+  { id: "searchAlerts", title: "Search alerts", description: "Get notified when new repositories match your saved searches.", defaultValue: true },
+  { id: "trendingRepos", title: "Trending repositories", description: "Weekly digest of trending GitHub repos in your preferred languages.", defaultValue: true },
+  { id: "starredUpdates", title: "Starred repository updates", description: "Notifications when your starred repos have major releases or updates.", defaultValue: false },
+  { id: "aiInsights", title: "AI insights", description: "Personalized recommendations based on your search patterns and interests.", defaultValue: true },
+  { id: "communityUpdates", title: "Community updates", description: "News about SEFGH features, tips, and community highlights.", defaultValue: false },
+  { id: "forkAlerts", title: "Fork and clone activity", description: "Track when repositories you follow are forked or gain traction.", defaultValue: false },
 ];
 
 const deliveryMethods = [
-  {
-    id: "pushNotifications",
-    title: "Push Notifications",
-    description: "Receive real-time notifications in your browser",
-    icon: BellIcon,
-    defaultValue: true,
-  },
-  {
-    id: "emailDigest",
-    title: "Email Digest",
-    description: "Get a weekly summary of your notifications via email",
-    icon: EnvelopeIcon,
-    defaultValue: true,
-  },
+  { id: "pushNotifications", title: "Push notifications", description: "Receive real-time notifications in your browser.", defaultValue: true },
+  { id: "emailDigest", title: "Email digest", description: "Get a weekly summary of your notifications by email.", defaultValue: true },
 ];
 
+export const NOTIFICATIONS_KEY = "sefgh.settings.notifications";
+const DEFAULTS = Object.fromEntries([...notificationSettings, ...deliveryMethods].map((s) => [s.id, s.defaultValue]));
+
 export default function NotificationsTab() {
-  const [settings, setSettings] = useState(() => {
-    const initial = {};
-    [...notificationSettings, ...deliveryMethods].forEach((s) => {
-      initial[s.id] = s.defaultValue;
-    });
-    return initial;
-  });
+  const [settings, update] = useDevicePrefs(NOTIFICATIONS_KEY, DEFAULTS);
 
   const handleChange = (id, value) => {
-    setSettings((prev) => ({ ...prev, [id]: value }));
-    toast.success("Notification preference updated");
+    if (update({ [id]: value })) toast.success("Saved on this device");
+    else toast.error("This browser blocks saving settings");
   };
 
+  const rows = (items) =>
+    items.map((s) => (
+      <SettingRow key={s.id} title={s.title} text={s.description}>
+        <Switch checked={settings[s.id]} onCheckedChange={(v) => handleChange(s.id, v)} aria-label={s.title} />
+      </SettingRow>
+    ));
+
   return (
-    <div className="space-y-8 max-w-3xl">
-      {/* Notification Types */}
-      <div>
-        <div className="flex items-center gap-2 mb-4">
-          <h3 className="text-lg font-semibold">Notification Types</h3>
-          <Badge variant="secondary" className="text-xs">
-            6 options
-          </Badge>
-        </div>
-        <div className="space-y-1 rounded-2xl border border-border/50 bg-card overflow-hidden">
-          {notificationSettings.map((setting, idx) => {
-            const Icon = setting.icon;
-            return (
-              <div
-                key={setting.id}
-                className={`flex items-center justify-between gap-4 p-5 transition-colors hover:bg-muted/30 ${
-                  idx !== notificationSettings.length - 1
-                    ? "border-b border-border/30"
-                    : ""
-                }`}
-              >
-                <div className="flex items-start gap-4 flex-1">
-                  <div className="p-2 rounded-lg bg-primary/10 text-primary flex-shrink-0 mt-0.5">
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="text-sm font-medium mb-0.5">
-                      {setting.title}
-                    </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {setting.description}
-                    </p>
-                  </div>
-                </div>
-                <Switch
-                  checked={settings[setting.id]}
-                  onCheckedChange={(value) => handleChange(setting.id, value)}
-                  aria-label={`Toggle ${setting.title}`}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Delivery Methods */}
-      <div>
-        <div className="flex items-center gap-2 mb-4">
-          <h3 className="text-lg font-semibold">Delivery Methods</h3>
-        </div>
-        <div className="space-y-1 rounded-2xl border border-border/50 bg-card overflow-hidden">
-          {deliveryMethods.map((method, idx) => {
-            const Icon = method.icon;
-            return (
-              <div
-                key={method.id}
-                className={`flex items-center justify-between gap-4 p-5 transition-colors hover:bg-muted/30 ${
-                  idx !== deliveryMethods.length - 1
-                    ? "border-b border-border/30"
-                    : ""
-                }`}
-              >
-                <div className="flex items-start gap-4 flex-1">
-                  <div className="p-2 rounded-lg bg-muted/50 flex-shrink-0 mt-0.5">
-                    <Icon className="w-4 h-4 text-muted-foreground" />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="text-sm font-medium mb-0.5">
-                      {method.title}
-                    </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {method.description}
-                    </p>
-                  </div>
-                </div>
-                <Switch
-                  checked={settings[method.id]}
-                  onCheckedChange={(value) => handleChange(method.id, value)}
-                  aria-label={`Toggle ${method.title}`}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Info Box */}
-      <div className="p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 text-sm">
-        <p className="text-blue-600 dark:text-blue-400">
-          <strong>💡 Tip:</strong> Enable search alerts to never miss a new
-          repository that matches your interests. You can customize alerts for
-          each saved search in your{" "}
-          <a href="/history" className="underline hover:no-underline">
-            Search History
-          </a>
-          .
-        </p>
-      </div>
+    <div>
+      <SettingGroup title="What to tell you" note="Saved in this browser only. SEFGH does not send notifications by these yet.">{rows(notificationSettings)}</SettingGroup>
+      <SettingGroup title="How to reach you">{rows(deliveryMethods)}</SettingGroup>
     </div>
   );
 }

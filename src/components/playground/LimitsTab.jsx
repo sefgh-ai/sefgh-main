@@ -135,9 +135,9 @@ export default function LimitsTab({ userId }) {
   };
 
   const getUsageColor = (percentage) => {
-    if (percentage >= 90) return 'text-red-500';
-    if (percentage >= 70) return 'text-yellow-500';
-    return 'text-green-500';
+    if (percentage >= 90) return 'text-[#f85149]';
+    if (percentage >= 70) return 'text-[#d29922]';
+    return 'text-[#3fb950]';
   };
 
   if (loading) {
@@ -164,10 +164,10 @@ export default function LimitsTab({ userId }) {
               <div
                 className={`h-2 rounded-full transition-all ${
                   getUsagePercentage(currentUsage.minute, limits.rate_limit_per_minute) >= 90
-                    ? 'bg-red-500'
+                    ? 'bg-[#f85149]'
                     : getUsagePercentage(currentUsage.minute, limits.rate_limit_per_minute) >= 70
-                    ? 'bg-yellow-500'
-                    : 'bg-green-500'
+                    ? 'bg-[#d29922]'
+                    : 'bg-[#3fb950]'
                 }`}
                 style={{ width: `${getUsagePercentage(currentUsage.minute, limits.rate_limit_per_minute)}%` }}
               />
@@ -185,10 +185,10 @@ export default function LimitsTab({ userId }) {
               <div
                 className={`h-2 rounded-full transition-all ${
                   getUsagePercentage(currentUsage.hour, limits.rate_limit_per_hour) >= 90
-                    ? 'bg-red-500'
+                    ? 'bg-[#f85149]'
                     : getUsagePercentage(currentUsage.hour, limits.rate_limit_per_hour) >= 70
-                    ? 'bg-yellow-500'
-                    : 'bg-green-500'
+                    ? 'bg-[#d29922]'
+                    : 'bg-[#3fb950]'
                 }`}
                 style={{ width: `${getUsagePercentage(currentUsage.hour, limits.rate_limit_per_hour)}%` }}
               />
@@ -206,10 +206,10 @@ export default function LimitsTab({ userId }) {
               <div
                 className={`h-2 rounded-full transition-all ${
                   getUsagePercentage(currentUsage.day, limits.rate_limit_per_day) >= 90
-                    ? 'bg-red-500'
+                    ? 'bg-[#f85149]'
                     : getUsagePercentage(currentUsage.day, limits.rate_limit_per_day) >= 70
-                    ? 'bg-yellow-500'
-                    : 'bg-green-500'
+                    ? 'bg-[#d29922]'
+                    : 'bg-[#3fb950]'
                 }`}
                 style={{ width: `${getUsagePercentage(currentUsage.day, limits.rate_limit_per_day)}%` }}
               />

@@ -2,7 +2,8 @@ name: Backend verification
 
 on:
   pull_request:
-    branches: [main]
+    # redesign/integration too (R-289): redesign PRs target it, and before CI-PROBES-001 they never ran these browser probes.
+    branches: [main, redesign/integration]
   push:
     branches: [main]
     paths-ignore:

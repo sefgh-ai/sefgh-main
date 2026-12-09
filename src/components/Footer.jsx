@@ -8,20 +8,19 @@ export default function Footer() {
 
   const footerLinks = [
     { href: "/status", label: "Status" },
-    { href: "/news", label: "Release Notes" },
+    { href: "/versions", label: "Changelog" },
     { href: "/research", label: "Research" },
-    { href: "/sitemap-preview", label: "Sitemap" },
     { href: "/download", label: "Downloads" },
     { href: "/playground", label: "Playground" },
     { href: "/about", label: "About" },
     { href: "/contact", label: "Contact" },
     { href: "/privacy", label: "Privacy" },
-    { href: "/terms-of-use", label: "Terms" },
+    { href: "/terms", label: "Terms" },
     { href: "/cookie-policy", label: "Cookies" },
   ];
 
   return (
-    <footer className="w-full py-3 px-4 border-t border-border/40 bg-background/80 backdrop-blur-sm z-10 shrink-0">
+    <footer className="w-full py-3 px-4 border-t border-border/40 bg-background z-10 shrink-0">
       <div className="mx-auto max-w-7xl">
         {/* Single line layout */}
         <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground flex-wrap">

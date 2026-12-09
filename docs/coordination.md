@@ -10,11 +10,896 @@ Last updated: 2026-11-14 (Asia/Calcutta), by Claude Code: AGENT-AUDIT-001 on bra
 
 If you last saw this project when the plan was Rust, read `../AGENTS.md`, then this file, then `adr/0002-go-backend.md`. The rest of this file tells you what was built while you were away and what needs your review.
 
+## Redesign check log
+
+### REDESIGN-CHECK-001 - 2026-11-08 - final check record
+
+Status: **check run complete; failures found; redesign is not accepted as fully verified**. Checker Codex, no independent reviewer. Checked integration commit `05e6f4be225cd81c695522d87e615543d19b5c43`; branch `codex/redesign-check-2026-11-07`, same checker worktree. Record prepared uncommitted at that base; docs commit follows and its hash will be reported in chat. Changed files only this log/writer flag and new R-224 through R-232 in `docs/bug-register.md`. No app/config/deploy changes.
+
+Data: real ignored local env, owner-started app localhost:3112 and Go127.0.0.1:8787. Earlier npm ci/build passed and were reused. Existing signed-in session used without credentials, then logout and signed-out checks. Confirmed CSS widths1440/375. Owner confirms all sefgh.org destinations discontinued and mobile is low priority; no further retired-domain investigation, future mobile checks should be quick smoke passes unless specifically requested.
+
+| Page | Result | Reason |
+|---|---|---|
+| Landing `/` | FAIL | Hero search, rain motion and visible square breakup above footer, Insider and layout pass both widths; footer Status still targets discontinued domain R-232. |
+| Home `/home` | FAIL | Real activity/counts/graph, persistence, topic filtering, Stars/Views/Age sorting, visits/profile/logout pass; monthly empty range keeps old rows R-231. |
+| Search `/search` | FAIL | Real results/suggestions/history, persistent options/views and drawers pass; R-224 explanation, R-227 pagination observation, R-230 filter/result mismatch remain. |
+| Repo details | FAIL | Real metadata/README, tabs, comment/rating/vote/Collect and Starred flow, code drawer and mobile-bar clearance pass; R-226/R-228/R-229 remain. |
+| Trending `/trending` | PASS for exercised behaviors | Real repos/topics/weekly developers, GitHub links, persistence/refresh and language/spoken filters pass; unverified sorting metrics and popular-repo links below. |
+
+Final continuation: signed-out phone Landing rust submission navigates `/search?q=rust`, real694,625results. Home signed-out phone filtering/panel controls and desktop Age reverse336d/341d verified. Fresh rust pagination still stayed on1 after visible page2 activation without console error; R-227 requires independent native/manual reproduction before fixing because browser input also had timing/deadline failures. Trending Rust filter reduced7rows to1Rust row; French yielded6rows versus7English after a transient upstream failure/retry. Weekly5developers render signed out phone; all popular repos unavailable. Most Discussed selection works but order correctness cannot be established from these live metrics. Phone footer Docs navigates/docs; Back to top reaches hero. Screenshots at both widths visibly show tiny shattered particles above Insider/footer. Quantitative FPS/frame pacing not measured.
+
+External footer read checks: four social destinations HTTP200. Status destination failed TLS in direct HTTP read and Chrome ERR_SSL_PROTOCOL_ERROR; owner subsequently confirmed sefgh.org discontinued, so R-232 is a stale-link finding, not a service outage. Local footer routes were200 in earlier checkpoint. No browser console errors observed on captured five-page checks; earlier Home loading-timeout warnings and transient GitHub errors are preserved below.
+
+NOT CHECKED: exact per-filter browser request count and complete browser network capture (available API only console/pageAssets; performance API unavailable); quantitative frame pacing; Home Load more with more than10real rows (only6available); independent pagination reproduction; Trending metrics-based sort order and popular-repo links when data is available. Signed-in `/` redirects/home by design. Compiled rewrite/HTTP forwarding evidence below supports local Go configuration but does not replace browser network capture. These are acceptance gaps, not PASS claims; this closes the bounded check run, not the redesign or migration.
+
+New findings R-224–R-232, no fixes; known owner-deferred newsletter R-002 and curated data R-223 preserved. Existing test comment/rating/upvote/save and two search-history writes remain as documented below; no further real-data writes in this continuation. Viewport override reset and both checker-created tabs closed. Owner servers remain running, never started/stopped by checker; no owned processes. Final doc write initially failed before execution because Windows could not load PowerShell (paging file too small); lightweight shell and patch tool used, no system-setting changes.
+
+Checks: git diff --check passed at milestones; final allowed-file/diff check before commit. No repeated lint/build for docs-only work. Handoff is to run after docs commit, and actual result must be reported from tool output. Writer released: yes. Git Agent merges record only into redesign/integration with --no-ff, never main. Next: commit exactly the two docs, run npm run handoff, report verified outcome and remaining acceptance gaps; no deployment or merge by checker.
+
+Historical checkpoints below are superseded by this final run record.
+
+### REDESIGN-CHECK-001 - 2026-11-08 - remaining-check continuation
+
+Status: **active / incomplete**. Resumed after owner instruction, read prior checkpoint/Git diff/status, confirmed writer released and no lease, reclaimed writer. Base/current05e6f4b; same checker branch/worktree; two docs uncommitted. Owner server lifecycle unchanged: do not start/stop servers. Previous checker browser tab closed; reopen for remaining signed-out viewport, filters, pagination and animation/network checks. Prior results and eight bug entries preserved below. Milestone: new signed-out checker tab1072077400. Phone375 Landing rust submission navigates/search?q=rust; real694,625results, no console errors. Fresh phone pagination again remains page1 after visible page2 activation (R-227 observation reinforced, cause unconfirmed). Signed-out phone Home loads with real rows/0new/week and login affordance, Rust filter and Continue switch work, no overflow. Desktop1440 Age sort reverses336d/341d ordering, no console errors. Signed-out desktop Trending loads real rows; Rust filter check in progress. Owner servers untouched. Milestone2: signed-out Trending desktop/phone verified; Rust filter reduced7rows to1Rust row; French spoken filter returned6rows versus7English after transient error/retry. Most Discussed selection changes, but real ordering correctness not established because supplied metrics do not distinguish it. Weekly5developer links render signed out at375. Phone footer Docs link navigates/docs, Back to top returns hero; rain motion and tiny shattered-square particles visibly observed above Insider/footer boundary. FPS/frame-pacing measurement remains unverified. Four social destinations HTTP200; external Status fails TLS both HTTP client and Chrome (R-232). Browser network API exposes only console logs and pageAssets, so exact request-count/capture remainsNOTCHECKED. Next: desktop animation sample, viewport cleanup, final record/commit/handoff.
+
+
+### REDESIGN-CHECK-001 - 2026-11-08 - owner-started servers, browser checks checkpoint
+
+Status: **paused / incomplete: user stopped Computer Use with physical Escape during the remaining signed-out checks**. Owner/checker Codex; no independent reviewer. Branch `codex/redesign-check-2026-11-07`, base/current checked integration commit `05e6f4be225cd81c695522d87e615543d19b5c43`. Same checker worktree `.claude/worktrees/redesign-check-2026-11-07`; prior checkpoints preserved below. Read current AGENTS, checkpoint, Git status/diff and released writer/absent lease before reclaiming; confirmed WRITER_ACTIVE. Actual changed files: `docs/coordination.md` (this log/writer flag) and `docs/bug-register.md` (new R-224 through R-231 only), uncommitted. No app code, env/config, vercel.json, deployment or merge changes.
+
+Data and server ownership: owner explicitly started app `http://localhost:3112` and Go `http://127.0.0.1:8787` from this worktree with real `.env.local`; reuse the previous successful npm ci/build. Owner now owns server lifecycle: checker must NOT start or stop them. Both were used; no checker-owned servers/processes started in this continuation. Existing owner-established browser session was already signed in: no credentials entered, no authentication performed. Logout was tested successfully, leaving the browser signed out. Never copied secrets/cookies/tokens. Desktop viewport confirmed `innerWidth=1440`, phone `innerWidth=375`; capability input1080/281 compensates browser scaling. Last override375 remains because Computer Use was stopped before reset; reset it on browser resume.
+
+| Page | Overall status at interruption | Verified / remaining |
+|---|---|---|
+| Landing `/` | NOT CHECKED in full | Desktop signed out: hero and rain visible, Insider and footer render, no horizontal document overflow, hero react search navigates to `/search?q=react`, no console errors. Phone375: hero, rain and footer visible, documentWidth375. Signed-in root redirects/home (observed, expected route behavior). Footer local destinations all returned200. Smooth frame pacing and actual shatter animation NOT VERIFIED; phone hero submission/footer click-through still pending. |
+| Home `/home` | FAIL (R-231), otherwise partially passed | Signed in1440/375: real database rows/categories, counts0new/week then1→2starred and12→14searches, graph4→6searches with two today; repo visit appears in Continue. Sidebar expand/collapse persists; Continue/Sharpen persists; Rust filter returns two rows; Stars descending/ascending and Views sort work; View profile opens profile; logout succeeds. Signed-out desktop loads and filters; preferences dialog opens/cancels; monthly tab retains336–341day rows despite API zero rows (R-231). Phone signed-out run and further Age sorting pending. Load more unavailable: only six stored rows, below page size10; NOT VERIFIED with a larger real dataset. |
+| Search `/search` | FAIL (R-224/R-227/R-230), otherwise partially passed | Signed in1440/375 and signed-out1440: real react results, history for signed-in user, suggestions fallback terms, On→Off remembered, history remains when Off; Rows/Cards/Table render and choice persists. TypeScript user filter changes counts/results; exact one-request count NOT VERIFIED. Preview opens with real README, closes via Escape, and Open repository works; phone drawer fits375px. R-224 wrong language:R explanation; R-227 pagination does not advance in this automation run (cause unconfirmed; independent browser reproduction needed); R-230 restored chip disagrees with results. Signed-out phone run still pending. |
+| Repo `/repo/typescript-cheatsheets/react` | FAIL (R-226/R-228/R-229), functional checks mostly passed | Real metadata/README; README/Video/Comments tabs, Video empty state; signed-in comment, four-star rating, upvote, Collect succeeded and persisted on phone revisit. Collected repo appears/starred. Code drawer opens/closes desktop/phone; signed-out comments/rating ask for login, public README/code visible. Phone bar bottom728.8 vs nav top747.7:19px clearance, documentWidth375. R-226 unnamed rating/vote controls; R-228 README relative links404; R-229 temporary read failure becomes page404, later recovered. Browser request capture and repeated writes at each viewport NOT VERIFIED. |
+| Trending `/trending` | NOT CHECKED in full; checked behaviors passed | Signed in1440/375: seven daily repositories, four topic-highlight groups, five real weekly developers (daily empty), developer name/Follow links point to GitHub. Popular repos unavailable for all five, no repo links to validate. Editors collapse persists after reload; expand works phone. Period and Refresh work; Rust language change hit visible GitHub rate-limit state, so successful language-filter result change remains pending. Signed-out desktop/phone checks, sort and spoken-filter result changes pending. No console errors observed. |
+
+New bugs: R-224 false query explanation, R-225 Starred Updated NaN years ago, R-226 unnamed rating/vote buttons, R-227 Search pagination observed no advance (unconfirmed cause / independent reproduction required), R-228 broken relative README links, R-229 temporary repo read failure masked as404, R-230 restored Search chip/result mismatch, R-231 stale monthly Home rows. Known R-002 newsletter action is owner-deferred; did not duplicate or activate it. Known R-223 Editors' Choice curated data remains unchanged. No fixes attempted.
+
+Real data writes explicitly exercised by the requested check: one comment on typescript-cheatsheets/react, text `SEFGH redesign verification (2026-11-08): checking the repository comment flow.`, rating4, one upvote and Collect save. These remain in the real database/account; no cleanup/delete attempted. Searches react and the filter rerun saved two history entries; Home count/graph increased accordingly. Cookie notice dismissed with Opt out. Local preference choices changed as part of persistence checks (sidebar, Home panel, suggestions Off, Search Cards last, Editors expanded last); no app configuration edited.
+
+Exact read/check results:
+- Original setup: npm ci passed, build with local Go URL passed48/48; reused, not rerun over owner server.
+- Compiled `.next/routes-manifest.json` sampled search, trending/developers, Collect, search-history and home-data rewrite destinations all point to127.0.0.1:8787, matching next.config.mjs/go-areas.mjs. Through app: developer daily200/0rows, weekly200/5rows. Browser-specific network capture NOT AVAILABLE through the connected browser API; exact one-request filter assertion therefore NOT CHECKED. Do not claim complete network acceptance from source/HTTP probes.
+- Through app: direct search q=react, language=TypeScript, page2 returned200/30items, while browser current page stayed1 after button/keyboard attempts. Browser control had occasional detached/deadline errors; R-227 needs independent confirmation before fixing.
+- Through app: monthly home-data proxy select=id with created_at greater than one month ago returned200/0rows; UI retained old rows.
+- README `/CONTRIBUTORS.md` link href points at local origin; direct app GET404.
+- Footer local destinations `/trending`, `/docs`, `/api-reference`, `/pricing`, `/download`, `/blog`, `/about`, `/careers`, `/contact`, `/privacy`, `/terms`, `/status` returned200. Actual external footer Status link is https://status.sefgh.org/ (seen in native AX); external Status/social link health NOT VERIFIED. Local /status200 is not verification of that external link.
+- Console errors: none observed during captured Home, Search, Repo, Trending and Landing checks. Home categories timeout warnings occurred before categories loaded. Upstream GitHub rate-limit message observed; repo metadata probe404/detail429 during temporary page404, later same repo loaded again.
+- git diff --check passed at each recorded milestone; final check follows this checkpoint. Lint/contracts/Go test/vet/gofmt and npm run handoff NOT RUN in this continuation; docs-only edits do not require another production build.
+
+Stop/pickup: user physically stopped Computer Use while checker was attempting to bring its Chrome tab forward for animation/network inspection. No more Computer Use after interruption. Browser viewport override not reset; checker tab1072077393 may be closed automatically because handoff marking was interrupted. Owner servers remain running/untouched; owner stops them when desired. No commit/handoff: requested run is incomplete, so do not signal Git Agent synchronization. Writer released: yes.
+
+Next concrete action: read this log and inspect `git status --short`, diff and `node scripts/agent-handoff.mjs --status`; reclaim writer before doc edits. With owner-authorized browser use, reopen/claim checker tab and confirm viewport375/1440; finish signed-out Home/Search/Trending both widths, remaining Landing motion/footer/phone submission, Home Age/large-data pagination only if suitable real data exists, Trending filters, and independent Search pagination/network-count reproduction. Reset viewport before normal finish. If a signed-in repeat is needed, ask owner to sign in and wait; do not authenticate. Then finalize per-page results/limitations, release writer, commit only the two allowed docs and run npm run handoff targeting redesign/integration, never main. Do not rebuild/start/stop owner servers or change app code.
+
+### REDESIGN-CHECK-001 - 2026-11-08 - setup checkpoint
+
+Status: **paused / incomplete: execution policy rejected localhost app startup after a successful production build**. Owner/checker Codex; no peer review. Branch `codex/redesign-check-2026-11-07`, checker worktree `.claude/worktrees/redesign-check-2026-11-07`, base/current and latest fetched `redesign/integration` commit `05e6f4be225cd81c695522d87e615543d19b5c43`. Earlier paused attempt preserved below. Reclaimed the released writer flag after inspecting its diff and status; confirmed WRITER_ACTIVE before edits. Only `docs/coordination.md` changed; app code, vercel.json, all other worktrees and unrelated main `.claude/launch.json` untouched.
+
+Data/setup: main checkout's real `.env.local` copied locally; `git check-ignore .env.local` printed `.env.local`. No credentials entered or recorded; no sign-in. `npm ci` PASS (740 packages added; audit summary 22 vulnerabilities, no dependency changes). `npm run build` with `SEFGH_GO_API_URL=http://127.0.0.1:8787` PASS, 48/48 static outputs. Existing stale browser-data advisories printed. Go started from backend with that same local env and `SEFGH_API_ADDR=127.0.0.1:8787`; `/healthz` 200. It reported AI configuration error: OpenRouter requires SEFGH_AI_MODEL. No configuration fix attempted.
+
+| Page | Result | Reason |
+|---|---|---|
+| Landing `/` | NOT CHECKED | Production app startup blocked; rain, shattering, hero search, Insider, footer, overflow, console and network unverified. |
+| Home `/home` | NOT CHECKED | Production app startup blocked; real feed/counts/graph, persistence, filters, sort/load more, visits, profile and logout unverified. |
+| Search `/search` | NOT CHECKED | Production app startup blocked; real results/suggestions/history, persistence, one-request filters, views, pagination and drawer unverified. |
+| Repo details `/repo/<owner>/<name>` | NOT CHECKED | Production app startup blocked; data/README, tabs, writes, Collect/starred, drawer and mobile action-bar positioning unverified. |
+| Trending `/trending` | NOT CHECKED | Production app startup blocked; direct Go probes below do not establish UI acceptance. |
+
+Direct Go probes only: `GET /api/github/trending?since=daily&spokenLanguage=english` 200 with seven real repositories; `GET /api/github/trending-developers?since=daily` 200 with zero rows. Developer data remains unverified in the UI; the empty API result alone is not enough to establish its cause or a redesign regression. No new app bug established, so bug-register unchanged. npm audit summary not independently triaged. These probes are not page PASS results.
+
+Blocker: automatic execution policy rejected both `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3112` and `npm run start -- --hostname 127.0.0.1 --port 3112` (with Go URL set) as "blocked by policy", with no more specific reason. Did not bypass. App never started. Separate Chrome checker tab opened blank then closed; no user tabs altered. No viewport override applied.
+
+Shutdown: stopped this run's API PID 42768, go PID 8196 and launcher PID 42344. Post-stop verification PASS: zero listeners on 8787/3112 and none of those three processes remain. All signed-out and signed-in checks at 1440px and 375px, console and browser-network verification remain NOT RUN. No comments, ratings, votes, saves or other app writes; no deployment/merge. No commit or npm run handoff because the requested full check is incomplete. Writer released: yes. Next: read this log and inspect Git diff/status/lease; resolve the app-start policy block, reclaim writer, restart local Go, run the already-built app with the Go URL on a free loopback port, then execute the original five-page full checklist. Ask the owner to sign in only when the browser is ready. At completion, record failures with next free R IDs, release writer, commit only the two allowed docs and run handoff targeting redesign/integration, never main.
+
+### REDESIGN-CHECK-001 - 2026-11-07 - recovery checkpoint
+
+Status: **paused / incomplete: user stopped Computer Use with physical Escape during setup**. Owner/checker: Codex; no peer review. Branch `codex/redesign-check-2026-11-07`, base/current integration commit `05e6f4be225cd81c695522d87e615543d19b5c43`, uncommitted. Scope: full local desktop 1440px and phone 375px checks of Landing, Home, Search, Repo details and Trending, signed out and signed in. App code and deployment settings are read-only. Only this log, writer flag and new bug-register entries may change. Owner clarified checker worktrees may coexist with build worktrees; preserve every other worktree, including the uncommitted FRONTEND-001 draft. Remove only this checker worktree after completion; retained while paused to preserve this checkpoint.
+
+Completed: read AGENTS, current handoffs, architecture/ADR/review/register context and Go routing declarations; fetched origin, confirming local and remote integration both at the checked base. Checker status initially IDLE_CLEAN with writer released; no lease. Main checkout has unrelated untracked `.claude/launch.json`, untouched. No app checks yet. Browser access host unavailable; native Chrome control is available. No credentials copied into records.
+
+Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo/<owner>/<name>` NOT CHECKED; `/trending` NOT CHECKED. All signed-in, viewport, console and network checks remain. No app failures established, so no bug entry added. Changed tracked files: `docs/coordination.md` only. `.env.local` copied locally from main; `git check-ignore .env.local` printed `.env.local`. `npm ci` was still running without output when interrupted for shutdown, so dependencies may be partial; restart it on resume. Go started with the real local env and SEFGH_API_ADDR=127.0.0.1:8787; logged listening, plus an AI-provider configuration error (openrouter requires SEFGH_AI_MODEL). No env values recorded. App build/start and handoff checks NOT RUN. Go launcher PID 2748, child API PID 17460 and this run's npm ci node PID 34896 were stopped; post-stop port inspection found no listeners on 8787 or planned app port 3112. No owned servers remain. Native Chrome was inspected and Ctrl+N requested; no new window was confirmed before user stopped Computer Use. No sign-in performed. Next: read this checkpoint, inspect status/diff and lease, reclaim writer flag, rerun npm ci, start Go using the local env, build with SEFGH_GO_API_URL=http://127.0.0.1:8787 and serve on a free port, then resume the full browser checklist. Owner performs sign-in when needed. No commit or handoff: run incomplete. Writer released: yes.
+
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. AGENT-AUDIT-001 handed off uncommitted on `claude/audit-ai-agents-skills-6ba292` (2026-11-14). Earlier: merged ICON-001, LANDING-001 (PR #3), SESSION-HOOK-001 (PR #6), and GIT-PR-001/002 (PR #4) into main.
+- **Active writer:** none. Claude Code released CI-PROBES-001 (2026-12-09) on branch `claude/browser-probes-redesign` (base `59b94eb`), for a PR into `redesign/integration`.
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: CI-PROBES-001 browser probes for the redesigned Trending and Playground (Claude Code, 2026-12-09)
+
+**Implementation complete; local checks passed (listed below); not reviewed; not merged; not deployed.** Owner Claude Code; no reviewer. Branch `claude/browser-probes-redesign`, base `59b94eb` (`origin/redesign/integration`), resulting commit: the commit that adds this record. Target: a PR into `redesign/integration`, which then updates PR #25 (`redesign/integration` into `main`).
+
+Why: PR #25 failed "Backend verification / verify". That workflow only ran for PRs into `main`, so no redesign PR had run its browser probes (R-289). The probes still drove the old pages; the pages themselves behave as the probes require.
+
+- `scripts/trending-browser-probe.mjs`: `#topic-highlights` (was `#topic-highlights-heading`); `button[aria-label="Refresh trending"]` (was a "Refresh Trending" text button); the `Language:` filter is a Radix dropdown menu, opened with `pointerdown` and chosen from `menuitemradio` items (was `combobox`/`option`). Every original check is kept.
+- `scripts/keys-browser-probe.mjs`: new `clickView`, scoped to `[aria-label="Playground views"]`, for "API keys", "Test public search" and "API reference" (the new rail repeats the first and hides its "API reference" on phones). Default-off waits for the legacy panel ("Your API Keys", "Test requests") instead of "API Playground" plus a `tablist`; its no-v1-request assertion is unchanged.
+- `.github/workflows/backend-verification.yml`: pull requests into `redesign/integration` now run the workflow too (R-289 guard).
+- `docs/bug-register.md`: R-289.
+
+Checks (owner's Windows machine, Chrome 158): `npm ci`; `npm run lint` passed; `next build` with `SEFGH_FORWARDING_PROBE=1` passed; `node scripts/trending-browser-probe.mjs --production` passed (desktop and phone, seven checks each); `node scripts/keys-browser-probe.mjs` passed (desktop, phone, zoom200); `node scripts/keys-browser-probe.mjs --off --reuse` passed. Not run locally: the Go steps, the forwarding probe, the PostgreSQL step and `npm run test:contracts` (no files they cover changed); CI runs them on the PR.
+
+A mistake corrected on the way: I first took the developer row's "No repositories" for missing text and changed `TrendingView.jsx`; `developerEntry` already supplies it, so the change and its register entry were withdrawn before commit.
+
+Next: merge this PR into `redesign/integration` (merge commit), then re-check PR #25's "Backend verification".
+
+## Handoff: OLD-UI-002 unused packages and global CSS (Claude Code, 2026-12-09)
+
+- **Status:** implementation complete; not reviewed; not deployed. Uncommitted; the PR goes to `redesign/integration`, never `main`.
+- **Branch and base:** `claude/old-ui-deps` from `redesign/integration` `3b55756` (OLD-UI-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743` (the same worktree; its old branch was merged).
+- **Changed files:**
+  - `package.json`, `package-lock.json`: `npm uninstall` of 14 packages nothing imports: `@radix-ui/react-checkbox`, `-navigation-menu`, `-popover`, `-progress`, `-radio-group`, `-tooltip`, `@react-three/drei`, `@react-three/fiber`, `three`, `framer-motion`, `cmdk`, `next-intl`, `rehype-raw`, `tw-animate-css`. No remaining package changed version; npm only re-hoisted some transitive packages.
+  - `next.config.mjs`: `optimizePackageImports` keeps `recharts` and `sonner`; it also named `lucide-react`, `@radix-ui/react-icons` and `@heroicons/react`, which are not installed or imported.
+  - `src/app/globals.css`: 487 to about 245 lines. Removed 33 classes nothing uses (`glass`, `glass-dark`, shadow, glow-border, transition, gradient-mesh/shimmer, delay, `custom-checkbox`, the auth-page `animate-*` and `animate-delay-*` classes) and the five keyframes only they used. Kept: `glass-premium`, `shadow-glow-blue`, `glow-border-cyan`, scrollbars, `safe-area-bottom`, the reduced-motion guard.
+  - Guards: `scripts/contracts/old-ui-cleanup.test.mjs` adds two tests: every npm package is referenced by the app, config or scripts (tooling loaded by name only is listed), and every class `globals.css` defines is used in `src` (checked to fail on a planted unused class). `matte-surfaces.test.mjs` checks only `glass-premium`, the one glass class left.
+  - No bug-register entry: unused code, no broken behaviour.
+- **Kept on purpose:** `babel-plugin-react-compiler` (the compiler is only switched off in `next.config.mjs`), `baseline-browser-mapping` (Next.js and browserslist use it), `postcss`, `autoprefixer`, `eslint`.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 853/853.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed.
+  - Local dev server with the Go backend (`/healthz` ok): `/`, `/home`, `/search?q=react`, `/trending`, `/login`, `/about`, `/docs`, `/terms`, `/blog`, `/versions` 200; `/settings`, `/submissions` 307; `/no-such-page` 404. Browser on `/`, `/search?q=react`, `/login`: styled as before, Next dev badge no errors, no console errors.
+  - **Not checked:** signed-in pages in a browser (the browser pane is signed out); `NotificationBell`, which uses `glass-premium`, is only shown signed in.
+- **Next:** PR into `redesign/integration`. Then, for the owner: a signed-in look at the redesign, R-287, R-233 to R-235, the AGENTS.md wording, and when to merge the redesign into `main`.
+- **Writer:** released.
+
+## Handoff: OLD-UI-001 old-UI clean-up (Claude Code, 2026-12-09)
+
+- **Status:** implementation complete; not reviewed; not deployed. Uncommitted apart from the merge of `main` (b8c724b); the PR goes to `redesign/integration`, never `main`.
+- **Branch and base:** `claude/old-ui-cleanup` from `redesign/integration` `4c0a466` (SUBMISSIONS-001 merged), with `main` 8886827 (AGENT-AUDIT-001) merged in at b8c724b, in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Merge of main:** conflicts in this file (kept both; main's **Stage** line kept after the writer line) and `docs/bug-register.md` (kept both; main's "Agent tooling" entries R-233 to R-235 share IDs with redesign entries; noted there, nothing renumbered, owner to decide).
+- **Changed files:**
+  - Removed 78 files nothing reached from a page, route handler or the proxy: 74 under `src/components` (old shells `AnimatedNavbar`, `Header`, `SearchNavbar`, `SearchSidebar`, `SubmitProjectDialog`, `3d/*`, old chat, home, notifications, profile, search, trending and usage-contributions pieces, and unused `ui/*` primitives) and 4 UI-only helpers (`src/lib/mockUsageData.js`, `src/lib/utils/playground/tabConfig.js`, `src/lib/utils/profile/profileHelpers.js`, `src/lib/utils/trending/githubLink.js`).
+  - Kept, recorded as R-287 (owner): four unreached non-UI modules, `src/lib/notifications.js`, `src/lib/supabase/mcp.js`, `src/lib/trending.js`, `src/lib/utils/index.js`.
+  - Guards: removed `trending-card-navigation.test.mjs` and `trending-star.test.mjs` (their components are gone; R-060/R-222 now guarded against the redesigned `TrendingView`); retargeted `chat-window`, `advanced-filters`, `search-pages`, `trending-page`, `consent`, `content-pages`, `data-proxy` and `usage-activity` to the redesigned files; new `scripts/contracts/old-ui-cleanup.test.mjs` (4): every component is reached, the only unreached modules are R-287's four, the old shells are gone, and the R-060/R-222 checks.
+  - `docs/bug-register.md`: R-060 and R-222 status notes; new R-287; new R-288 (fixed).
+  - R-288: `npm run handoff` failed twice on `browser-startup.test.mjs` (from `main`, not this branch): its fake browser had 1,000 ms to start and exit, and under the full suite it took longer. The test's budget is now 15,000 ms (the helper returns as soon as the child closes). `docs/backend-map.md` (trending Star line) and `contracts/ai-enhance-query/README.md` (caller is now `search-page/SearchBar.jsx`).
+  - `AGENTS.md`: condensed from 15,034 to 13,990 characters so main's new `agent-context.test.mjs` (limit 14,000) passes after the merge. No rule dropped: the "Go tutorial removed" section became one Project facts line, and the redesign section is seven short rules. **Owner: please read the new wording.**
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 851/851 (after the R-288 fix; before it, 850/851).
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed.
+  - Local dev server with the Go backend: public pages 200, signed-in pages 307 to login, `/no-such-page` 404. Built-in browser on `/`, `/home`, `/search?q=react`, `/trending`: pages render, Next dev overlay reports no errors, console only HMR websocket noise.
+  - **Not checked:** signed-in pages in a browser (the browser pane is signed out).
+- **Left for later (not in this task):** npm packages no source imports any more (`@radix-ui/react-checkbox`, `-navigation-menu`, `-popover`, `-progress`, `-radio-group`, `-tooltip`, `cmdk`, `next-intl`, `rehype-raw`, `tw-animate-css`; check config and CSS before removing) and old global CSS (`glass-premium` and similar in `globals.css`).
+- **Next:** PR into `redesign/integration`. This was the last batch of the redesign plan; the owner decides when the redesign is finished and merges it into `main`. Owner follow-ups: R-287, R-233 to R-235 duplicate IDs, the AGENTS.md wording.
+- **Writer:** released.
+
+## Handoff: SUBMISSIONS-001 Submissions redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the PR goes to `redesign/integration`, never `main`.
+- **Branch and base:** `claude/submissions-redesign` from `redesign/integration` `60c119f` (CONTENT-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** form U1 Inline form; wording "Say it's saved"; Delete "Check, then decide"; entry point on the Submissions page only. Recorded in the Design System (`project/submissions.md` Picks; U1 card marked Chosen, U2 removed).
+- **Changed files:**
+  - `src/app/submissions/page.js`: a server page (`noindex`) rendering the new `src/components/submissions-page/SubmissionsView.jsx` and `submissions.module.css`: the Home shell, Starred rows with Open on GitHub and Delete always visible, Delete that asks first, and "Submit a project" opening the form on the page (header and empty state).
+  - New `src/lib/submissions/submissions-view.js`: the old dialog's checks and limits, row shape, the delete outcome, and the "saved" notification.
+  - `src/hooks/submissions/useSubmissions.js`: gains `submit` (the old dialog's steps, new wording); Delete asks for the deleted row back and treats none as a failure.
+  - Removed `src/components/submissions/*` and `src/lib/utils/submissions/*`. The old `SubmitProjectDialog.jsx`, `SearchNavbar`, `SearchSidebar` and `Footer.jsx` are now unused and stay for the old-UI clean-up.
+  - `src/lib/site/public-pages.js`: `/submissions` removed from the sitemap.
+  - Guards: new `scripts/contracts/submissions-page.test.mjs` (5); `content-pages.test.mjs` keeps `/submissions` out of the sitemap; `data-proxy.test.mjs` lists the hook's insert (same fields as the dialog; the policy already allows it).
+  - `docs/bug-register.md`: R-282 (review promised; wording fixed, open for the owner), R-283 (delete may be refused by the database; app side fixed, live policy open for the owner), R-284 (duplicate check sees only own rows; open, owner), R-285 (sitemap listed Submissions, my CONTENT-001 mistake; fixed), R-286 (hover-only actions, no confirm, empty state went to Search; fixed).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 848/848.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed.
+  - Local dev server: signed out, `/submissions` redirects (307) to `/login?returnTo=%2Fsubmissions`; `/sitemap.xml` lists 26 pages, none of them Submissions.
+  - **Not checked:** the signed-in page in a browser (the built-in browser was signed out, and an agent may not enter a password): list, inline form, Delete confirm, phone width. No submission was created or deleted. The live `repo_submissions` delete policy (R-283) is not verified.
+- **Next:** a signed-in look at `/submissions` by the owner (or with the owner signed in in the browser pane), then the PR into `redesign/integration`. Owner follow-ups: R-282, R-283, R-284. Next batch: the old-UI clean-up.
+- **Writer:** released.
+
+## Handoff: CONTENT-001 content pages (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the PR goes to `redesign/integration`, never `main`.
+- **Branch and base:** `claude/content-pages-redesign` from `redesign/integration` `30f276e` (COMPANY-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** structure K2 Fold in; Blog "No posts yet"; Research "Nothing yet"; Sitemap "Generate it". Recorded in the Design System (`project/content-pages.md` Picks; K2 card marked Chosen, K1 removed).
+- **Changed files:**
+  - `next.config.mjs`: `/news` redirects permanently (308) to `/versions`. Removed `src/app/news` and `src/data/releaseNotes.js`.
+  - `src/app/{blog,research}/page.js`: server pages in the company shell with honest notices; `COMPANY_PAGES` in `src/lib/company/company-view.js` gains Blog and Research. Removed `src/data/researchHighlights.js`.
+  - New `src/lib/site/public-pages.js` (the public pages: Home, Search, Trending, Submissions and the support, company and legal lists) and `src/app/sitemap.js`; removed `public/sitemap.xml` and `src/app/sitemap-preview/*`.
+  - `PageWrapper.jsx`, `DynamicIslandNav.jsx`: Blog and Research draw only their own nav and footer. Old `Footer.jsx` (still used by Submissions) and the unused `AnimatedNavbar.jsx`: "Release Notes" `/news` became "Changelog" `/versions`; the Sitemap link was removed.
+  - `scripts/walkthrough.mjs`: page list follows the changes. `scripts/contracts/internal-paths.test.mjs`: `/sitemap.xml` also counts as served when `src/app/sitemap.js` exists. `company-pages.test.mjs`: Blog and Research in the rail. New `content-pages.test.mjs` (3).
+  - `docs/bug-register.md`: R-278 Blog and R-279 Research (content removed; open for the owner to look into); R-280 News and R-281 Sitemap fixed.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 843/843.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed; `/blog`, `/research`, `/sitemap.xml` static.
+  - Local dev server: `/blog`, `/research`, `/versions` 200; `/news` 308 to `/versions`; `/sitemap-preview` 404; `/sitemap.xml` lists 27 pages. Built-in browser: Blog marked current in the Company rail, one footer; `/news` lands on the Changelog; 375px wide, Blog and Research have no horizontal overflow and Research has no OpenAI link.
+  - Not checked: the sitemap as a search engine reads it in production; `robots.txt` still lists its own Allow lines (harmless with `Allow: /`).
+- **Next:** the owner pushes and opens the PR into `redesign/integration`. Owner follow-ups: R-278, R-279 (and R-217, R-271 to R-274, R-276). Next batch: Submissions, then the old-UI clean-up (which can remove `AnimatedNavbar.jsx` and the old `Footer.jsx`).
+- **Writer:** released.
+
+## Handoff: COMPANY-001 company pages redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).
+- **Branch and base:** `claude/company-pages-redesign` from `redesign/integration` `50f5df5` (SUPPORT-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** layout C1 Company rail; "Remove what isn't real", with each removal logged in the bug register to look into later; Pricing "Keep the plans"; Download "Say it runs in the browser". Recorded in the Design System (`project/company-pages.md` Picks; C1 card marked Chosen, C2 removed).
+- **Changed files:**
+  - `src/components/site-page/SitePage.jsx`: new `lead` prop, drawn above the text column for self-styled parts (the pricing cards). New `CompanyPage.jsx` (Company rail before "On this page", Legal after).
+  - New `src/lib/company/company-view.js` (rail, changelog from the git history, install steps, brand logos/colours/fonts, social and RSS links) and `pricing-faqs.js`; new `src/components/company/PricingPlans.jsx` (Monthly/Annual toggle, plan text word for word) and `CopyHex.jsx`.
+  - `src/app/{about,careers,business,pricing,brand,links,download,versions}/page.js`: all server pages in the company shell. About drops invented figures and timeline; Careers says there are no open roles; Business ("SEFGH for teams") says there are no enterprise plans; Pricing keeps the plans, FAQ and guarantee word for word; Brand shows SEFGH's own logos and the Commit colours and fonts; Links drops the duplicate Terms entry and keeps Blog RSS (R-051); Download says there is nothing to download and how to install the site; Versions is a "Changelog" by month.
+  - Removed `src/components/downloads/*` and `src/lib/utils/download/platformData.js` (only the old Download page used them).
+  - `PageWrapper.jsx` (adds `/download`), `DynamicIslandNav.jsx` (hides the island on all eight pages).
+  - Guard: new `scripts/contracts/company-pages.test.mjs` (7).
+  - `docs/bug-register.md`: R-217 updated (content removed; option B open for the owner); new R-271 Careers, R-272 Business, R-273 Versions, R-274 Pricing (kept per owner, still open), R-276 Links (social accounts unconfirmed), all open for the owner to look into; R-275 Brand and R-277 Download fixed.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 840/840.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed; all eight company pages static.
+  - Browser (built-in, localhost:3000 with the Go API): all eight pages 200 with one footer each and the expected titles; Pricing toggle switches to Annual ($0/$15/$39, `aria-pressed` follows); 375px wide: Brand, Pricing, Download and Links have no horizontal overflow (only the footer's clipped marquee extends past the edge).
+  - Not checked: Brand's copy button against a real clipboard; installing the site from a browser as the Download page describes; whether the X, LinkedIn, YouTube and Discord accounts exist (R-276).
+- **Noticed, not changed:** the Privacy Policy still mentions Stripe payment data although there is no payment code (with R-274, for the owner).
+- **Next:** the owner pushes and opens the PR into `redesign/integration`. Owner follow-ups: R-217, R-271, R-272, R-273, R-274, R-276. Next batch: content pages (blog, news, research, sitemap-preview), then Submissions, then the old-UI clean-up.
+- **Writer:** released.
+
+## Handoff: SUPPORT-001 support pages redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).
+- **Branch and base:** `claude/support-pages-redesign` from `redesign/integration` `71d6fc2` (LEGAL-001 merged), in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** layout P1 Support rail; Status "Live checks only" (R-216 option B); Contact and Feedback "No form for now" (R-248); FAQ "Rewrite from the code". Recorded in the Design System (`project/support-pages.md` Picks; P1 card marked Chosen, P2 removed).
+- **Changed files:**
+  - New `src/components/site-page/SitePage.jsx` (the shared static-page shell, generalised from LEGAL-001's `LegalDocument`: link groups before and after the "On this page" list) and `site-page.module.css` (moved from `legal-page/legal.module.css`, plus code, definition lists, tiles, status rows and a notice). `LegalDocument.jsx` is now a thin wrapper; the legal pages look the same (the text column is 760px instead of 720px).
+  - New `src/components/site-page/SupportPage.jsx` and `src/lib/support/support-view.js` (support pages, Help tiles, the rewritten FAQ, check states, IST check time).
+  - `src/app/{help,docs,api-reference,faq,status,contact,feedback,forum}/page.js`: all server pages in the support shell. Help is a hub; Docs is rewritten to describe the app with real links; API reference keeps its words; FAQ answers rewritten from the code (`FaqAccordion.jsx` removed: each question is a linkable section); Status checks the Go API's `/healthz` per visit (`force-dynamic`, no-store, 3 s) and links to Supabase's and GitHub's status pages; Contact and Feedback say messages cannot be sent yet; Forum keeps the r/sefgh link without the placeholder box.
+  - `PageWrapper.jsx`, `DynamicIslandNav.jsx`: the support pages draw only their own nav and footer.
+  - Guards: new `scripts/contracts/support-pages.test.mjs` (6); `legal-pages.test.mjs` now checks the shared shell.
+  - `docs/bug-register.md`: R-216 fixed; R-248 updated (pages honest, backend still open); new R-266 to R-270 (all fixed).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 833/833.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed; seven support pages static, `/status` dynamic.
+  - Browser (built-in, localhost:3000 with the Go API on 127.0.0.1:8787): all eight support pages and `/privacy` 200; `/status` showed the SEFGH API answering (28 ms); FAQ rail lists the questions; Contact shows the notice; phone width 375px with no horizontal overflow and one footer; the legal rail still lists Privacy's 13 sections.
+  - Not checked: `/status` with the Go API down (covered by the `checkState` test only); whether r/sefgh exists; `NEXT_PUBLIC_SEFGH_KEYS_V1=1` rendering of the API reference and FAQ in the browser.
+- **Noticed, not changed:** the Privacy Policy (word for word) mentions Stripe payment data, and `/pricing` promises plans and "100 searches per month"; both disagree with the code (R-267 covers `/pricing` for its own batch).
+- **Next:** the owner pushes and opens the PR into `redesign/integration`. Next batch: Company pages (about, careers, business, pricing, brand, links, download, versions). Open: R-248 backend, R-256, R-264.
+- **Writer:** released.
+
+## Handoff: LEGAL-001 legal pages redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).
+- **Branch and base:** `claude/static-pages-redesign` from `redesign/integration` `faf688f`, in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** layout D1 Contents rail; "Keep /terms" (redirect `/terms-of-use`); Code of Conduct notes "Keep them for now". Recorded in the Design System (`project/legal-pages.md` Picks; D1 card marked Chosen, D2 removed).
+- **Changed files:**
+  - New `src/components/legal-page/LegalDocument.jsx` + `legal.module.css`: landing nav and footer, sticky "On this page" rail built from the policy's own `<h2>`s (anchors, current section marked), other policies below it; on phones a folding menu and policy chips. The contents list shows only for two or more sections.
+  - New `src/lib/legal/legal-view.js`: policy list, section anchors, en-IN dates.
+  - `src/app/{privacy,terms,cookie-policy,accessibility,code-of-conduct}/page.js`: server pages with metadata in the shell; policy text word for word (checked against the old files, then pinned by fingerprint).
+  - `src/app/terms-of-use/page.js` removed; `next.config.mjs` redirects it (308) to `/terms`. Links repointed in `Footer.jsx`, `ui/footer-newsletter.jsx`, `app/links/page.js`; entry dropped from `scripts/walkthrough.mjs`.
+  - `src/components/landing/LandingHero.jsx`: `LandingNav` exported. `PageWrapper.jsx`, `DynamicIslandNav.jsx`: legal routes hidden from the island nav; `/code-of-conduct` draws one footer.
+  - Guard: new `scripts/contracts/legal-pages.test.mjs` (6).
+  - `docs/bug-register.md`: R-263 (fixed), R-264 (open, needs owner), R-265 (fixed).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 827/827.
+  - `npm run build` with Supabase env from Codex's `.env.local` in the process only: passed; the five legal pages are static.
+  - Browser (built-in, localhost:3000): all five pages 200, `/terms-of-use` 308 to `/terms`, per-page titles, the rail marks the section being read, phone width 375px with no horizontal overflow, Code of Conduct with no contents menu.
+  - Not checked: the cookie banner was left untouched; no signed-in check (pages are public).
+- **Next:** the owner pushes and opens the PR into `redesign/integration`. Next batch: Support pages (help, faq, docs, api-reference, contact, feedback R-248, forum, status). R-256 and R-264 are open.
+- **Writer:** released.
+
+## Handoff: SHARED-001 shared-chat page redesign (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. **Uncommitted** in the worktree; the owner pushes and opens the PR (target `redesign/integration`, never `main`).
+- **Branch and base:** `claude/shared-chat-redesign` from `redesign/integration` `9cb0fa7`, in worktree `.claude/worktrees/quizzical-sinoussi-620743`.
+- **Owner's picks (2026-12-08):** V1 Reader and S2 one Share button, from the Design System's Shared chat round (`project/shared-chat.md`; the chosen card and the States card remain, V2 removed).
+- **Changed files:**
+  - `src/app/s/[token]/page.js`: a server component (Commit fonts, page title) around the new view.
+  - New `src/components/shared-chat/SharedChatView.jsx`: header (brand, Copy link, Share, Continue in Scout), details line, title, note, transcript with Chat's document-style turns labelled Question and Scout and its repository table, a Continue card, and the four states (loading, link doesn't work, private, couldn't load with Retry). No app rail: visitors are often signed out. Same API calls as before (Go: `GET /api/share/[token]`, `POST /api/share/[token]/fork`).
+  - New `src/lib/shared-chat/shared-chat-view.js`: load states by status, labels, details, Share (share sheet, else copy) and Copy link with failure reporting.
+  - `src/components/chat-page/ChatView.jsx`: `/chat?c=<id>` opens that conversation once (R-257). `ChatMessages.jsx`: `Answer` exported for read-only use.
+  - `src/components/MarkdownRenderer.jsx` + new `src/lib/markdown/inline-code.js`: inline code stays inline (R-262; affects Chat too).
+  - `PageWrapper.jsx`, `DynamicIslandNav.jsx`: `/s/` hidden from the island nav and footer.
+  - Guards: new `scripts/contracts/shared-chat.test.mjs` (7) and `scripts/contracts/markdown-inline-code.test.mjs` (2, runs the real react-markdown).
+  - `docs/bug-register.md`: R-257 to R-262 (all fixed here).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 821/821.
+  - `npm run build` with `.next` deleted, Supabase env from Codex's `.env.local` in the process only: 48/48 pages.
+  - Browser (built-in, localhost:3000 with the Go API on 127.0.0.1:8787): an unknown token shows "This link doesn't work" from Go's real 404. The ready view and the couldn't-load state were checked with the share answer stubbed in the browser (sample conversation, no real data): layout, inline and block code, phone width 375px, no console errors after the fix.
+  - Not checked: a real public share, Continue/fork against a real account (it writes a conversation), `/chat?c=` signed in, the private (403) state against real data, and the device share sheet.
+- **Next:** the owner pushes and opens the PR into `redesign/integration`, then reviews the page. Remaining redesign: static and marketing pages (`/feedback`, `/contact`: R-248), then the old-UI clean-up. R-256 is open.
+- **Writer:** released.
+
+## Handoff: FONTS-001 self-host the Commit fonts (Claude Code, 2026-12-08)
+
+- **Status:** implementation complete; not reviewed; not deployed. Fixes the failed `Vercel – sefgh-main` check on PR #16 (R-255).
+- **Branch and base:** `claude/auth-fix`, base `8566da8` (AUTH-002), same worktree. Target `redesign/integration`, never `main`.
+- **Cause:** Vercel's uncached build failed in Turbopack on IBM Plex Sans from `next/font/google`. Google Fonts answered the build machine with `/l/font?kit=…&skey=…` links that Next 16.1.1 cannot resolve. Local builds got the older `/s/…` links, so they passed. The cause is outside the auth change; any branch would hit it without a build cache.
+- **Changed files:**
+  - `src/lib/fonts/commit.js`: `next/font/local` in place of `next/font/google`; the same three CSS variables (`--font-landing-display`, `--font-landing-body`, `--font-landing-mono`), so no page changes. Font families are now `commitDisplay`, `commitBody` and `commitMono`.
+  - New `src/fonts/commit/`: six latin WOFF2 files (Space Mono 400/700, IBM Plex Sans variable 100–700, IBM Plex Mono 400/500/600; ~124 KB) and a `README.md` with sources and the SIL OFL 1.1 note. The owner approved the download on 2026-12-08.
+  - New guard `scripts/contracts/commit-fonts.test.mjs` (2 tests).
+  - `docs/bug-register.md`: R-255 (fixed), R-256 (open, flaky `browser-startup` contract test).
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 811/812. The one failure is R-256, a timing race in `browser-startup.test.mjs`; that file passes alone (6/6, twice). Unrelated to fonts.
+  - `npm run build` with `.next` deleted (no cache), Supabase env from Codex's `.env.local` loaded into the process only: compiled, 48/48 pages generated. The six fonts are in `.next/static/media`, and the CSS variables point at the local families.
+  - Not checked: a Vercel build of this commit (it runs on push); a visual check of the pages in a browser.
+- **Next:** the owner merges PR #16 into `redesign/integration` when Vercel is green. Then the owner reviews Login/Signup. R-256 can be its own small task.
+- **Writer:** released.
+
+## Handoff: AUTH-002 Login and Signup owner review fixes (Claude Code, 2026-12-07)
+
+- **Status:** implementation complete; not reviewed; not deployed. Follows the owner's review of AUTH-001 (PR #15, merged as `2bab101`):
+  - The island nav and footer were still showing in the owner's Chrome.
+  - The owner rejected the commit-graph animation.
+- **Branch and base:** `claude/auth-fix` from `redesign/integration` `2bab101`, in worktree `.claude/worktrees/quizzical-sinoussi-620743`. Target `redesign/integration`, never `main`.
+- **Cause of the island nav and footer (R-254):**
+  - The owner's Chrome had a service worker controlling localhost with a `sefgh-static-v3` cache of 71 `/_next/static/chunks` files.
+  - In development those chunk names do not change with the code, so the browser ran stale layout code.
+  - Pages hydrated with an old `DynamicIslandNav`/`PageWrapper`, with hydration errors.
+  - A hard reload did not help; the built-in browser, with no worker, was correct.
+  - This explains the same glitch seen in NOTIFICATIONS-001. Production is unaffected (hashed names).
+- **Changed files:**
+  - `public/sw.js`:
+    - `CACHE_VERSION` is now `sefgh-static-v4`.
+    - `IS_LOCAL_DEV` (localhost, 127.0.0.1, [::1]): never caches, and deletes every cache on activate.
+  - `src/components/ServiceWorkerRegister.jsx`:
+    - Registers only in production.
+    - In development it unregisters any worker and deletes `sefgh-*` caches.
+  - New `src/components/auth-page/AsciiField.jsx` (the owner's pick of three live previews: aurora, ASCII field, constellation):
+    - A canvas wave of ASCII characters, blue to purple to green, across the left 62%.
+    - About 24 fps, paused while hidden, one still frame with reduced motion.
+  - `src/components/auth-page/CommitGraph.jsx` removed.
+  - `auth.module.css`: lane and commit styles removed; a `.canvas` class added.
+  - `src/components/ui/auth-page.jsx` uses `<AsciiField />`.
+  - Guards: new `scripts/contracts/service-worker.test.mjs` (2); `auth-page.test.mjs` updated for the ASCII field.
+  - `docs/bug-register.md`: R-254.
+  - Design System `project/login-signup.md` updated.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 810/810.
+  - `npm run build`: passed, with Codex's `.env.local` loaded into the process.
+- **Browser (owner's Chrome, next dev :3000):**
+  - After the change, the new worker emptied the cache and unregistered itself.
+  - `/login` shows the ASCII field fading out before the form, the quote bottom left, no island nav, no footer, no console errors, and no overflow (page = viewport).
+- **Not checked:**
+  - The production worker on a deployed host (`sefgh-static-v4` installs there on the next deploy).
+  - Real sign-in and OAuth (unchanged logic).
+  - The phone layout of the ASCII field in the owner's Chrome. The built-in browser checked phone layout in AUTH-001 with the earlier animation; the layout is the same.
+- **Next:**
+  - Owner review.
+  - PR into `redesign/integration`.
+  - Remaining: the shared chat page, the static pages, then the clean-up.
+  - Backend fixes R-246 to R-248.
+
+## Handoff: AUTH-001 Login and Signup redesign (Claude Code, 2026-12-07)
+
+- **Status:** implementation complete; not reviewed; not deployed.
+- **Owner direction (2026-12-07), in place of the drawn options:**
+  - Keep the split with an animated background on the left.
+  - Seamless: it must not look like two blocks.
+  - A new animation is fine.
+  - The owner's quote bottom left: "Finding the right repository used to take hours. Now it takes one search." ~ Adeel, Developer.
+  - GitHub, then Google, then email.
+  - Recorded in the Design System (`project/login-signup.md`); the option cards are removed.
+- **Branch and base:** `claude/auth-redesign` from `redesign/integration` `9180581` (after PR #14 merged NOTIFICATIONS-001), in worktree `.claude/worktrees/quizzical-sinoussi-620743`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - `src/components/ui/auth-page.jsx` rebuilt; the props, field names, reset behaviour, links and Terms line are unchanged:
+    - One Commit surface with the `CommitGraph` backdrop.
+    - The mark top left and the quote bottom left (after the form on phones).
+    - GitHub, Google, then email.
+    - Labelled fields with `autoComplete`, and named show-password buttons.
+  - New `src/components/auth-page/CommitGraph.jsx`:
+    - Fixed SVG lanes, forks, merges and travelling commits; nothing random, so hydration is stable.
+  - New `src/components/auth-page/auth.module.css`:
+    - A mask fading the graph out before the form, so there is no edge between the halves.
+    - CSS animations that stop with reduced motion.
+    - Phone rules.
+  - `src/app/login/page.js`: its quote is now the owner's (it passed an older one under the owner's name).
+  - `src/components/PageWrapper.jsx`, `src/components/navigation/DynamicIslandNav.jsx`: no global footer or island nav on `/login` and `/signup`.
+  - New guard `scripts/contracts/auth-page.test.mjs` (6 tests). `docs/bug-register.md`: R-252, R-253.
+- **Bugs:**
+  - R-252: the component's default quote, attributed to "Ali Hassan", was not a known customer quote. Removed at the owner's word.
+  - R-253: labels were not tied to their inputs, and the show-password buttons had no name. Fixed.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 808/808.
+  - `npm run build`: passed, with Codex's `.env.local` loaded into the process (the owner's approval; the main checkout's file is still missing).
+- **Browser (built-in browser, signed out, next dev :3000 with the Go API):**
+  - `/login` and `/signup` at 1440x900: one surface with the graph faded out before the form.
+  - The quote bottom left on both; GitHub first.
+  - Labels tied to their inputs (4 on Signup); reveal buttons named.
+  - No island nav or footer.
+  - 375x812: no horizontal scroll; the graph faint behind the form; the quote after it.
+- **Not checked:**
+  - A real sign-in, sign-up or reset email (the logic in the pages is unchanged).
+  - OAuth round trips.
+- **Next:**
+  - Owner review.
+  - PR into `redesign/integration`.
+  - Remaining: the shared chat page, the static pages, then the clean-up.
+  - Backend fixes R-246 to R-248 as planned.
+
+## Handoff: NOTIFICATIONS-001 Notifications page redesign (Claude Code, 2026-12-07)
+
+- **Status:** implementation complete; not reviewed; not deployed. Owner picks N2 (Single list) and B2 (No selection), 2026-12-07, recorded in the Design System (`project/notifications.md`, Notifications cards; unchosen option cards removed).
+- **Branch and base:** `claude/notifications-redesign` from `redesign/integration` `079e685` (after PR #13 merged SETTINGS-002), in worktree `.claude/worktrees/quizzical-sinoussi-620743`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/notifications-page/NotificationsView.jsx`:
+    - The Home shell and one column like History.
+    - Inbox, Unread, Saved and Done chips with counts, mapped onto the old filter and read filter.
+    - A type select and a filter box.
+    - Entries grouped by day with `historyByDay` (from `src/lib/library/library-view.js`).
+    - No selection; Mark all read in the header.
+    - Each row's Mark read, Save, Done and Delete always visible and named.
+    - Clicking a notification marks it read and follows its link, as before.
+  - It reuses `library-page/library.module.css`.
+  - `src/app/notifications/page.js` is a server wrapper with the Commit fonts, inside the old `ErrorBoundary`.
+  - `src/components/PageWrapper.jsx`, `src/components/navigation/DynamicIslandNav.jsx`: no global footer or island nav on `/notifications`.
+  - Data unchanged: `useNotifications` and `useNotificationFilters` (read and delete on the server; Saved and Done in this browser, as before).
+  - New guard `scripts/contracts/notifications-page.test.mjs` (4 tests).
+  - Left for the redesign clean-up: `src/components/notifications/` (sidebar, top bar, mobile header, list, item) are no longer used.
+- **Checks (Claude Code):**
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 802/802.
+  - `npm run build`: passed, with Codex's `.env.local` loaded into the process (the owner's approval of 2026-12-07; the main checkout's file is still missing).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API):**
+  - The owner has no notifications, so the empty state shows.
+  - Inbox, Unread ("You're all caught up", aria-pressed), Saved, Done and a type filter ("Nothing matches") each show their own empty state.
+  - The first load showed the island nav and footer, with a hydration error: the browser had cached old chunks of `DynamicIslandNav`/`PageWrapper` from an earlier dev session on the same port. After a hard reload, neither shows and no new hydration error appears.
+- **Not checked:**
+  - Rows with real notifications (the owner has none, and creating one changes their data).
+  - Mark read, Save, Done and Delete.
+  - The phone layout.
+- **Next:**
+  - Owner review.
+  - PR into `redesign/integration`.
+  - Remaining pages: Login/Signup, the shared chat page, the static pages, then the clean-up.
+  - Backend fixes R-246 to R-248 as planned.
+
+## Handoff: SETTINGS-002 Settings redesign, part 2 (Claude Code, 2026-12-07)
+
+- **Status:** implementation complete; not reviewed; not deployed. Finishes Settings on the owner's picks G1 + F1. Owner decisions of 2026-12-05/07 in this task: delete account and export show "Not available yet" and are logged as backend fixes; Feedback shows "Coming soon" and is logged as a backend fix; the Search history switch becomes an honest note with a working Clear; Personalize and Notifications choices are kept in this browser; Codex's `.env.local` copy may be used for the local build and browser check.
+- **Branch and base:** `claude/settings-redesign-2` from `redesign/integration` `80cc23d` (after PR #12 merged SETTINGS-001), in worktree `.claude/worktrees/quizzical-sinoussi-620743` (a fork of the SETTINGS-001 session). Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - `src/components/settings/PersonalizeTab.jsx`: F1 rows. Theme is real (`next-themes`, with a note that redesigned pages are always dark). Language, preferred languages, results per page and the AI switches save in this browser as they change; the fake Save button is gone.
+  - `src/components/settings/NotificationsTab.jsx`: the same storage, with the note "SEFGH does not send notifications by these yet".
+  - `src/components/settings/DataControlsTab.jsx`:
+    - Clear search history calls `clearSearchHistory(user.id)` after an inline confirmation.
+    - An honest note on what SEFGH keeps, with Open History.
+    - Usage analytics drives the real cookie consent (`useConsent` / `saveConsent`).
+    - Export and Delete account show "Not available yet".
+  - `src/components/settings/FeedbackTab.jsx`: "Coming soon" and a Status link (the old fake form is gone; its fields are recorded in the plan).
+  - New `src/lib/settings/device-prefs.js` (`useDevicePrefs`, `readPrefs`, `writePrefs`; keys `sefgh.settings.personalize`, `sefgh.settings.notifications`).
+  - New `docs/plans/settings-backend-gaps.md`: the backend plan for account deletion (R-246), export (R-247), feedback (R-248) and server-side preferences (R-242/R-251).
+  - `scripts/contracts/settings-page.test.mjs`: the R-242 guard replaced; 4 new tests (9 in the file).
+  - `docs/bug-register.md`: R-245 to R-251, and R-242 updated.
+- **Bugs:**
+  - R-245 (High, fixed at once as a privacy bug): Clear search history deleted nothing.
+  - R-246 (High) and R-247 (Medium): delete and export were fake. The UI is honest; the backend is open, per the plan.
+  - R-248 (Medium): feedback discarded in Settings, `/feedback` and `/contact`. Settings is honest; the pages are still fake; the backend is open.
+  - R-249 (Medium): the history switch did nothing. Replaced, per the owner.
+  - R-250 (Low): the analytics switch did nothing. Now the real consent.
+  - R-251 (Low): Personalize was never saved. Now on the device.
+  - R-242: Notifications never saved. Now on the device.
+- **Checks (Claude Code):**
+  - `npm ci` (new worktree).
+  - `npm run lint`: clean.
+  - `npm run test:contracts`: 798/798.
+  - `npm run build`: passed with Codex's `.env.local` (`.claude/worktrees/redesign-check-2026-11-07/.env.local`) loaded into the process. The main checkout's `.env.local` was missing on 2026-12-07; without it the build stops at "Supabase is not configured" (an environment issue, not the code).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API, Codex's env):**
+  - Data and privacy:
+    - The analytics switch on, matching the stored consent "accepted".
+    - Clear's confirmation opened and was cancelled; nothing was deleted.
+    - Export and Delete show "Not available yet".
+  - Personalize:
+    - Results per page set to 50 survived a reload with "Saved on this device".
+    - The key was then removed to restore the owner's browser.
+  - Feedback: Coming soon.
+  - Notifications: the note shows, with 8 switches.
+- **Not checked:**
+  - Pressing Clear history (it deletes the owner's history).
+  - Toggling analytics (it changes the owner's consent).
+  - The phone layout.
+- **Owner notes:**
+  - `D:\SEFGH\sefgh-nextjs-main\.env.local` is missing and should be restored.
+  - `/feedback` and `/contact` still fake their sends (R-248).
+- **Next:**
+  - Owner review.
+  - PR into `redesign/integration`.
+  - Later backend tasks from `docs/plans/settings-backend-gaps.md`.
+  - Remaining pages: Notifications page, auth, share, static, then the clean-up.
+
+## Handoff: SETTINGS-001 Settings redesign, part 1 (Claude Code, 2026-12-05)
+
+- **Status:** implementation complete for part 1; not reviewed; not deployed. Owner picks G1 (Console), F1 (Rows) and a Plan row with See plans in place of the Pro card, 2026-12-05, recorded in the Design System (`project/settings.md`, Settings cards; unchosen option cards removed). Part 2 (Personalize, Data and privacy, Feedback in F1 rows) is the next bounded task.
+- **Branch and base:** `claude/settings-redesign` from `redesign/integration` `c326aca`, in the reused worktree `.claude/worktrees/chat-redesign`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/settings-page/SettingsView.jsx` (Home shell, section list or chips, one section at a time kept in `?tab=` with the old ids), `SettingRows.jsx` (`SettingGroup`, `SettingRow`) and `settings.module.css`. It reuses the Playground's console styles and shadcn colour bridge (`playground-page/playground.module.css`).
+  - New `src/lib/settings/sections.js` (`SETTINGS_SECTIONS`, `sectionFromParam`).
+  - `src/app/settings/page.js` is a server wrapper (Commit fonts, Suspense for `?tab=`).
+  - `src/components/settings/AccountTab.jsx`, `NotificationsTab.jsx`, `SecurityTab.jsx`, `SessionsTab.jsx` rebuilt as F1 rows; their data code is kept (ActivityLogger, Copy user ID, the GitHub username lookup, R-049 Sessions logic).
+  - `PersonalizeTab`, `DataControlsTab`, `FeedbackTab` are unchanged and render inside the new shell with Commit colours through the bridge (part 2).
+  - `src/components/PageWrapper.jsx`, `src/components/navigation/DynamicIslandNav.jsx`: no global footer or island nav on `/settings`.
+  - Guards: new `scripts/contracts/settings-page.test.mjs` (6 tests); `sessions-tab.test.mjs` still passes unchanged. `docs/bug-register.md`: R-241 to R-244.
+- **Bugs:** R-244 (High, fixed at once as a security bug in live code): Security's "Sign out of this device" and "Sign out everywhere" only showed success toasts; they now call `signOut()` and, after a confirmation, `signOut({ scope: "global" })`. R-241 (dead Upgrade button) fixed by the owner's plan-row choice. R-243 (always-on "Verified", hard-coded "Security status: Good") fixed. R-242 (Notifications choices are never stored) is open and needs the owner; the behaviour is unchanged, and only the tip pointing to per-search alerts that do not exist was dropped. R-007 (two-factor "coming soon", owner-deferred) is kept as it was.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 795/795; `npm run build` passed (with `.env.local` loaded).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API and `.env.local`):** Account with the owner's real data (Verified shown for a confirmed email, member since, user ID, Plan row, GitHub "Not connected"); `?tab=security` opens Security with the list marking it current; Sign out everywhere opens its confirmation and Cancel closes it with the session intact; Notifications rows; Sessions rows (Computer · Windows, Chrome); Personalize with bridged colours; no footer, no island nav. A hydration error seen once during hot reload did not come back on two fresh loads.
+- **Not checked:** pressing either sign-out (it would sign the owner out), Copy, the phone layout, and the signed-out redirect.
+- **Next:** owner review and R-242's decision; PR into `redesign/integration`; then SETTINGS-002 (part 2).
+
+## Handoff: STARRED-HISTORY-001 Starred and History redesign (Claude Code, 2026-12-05)
+
+- **Status:** implementation complete; not reviewed; not deployed. Owner picks S1 (Rows) and H1 (Timeline), 2026-12-05, recorded in the Design System (`project/starred-history.md`, Starred and History cards; the unchosen option cards are removed).
+- **Branch and base:** `claude/starred-history-redesign` from `redesign/integration` `15e85fa` (after PR #10 merged PLAYGROUND-001), in the reused worktree `.claude/worktrees/chat-redesign`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/library-page/StarredView.jsx` (S1: filter and sort above one repository per row; Open goes to the SEFGH repository page; Remove always visible and named), `HistoryView.jsx` (H1: All/Search/Chat chips with counts, a filter, entries grouped by day, Search again or Open chat and Delete always visible and named, Clear all with the old confirmation) and `library.module.css`.
+  - New `src/lib/library/library-view.js` (`starredRows`, `visibleStarred`, `STARRED_SORTS`, `visibleHistory`, `historyByDay`, language colours). Dates are `en-IN`, as BUG-006 requires.
+  - `src/app/starred/page.js`, `src/app/history/page.js` are server wrappers with the Commit fonts.
+  - `src/components/navigation/DynamicIslandNav.jsx` and `src/components/PageWrapper.jsx`: no island nav and no global footer on `/starred` and `/history`, like the other redesigned pages.
+  - Data calls unchanged: `/api/repo/starred` and DELETE `/api/repo/collect` with the Supabase bearer; `useSearchHistory` for History. A signed-out visitor still sees Starred's sign-in prompt, and History still returns nothing for one (the auth guard sends them to sign in).
+  - Guards: new `scripts/contracts/library-pages.test.mjs` (7 tests); `bugfix-074.test.mjs`'s R-225 test now reads the new Starred code (missing dates stay null, "Updated …" only for a real date) and still checks `RepositoryCard` for the pages that use it. `docs/bug-register.md`: R-240.
+  - Left for the redesign clean-up: `RepositoryCard` is no longer used by Starred (other pages still use it).
+- **Bug fixed on the way:** R-240, the old pages' row actions appeared only on hover and Remove/Delete had no accessible name.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 789/789; `npm run build` passed (with `.env.local` loaded).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API and `.env.local`):** History with the owner's 6 real entries: Today and Yesterday groups, chips All 6 / Search 2 / Chat 4 with aria-pressed, Search narrows to 2, a filter that matches nothing shows "Nothing matches" with a clear button, Delete named per entry, no island nav, no footer. Starred: the owner has no starred repositories, so the empty state (subtitle "Repositories you save show up here.", Explore repositories) was checked.
+- **Not checked:** Starred rows with real data (no saved repositories, and starring one changes the owner's data; a stand-in fetch was attempted but the dev server reloaded the page), Remove, Delete and Clear all (they change the owner's data), and the phone layout (Chrome would not resize this time; the built-in browser is signed out).
+- **Owner note:** History holds four "a full-stack Next.js starter with auth" chat entries left by the CHAT-001 send tests; deleting the test chat did not remove them. Left in place for the owner to keep or delete.
+- **Next:** owner review of `/starred` and `/history`; then PR into `redesign/integration`. Remaining old pages: Settings, Notifications, auth and share pages.
+
+## Handoff: PLAYGROUND-001 API Playground redesign (Claude Code, 2026-12-05)
+
+- **Status:** implementation complete; not reviewed; not deployed. Owner picks L1 (Console) and T1 (Split request tester), 2026-12-05, recorded in the Design System (`project/playground.md`, Playground page cards; the unchosen option cards are removed).
+- **Branch and base:** `claude/playground-redesign` from `redesign/integration` `6bda1e0` (after PR #9 merged CHAT-001), in the reused worktree `.claude/worktrees/chat-redesign` (one redesign worktree at a time). Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/playground-page/PlaygroundView.jsx` (Home shell, L1 section list or a chip strip on phones, one section at a time, section kept in the URL hash, restyled signed-out view) and `playground.module.css` (a Playground-scoped bridge that points the shadcn HSL variables at the Commit colours, plus the console styles).
+  - New `src/lib/playground/sections.js` (sections, V1 sections, `sectionFromHash`).
+  - `src/app/playground/page.js` is a server wrapper with the Commit fonts.
+  - `src/components/playground/TestingTab.jsx`: T1 layout (request line on top, request and code on the left, response on the right); state, `sendRequest`, the `api_logs` insert and the snippet generators are unchanged except the R-237 guard.
+  - `UsageTab.jsx`, `MonitoringTab.jsx`: duplicate titles removed, controls right-aligned; `ApiKeysTab`, `LimitsTab`, `MonitoringTab`, `UsageTab`: stock Tailwind and chart colours mapped to Commit green, red, amber, blue, purple. Data code untouched.
+  - `src/components/navigation/DynamicIslandNav.jsx`: hidden on `/playground`. `src/components/NotificationBell.jsx`: accessible name (R-239).
+  - V1 keys flow: still behind exactly `NEXT_PUBLIC_SEFGH_KEYS_V1 === "1"`; with it on, the console shows one section with `V1Playground`.
+  - Guard `scripts/contracts/playground-page.test.mjs` (10 tests). `docs/bug-register.md`: R-237, R-238, R-239.
+  - Left for the redesign clean-up: `PlaygroundHeader.jsx` and `src/lib/utils/playground/tabConfig.js` are no longer used.
+- **Bugs fixed on the way:** R-237 invalid headers JSON crashed the page while rendering the JavaScript snippet; R-238 Monitoring showed a made-up "99.9%" uptime with no requests; R-239 the shared top bar's bell had no accessible name.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 782/782; `npm run build` passed (with `.env.local` loaded).
+- **Browser (owner's Chrome, signed in, next dev :3000 with the Go API and `.env.local`):** all five sections open from the list and the hash follows (`#test`, `#limits`, `#monitoring` reloads to Monitoring); real data shows (no keys yet, empty usage and log, default limits); no island nav; the section list has the page background; phone layout (502px, Chrome's narrowest) shows the chip strip with no horizontal scroll; uptime shows "—"; the bell reads "Notifications". In the built-in browser (signed out), `/playground` redirects to `/login?returnTo=%2Fplayground`, as before, so the signed-out view is a fallback that is not normally reached.
+- **Not checked:** Send in the tester (it writes a row to the owner's `api_logs`), Create key and revoke (they change the owner's keys), saving Limits, the V1 flow with the flag on, a true 375px viewport.
+- **Next:** owner review of `/playground`; then PR into `redesign/integration`. Remaining old pages: Starred, History, Settings, Notifications, auth and share pages.
+
+## Handoff: CHAT-001 AI Chat redesign (Claude Code, 2026-12-04)
+
+- **Status:** implementation complete, uncommitted until this record's commit; not reviewed; not deployed. Resumed from this task's own paused checkpoint (writer flag reclaimed after `--status` showed it released).
+- **Owner picks:** C1 (collapsible sidebar like the desktop app), W1, M2, R2, I2, S1 with the desktop app's canvas motion. Recorded in the design system's Chat page cards and `project/chat.md`.
+- **Branch and base:** worktree `.claude/worktrees/chat-redesign`, branch `claude/chat-redesign` from `redesign/integration` `069badd`. Target `redesign/integration`, never `main`.
+- **Changed files:**
+  - New `src/components/chat-page/`: ChatView (page logic on the existing chat hooks), ChatSidebar (C1), ChatMessages with RepoTable and ChatWelcome (M2, R2, W1), ChatComposer (I2), ChatPanel (S1), `chat.module.css` (motion, reduced motion).
+  - New `src/lib/chat/chat-view.js` (conversation titles and date groups).
+  - `src/app/chat/page.js` is a server wrapper; `NAV` exported from `src/components/home/HomeShell.jsx`; `/chat` added to `src/components/navigation/DynamicIslandNav.jsx`.
+  - `src/components/Canvas.jsx`: the close X is named "Close canvas" (R-235).
+  - Guards: new `scripts/contracts/chat-page.test.mjs`; `chat-conversation-load.test.mjs` reads `openConversation` from ChatView.
+  - `docs/bug-register.md`: R-235.
+- **Fixed during the browser check:**
+  - Portal menus (+ menu, chat options, account) were transparent because they render outside the `--l-*` tokens; they use literal Commit colours.
+  - Collapsed rail clipped its icons at the left edge: labels hidden only by opacity kept their width. Collapsed labels are now `position: absolute` and the sidebar clips overflow. Guarded.
+  - The closed canvas kept a 1px border line at the right edge; the border is only on the open panel. Guarded.
+  - R-235, the unnamed canvas close button. Guarded.
+- **Checks (Claude Code, final code):** `npm run lint` clean; `npm run test:contracts` 767/767; `npm run build` passed (run with `.env.local` loaded into the process; without it, prerendering `/about` stops on missing Supabase env, as in any worktree without `.env.local`).
+- **Browser (owner's Chrome, signed in by the owner, next dev :3000 with the Go API and `.env.local`):**
+  - New-chat screen renders; sidebar animates 264 ↔ 72px and remembers the choice; collapsed icons are 27px from both rail edges with no horizontal overflow.
+  - + menu opens upward and is solid; Open canvas slides the panel to about 45% (828px at 1536) while the sidebar steps aside; Close canvas hides it (`aria-hidden`, 0px) and the sidebar returns to the stored width.
+  - Phone layout (502px viewport, Chrome's narrowest window): no horizontal scroll; ☰ "Open chats" opens a 284px "Chats" dialog with focus inside; Escape closes it.
+- **Send test (owner approved, 2026-12-04, Claude Code):** one test chat in the owner's account, three sends, then deleted through the page's own Delete ("Conversation deleted"; the account is back to "No chats yet").
+  - Works: a send creates and names the conversation, lists it under Today and shows the user message; the pending state shows "Scout is digging…" with the caret and a spinner on Send; reopening the chat from the sidebar loads its messages; Delete removes it.
+  - No answer came back, for reasons outside the page: (1) without `SEFGH_GO_ROUTES=ai-chat`, `/api/ai/chat` is the Next.js handler, which calls GitHub Models at models.inference.ai.azure.com, and that host did not resolve here (ENOTFOUND); (2) through Go with OpenRouter, `nvidia/nemotron-3-ultra-550b-a55b:free` hit Go's deadline and `google/gemma-4-31b-it:free` returned 429. The model and route settings were set on the local process only, not in any file.
+  - Found: R-236, a failed send leaves the message with no answer, no inline error and no retry (existing hook, not new in CHAT-001).
+- **R-236 fix (Claude Code, 2026-12-05, owner chose "restore to composer"):** `handleSend` in `src/hooks/chat/useChatMessages.js` now undoes a send that gets no answer: the saved user message is deleted (`deleteMessage`) and taken off the screen, and its text goes back in the composer unless something new was typed meanwhile. The toast says the message is back in the box. A send that was answered is never rolled back; a user message that was never saved is not deleted.
+  - Guards: new `scripts/contracts/chat-failed-send.test.mjs` (provider error, network failure, text typed meanwhile, unsaved message, answered send); `chat-empty-reply.test.mjs` now expects an empty reply on send to remove the user message; `chat-stub-loader.mjs` setters report their calls.
+  - Checks: `npm run lint` clean; `npm run test:contracts` 772/772; `npm run build` passed (with `.env.local` loaded).
+  - Browser (owner's Chrome, :3000, chat on the Next.js handler, whose GitHub Models host does not resolve here, so every send fails): after a send, the message is gone, the box holds the text again and the welcome screen shows; after a reload the reopened chat has no messages, so the delete reached the database. The test chat was then deleted ("Conversation deleted", back to "No chats yet").
+  - A failed first send keeps the (empty, named) conversation selected, so sending again goes to the same chat rather than creating a second one.
+- **Not checked:** the streamed answer, the repo table (R2) and its Open action (no AI answer could be obtained); a true 375px viewport (Chrome would not go below 502px).
+- **Next:** owner review of `/chat`. With a working AI provider (a paid or less busy model in `SEFGH_AI_MODEL`, and `SEFGH_GO_ROUTES` including `ai-chat`), check one answer, the repo table and Open. R-236 is fixed (see above).
+
+## Handoff: MERGE-CHECK-002 merge and local check of MATTE-001, BUG-074, BUG-075, PROFILE-001 (Claude Code, 2026-12-04)
+
+- **Merges (owner's instruction, 2026-12-04):** into `redesign/integration` with `--no-ff`, in order: `claude/matte-surfaces` → `909c4a1`, `claude/redesign-bugfix-002` → `7da1e15`, `claude/profile-redesign` → `76c7fef`. No conflicts. Not pushed. Nothing was merged into `main`.
+- **Worktree:** `.claude/worktrees/matte-surfaces` was removed (`git worktree remove`; leftover long-path files deleted). The task branches are kept. This record is on `claude/merge-check-002` (docs only, from `76c7fef`) because the session's edit guard blocks editing the main checkout.
+- **Checked on the merged branch:** next dev on :3000 from the main checkout, with the Go API and `.env.local`, in the owner's Chrome signed in by the owner. Landing was checked signed out in the built-in browser.
+  - R-224: `/search?q=react` reads "language: React", not R.
+  - R-227: with the TypeScript filter, page 2 sets aria-current to 2 and shows the pending state while loading.
+  - R-228: README Contributors links go to github.com/…/blob/HEAD/CONTRIBUTORS.md; no relative links are left.
+  - R-229: a missing repository gives "Repository Not Found".
+  - R-230: reloading `/search?q=react` restored the TypeScript chip, filtered count and page 2 with no new search request.
+  - R-231: Home "This month" shows the empty state after Latest showed rows.
+  - R-232: the Landing footer Status links to `/status`, with no sefgh.org links.
+  - R-226: the stars are "Rate N stars" and the votes are Upvote and Downvote, each with aria-pressed.
+  - R-233: with the README request forced to fail, the retry message shows and Try again loads the README.
+  - PROFILE-001: the cover, account (5 facts), activity (371-day grid, real counts) and details form render. Edit profile scrolls to the form and focuses Full name, and the island nav is hidden.
+- **Not checked:**
+  - R-225: the owner's account has no starred repositories, and starring one would change their data.
+  - The R-229 busy page against a real GitHub rate limit; it was checked with a stand-in in BUG-075.
+  - Saving a profile change or uploading a photo, to avoid changing the owner's data.
+  - 375px for the signed-in pages.
+- **Next:** the AI Chat design (owner, 2026-12-04). The background replacement is the owner's later call.
+
+## Handoff: PROFILE-001 Profile page redesign (Claude Code, 2026-12-04)
+
+- **Owner picks:** P1, E2, A1, U1, L2 (design system Profile page card, `project/profile.md`). The owner said "Build it". This replaces the paused checkpoint of 2026-11-29.
+- **Branch and base:** `claude/profile-redesign` from `claude/redesign-bugfix-002` `f797c9f`, which stacks on `claude/matte-surfaces` `08b9d88`; all three are in worktree `.claude/worktrees/matte-surfaces`. Resulting commit: the PROFILE-001 commit on this branch. Merge `claude/matte-surfaces`, then `claude/redesign-bugfix-002`, then this branch into `redesign/integration` with `--no-ff`. Never into `main`.
+- **Changed:**
+  - New `src/components/profile-page/`: ProfileView, ProfileCover (P1, an ASCII cover band through the new `AsciiPanel`), ProfileAccount (A1), ProfileActivity (U1), ProfileDetails (E2).
+  - New `src/lib/profile/profile-view.js` (safe website links, sign-in method, levels, change detection, initials) and `src/hooks/profile/useAvatarUpload.js` (the old upload checks and request without its UI).
+  - `src/lib/ascii-gradient.js`: `asciiCell` gains `gain`. `src/components/home/AsciiBackdrop.jsx` exports `drawAscii` and `AsciiPanel`.
+  - `src/app/profile/page.js` renders ProfileView. `/profile` is added to the redesigned routes in `DynamicIslandNav.jsx` and `PageWrapper.jsx`.
+- **Decisions:**
+  - The year picker is dropped, because `/api/activity` returns only the last 12 months.
+  - The 3D view reuses UsageIsometricChart.
+  - The empty graph level is `#232a34`, because GitHub's `#161b22` vanished on the card surface.
+  - The old ProfileHeader, PersonalInfoForm, AccountInfoCard, AvatarUpload and UsageContributionsCard stay until the redesign clean-up.
+- **Guards:** `scripts/contracts/profile-page.test.mjs`, 5 tests.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 761/761; `npm run build` passed with placeholder public Supabase values (one transient next/font fetch error, passed on retry).
+- **Browser (owner's Chrome, signed in by the owner, next dev on :3000 with the Go API and `.env.local`):**
+  - Signed out, /profile redirects to login.
+  - Signed in, the cover, account and activity sections and the form render with real data.
+  - After the fixes, the full year grid is visible, and the counts read "1 search" and "1 active day".
+  - Typing in Bio shows the save bar; Discard clears it. Nothing was saved to the owner's profile.
+  - 3D renders and is remembered, and switching back to 2D works.
+- **Local sign-in note:** OAuth must run on port 3000. `.env.local`'s `NEXT_PUBLIC_SITE_URL` and the Supabase redirect allow-list expect it; on 3120, Supabase fell back to the production URL.
+- **Not run:** saving a change, a real avatar upload (to avoid changing the owner's data), 375px, screen reader.
+- **Next:** the Git Agent merges in order; the checker runs "just check"; AI Chat and Playground designs follow.
+
+## Handoff: BUG-075 R-229 GitHub unavailable is not "not found" (Claude Code, 2026-11-29)
+
+- **Owner decision (2026-11-29):** R-229 option A, "503 + Retry". This is a contract change approved by the owner, with fixtures, Go and page in one commit.
+- **Branch and base:** `claude/redesign-bugfix-002`, on top of BUG-074 `1d3efef`. Resulting commit: the BUG-075 commit on this branch. Merge `claude/matte-surfaces`, then this branch, into `redesign/integration` with `--no-ff`. Never into `main`.
+- **Contract:** `contracts/public-repository-reads` version 2. Each case gains `route` (200, 404, or 503 with `retry_after`) and optional upstream `headers`. Added cases: `forbidden-not-rate-limited`, `secondary-rate-limit-429`, `server-error-502`. `expect` (Read and the Node helper) is unchanged.
+- **Go:** `backend/internal/publicrepo`:
+  - New `Lookup` returns Found, Missing or Unavailable plus Retry-After. `Read` wraps it unchanged, so starred is unaffected.
+  - The route answers 503 `null` with Retry-After for 429, a rate-limited 403, 401, 5xx and network failures. Missing cases stay 404 `null`.
+  - The tests read version 2 and check status and Retry-After per case.
+- **App:**
+  - `src/lib/repo/repoData.js`: `fetchRepoForPage` returns `{status: 'ok', repo}`, `{status: 'missing'}` or `{status: 'busy', retryAfter}`.
+  - The repo page renders the new `src/components/repo-page/RepoBusy.jsx` (Retry through `router.refresh()`, Open on GitHub, Search) for busy, and is not indexed while busy.
+  - Updated `scripts/contracts/public-repository-reads.test.mjs` and `public-read-retirement.test.mjs` for the new shape.
+- **Also fixed, R-233 (found during the browser check):** `RepoView` showed "No README found" when the README request failed; it now offers Try again. Guard in `bugfix-074.test.mjs`.
+- **Recorded, not fixed, R-234:** README raw HTML is shown as text; it needs a sanitizer first.
+- **Checks (Claude Code):**
+  - Go: `go test -count=1 ./...` passed, `go vet` clean, `gofmt -l` empty.
+  - App: `npm run lint` clean; `npm run test:contracts` 756/756; `npm run build` passed with placeholder public Supabase values.
+- **Browser:**
+  - Stand-in Go answering 503 with Retry-After 20: the repo page showed the busy state, a 404 gave not-found, and Retry re-read.
+  - Real Go with `.env.local`, signed out: typescript-cheatsheets/react rendered, with the Upvote and Downvote labels and R-228's GitHub links.
+  - R-233: with the README fetch forced to fail, the retry message showed and Try again loaded vercel/next.js's README.
+- **Not run:** signed in (rating stars), 375px.
+- **Next:** the Git Agent merges; the checker runs "just check"; R-234 is a later bounded task.
+
+## Handoff: BUG-074 findings R-224, R-225, R-226, R-229 (Claude Code, 2026-11-29)
+
+- **Owner:** Claude Code, writer released. Reviewer: the redesign checker on "just check" (not run).
+- **Branch and base:** `claude/redesign-bugfix-002`, branched from `claude/matte-surfaces` at `08b9d88` (MATTE-001, itself from `redesign/integration` `81d22b0`), in the same worktree so only one redesign worktree exists. Resulting commit: the BUG-074 commit on this branch. Merge `claude/matte-surfaces` first, then this branch, into `redesign/integration` with `--no-ff`. Never into `main`.
+- **Fixed:**
+  - R-224: languages are matched as whole words through the new `src/lib/search/query-language.js`, used by `QueryUnderstandingPanel.analyzeQuery`.
+  - R-225: `src/app/starred/page.js` passes the stored `repo_data.updated_at`; `RepositoryCard.jsx` hides "Updated" when the date is missing or invalid.
+  - R-226: `RepoRatingSection.jsx` and `RepoVoteSection.jsx` buttons have `aria-label` and `aria-pressed`.
+- **Not fixed, owner decision needed:** R-229. The cause is Go `public-repo` answering `404 null` for every failed GitHub read, rate limits included, which is pinned by the `public-repository-reads` contract. The options (A: 503 plus a Retry state; B: leave it) are in the register. Recommended: A. No contract, Go or page code was changed.
+- **Guards:** `scripts/contracts/bugfix-074.test.mjs`, 3 tests.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 747/747; `npm run build` passed with placeholder public Supabase values.
+- **Not run:** a browser check of these fixes (Search "understood as", signed-in Starred, the repo page with a screen reader).
+- **Next:** the owner chooses R-229 A or B; the checker runs "just check".
+
+## Handoff: MATTE-001 matte surfaces, no glassmorphism (Claude Code, 2026-11-15)
+
+- **Owner request (2026-11-15):** no glassmorphism anywhere; modern matte surfaces throughout the app.
+- **Branch and base:** `claude/matte-surfaces` from `redesign/integration` at `81d22b0`. Resulting commit: the MATTE-001 commit on this branch (owner approved on localhost, 2026-11-28). Merge into `redesign/integration` with `--no-ff`, never into `main`.
+- **Changed:**
+  - 41 files under `src/app` and `src/components`: every `backdrop-blur*` and `supports-[backdrop-filter]` class removed, and the same element's translucent theme background made solid (`bg-background/80` → `bg-background`, and the same for card and muted).
+  - `src/app/globals.css`: `.glass`, `.glass-dark` and `.glass-premium` kept for the old pages, now solid surfaces with no blur.
+  - Redesign: the Home/app sticky header (`HomeShell.jsx`) and the repo action bar (`RepoView.jsx`) are opaque. In `landing.module.css`, the footer pills are a solid surface with a plain border (no see-through gradient or highlight edge), and the marquee band is opaque.
+  - Left as is: flat colour tints on chips and hover rows, the dark readability fade behind hero text over the rain, the metallic "Ready to dig in?" headline and the Landing aurora. None of these is a glass panel.
+- **Round 2 (owner, 2026-11-15):** one background colour across the app frame, and an ASCII-style gradient background.
+  - The rail (`.side` in `home.module.css`) now uses `--l-bg`, like the top bar and page, instead of the darker `--l-bg-deep`.
+  - New `src/lib/ascii-gradient.js` (the Commit mesh as a ramp of mono characters) and `src/components/home/AsciiBackdrop.jsx`: a fixed canvas behind the redesigned app pages, drawn once and redrawn only on resize. `HomeShell` mounts it; the rail and content sit above it on `z-10`, and cards stay opaque.
+  - Landing is unchanged; it keeps its rain.
+- **Guard:** `scripts/contracts/matte-surfaces.test.mjs` fails on any backdrop blur or `backdrop-filter` in `src`, a translucent or blurred `.glass*` class, or a see-through redesigned header, repo toolbar or landing pill.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 744/744 after round 2 (742/742 before); `npm run build` passed after round 2 (2026-11-28).
+- **Browser:** next dev on :3120 with Go on :8787 and the local `.env.local`, signed out. Computed `backdrop-filter` was none on every element of /, /home, /about and /trending; the headers are solid; the landing pills are `#151b23`.
+- **Not run:** signed-in pages; a 375px check.
+- **Next:** the Git Agent merges `claude/matte-surfaces` into `redesign/integration` (`--no-ff`). The design system's "glass pill" wording should change to "matte pill", and it should record the ASCII background.
+
+## Handoff: BUG-073 redesign findings from REDESIGN-CHECK-001 (Claude Code, 2026-11-08)
+
+- **Owner:** Claude Code, writer released. Reviewer: the redesign checker on "just check" (not run yet).
+- **Branch and base:** `claude/redesign-bugfix-001` from `codex/redesign-check-2026-11-07` at `e7b823a` (on `redesign/integration` `05e6f4b`). Resulting commit: the BUG-073 commit on this branch. Merge both into `redesign/integration` with `--no-ff`, check branch first. Never into `main`.
+- **Fixed:**
+  - R-228: relative README links went to the SEFGH origin. Added `src/lib/github/readme-links.js` (links → `github.com/{repo}/blob/HEAD/…`, images → `raw.githubusercontent.com/{repo}/HEAD/…`, unsafe schemes dropped via react-markdown's default). `MarkdownRenderer` takes `urlTransform`; `repo-page/RepoView.jsx` and `CodeExplorer.jsx` pass it.
+  - R-230: reproduced. The cache restore and URL auto-search effects ran in one commit, so the search saw default filters. Merged into one mount decision (`src/lib/search/restore.js`, `useGitHubSearch.js`; `hasAutoSearched` removed).
+  - R-231: `useProjects` kept the old rows when a tab returned none. The first page now always replaces them (`src/lib/home/projectPage.js`).
+- **Not reproduced:** R-227. With Go and real data in next dev, signed out at 1440px, page 2 worked: with and without TypeScript, in Table view, and after a cache restore. Added a visible pending state (`aria-busy` and "Loading page…") to Search pagination, because a slow page looked like a dead click. It stays open for the checker (signed in, production build).
+- R-232 (owner decision 2026-11-08: keep the pill): the Landing footer Status pill now opens the local `/status` page instead of the discontinued `status.sefgh.org`.
+- **Guards:** `scripts/contracts/redesign-bugfix.test.mjs`, 7 tests, including a real react-markdown render.
+- **Checks (Claude Code):** `npm run lint` clean; `npm run test:contracts` 739/739 (after R-232); `npm run build` passed with placeholder public Supabase values.
+- **Browser:** next dev on :3120 with Go on :8787 and the local `.env.local`, signed out.
+  - Search: R-230 before and after; R-227 not reproduced.
+  - Home: R-231 after the fix.
+  - Repo: the README browser check was blocked because GitHub rate-limited the Go API (details 429 → public-repo 404 → page 404, as in R-229). R-228 is covered by the render test only.
+- **Not run:** a production-build browser pass; signed-in checks; a 375px check.
+- **Next:** the Git Agent merges `codex/redesign-check-2026-11-07`, then this branch, into `redesign/integration` (`--no-ff`); the checker runs "just check", including R-227 signed in on a production build.
+
+## Handoff: TRENDING-001 Trending page redesign (Claude Code, 2026-11-08)
+
+Status: **implementation complete; local checks passed; owner reviewed the local page and approved commit and handoff (2026-11-08); committed in one task commit on `claude/trending-redesign`; unreviewed by another agent; not deployed**. Owner Claude Code. Branch `claude/trending-redesign` (worktree `.claude/worktrees/trending-redesign`), from `redesign/integration` at `385fa0b`; to be merged into `redesign/integration` with `--no-ff`, never into `main`. `npm run handoff` run on the commit.
+
+What: `/trending` rebuilt on the owner's picks (SEFGH Design System, "Trending page" cards), inside the app rail. The data is unchanged: `useTrendingData` (repositories or developers per language, spoken language and period; topic highlights; refresh), the live `/api/github/languages` list with the old fallback, `SORT_OPTIONS`/`sortRepositories`, and the curated `src/data/editorsChoice.js`.
+- **Editors' Choice (E2, collapsible to E3):** a compact spotlight (name, language, stars, the editor's note, View repository, Scout) with two slim picks. A ⌃/⌄ button folds it into a scrollable strip and back; the choice is remembered (`sefgh.trendingEditors`). Spacing tightened per the owner's two tweaks.
+- **Toolbar (F1):** Repositories / Developers, Today / This week / This month, and Language, Spoken and Sort chips (repositories only). Refresh shows "updated … ago" from the topics' `generatedAt`.
+- **Repositories (R2):** a leaderboard (rank with the top three green, repository, language, stars, forks, and a "Stars / day" bar from `starsPerDay`, relative to the highest in the list). Rows open `/repo/author/name`.
+- **Developers (D2):** ranked rows. The name and Follow open the GitHub profile; the popular repository opens `/repo/...` via `popularRepositoryPath`.
+- **Topic highlights (T2):** `topicRepos` grouped by `topic` (the four largest groups, three repos each).
+- Loading skeleton, the existing load-error text, and a new empty state ("Nothing trending here right now") for an empty list with no error. Before, the old page showed nothing.
+- `DynamicIslandNav` is hidden on `/trending`; `PageWrapper` already treated it as an own-layout page. The old Trending components stay until the clean-up task.
+
+Bugs: **R-222** (Medium, developer names linked to `/user/<username>`, which does not exist) is fixed in the new page. **R-223** (Low, Editors' Choice data: `openai/guidance` should be `guidance-ai/guidance`; star counts are typed in) is open with owner options; the curated data was not changed.
+
+Changed files: `src/app/trending/page.js`, `src/components/navigation/DynamicIslandNav.jsx`, new `src/components/trending-page/TrendingView.jsx`, `docs/bug-register.md` (R-222, R-223), `docs/coordination.md`.
+
+Checks (Claude Code):
+- `npm run lint` passed; `npm run test:contracts` 732/732; `npm run build` passed (48/48).
+- Local backend check (AGENTS.md rule 4, nothing deployed): the Go API from `backend/` ran on `127.0.0.1:8787` (placeholder Supabase values, no GitHub token), and the app was built and served with `SEFGH_GO_API_URL` pointing at it.
+  - `/api/github/trending?since=daily&spokenLanguage=english` returned 200 with real repositories, and the page showed six in the leaderboard.
+  - `/api/github/languages` returned 200 with the live list.
+  - `/api/github/trending-developers?since=daily` returned 200 with an **empty list** locally, so developer rows were not seen with data; the empty state was.
+- Browser at 1440px and 375px:
+  - Editors' Choice opens, collapses (table moved from 374px to 234px from the top), and the choice is remembered;
+  - topic highlights render; no island menu and no footer;
+  - no horizontal overflow on a phone.
+
+Not verified: developer rows with real data (empty locally); topic highlights with more than one topic group (one group locally).
+
+Next: the Git Agent merges `claude/trending-redesign` into `redesign/integration` with `--no-ff`, then removes this worktree and deletes the branch. Owner decision pending: R-223 (Editors' Choice data). Next page: Profile (suggested). Rollback: revert the commit.
+
+Writer released: yes. No processes left running: the local Go API and `next start` (3111) were stopped.
+
+## Handoff: REPO-001 Repo details page redesign (Claude Code, 2026-11-08)
+
+Status: **implementation complete; local checks passed; owner reviewed the local page and approved commit and handoff (2026-11-08); committed in one task commit on `claude/repo-redesign`; unreviewed by another agent; not deployed**. Owner Claude Code. Branch `claude/repo-redesign` (worktree `.claude/worktrees/repo-redesign`), from `redesign/integration` at `adc64c2`; to be merged into `redesign/integration` with `--no-ff`, never into `main`. `npm run handoff` run on the commit.
+
+What: `/repo/[owner]/[repo-name]` rebuilt on the owner's picks (SEFGH Design System, "Repo details page" cards). The server data is unchanged: `fetchRepoForPage` through Go, and `fetchSefghData` for votes, ratings, comments and saves. `RecordRepoVisit` stays.
+- **Header (H3, with H2's rain and Scout):** the app rail and top bar (`HomeShell`, title "Repository"), a "← Search" link, owner avatar, `owner / name`, description, a stats line (language, stars, forks, watching, updated) and underline tabs README · Video · Comments (with the comment count), over a faint `ContributionRain`.
+- **Two columns (L2 with S3):**
+  - Left: the README, the Video tab (existing `RepoVideoTab`), or Comments (existing `RepoCommentsSection`).
+  - Right: About (description, topics, license, default branch, created, updated, open issues) with Scout flipped and standing on its top edge, then the existing `RepoRatingSection` in a new `compact` layout.
+- **README (new on this page):** loaded from `GET /api/github/repo/{owner}/{repo}` (`readme`), the endpoint `CodeExplorer` already uses, and rendered with `MarkdownRenderer`. A skeleton shows while loading; "No README found · Open on GitHub" shows otherwise.
+- **Floating action bar (A3):** fixed at the bottom (above the mobile bottom nav), holding:
+  - Open code (the existing `RepoDrawer` with `CodeExplorer`);
+  - Collect (existing `RepoCollectButton`, new `compact` icon mode, same `/api/repo/collect` calls);
+  - Open on GitHub, and Discuss (discussions if enabled, otherwise issues, as before);
+  - QR (existing `RepoQRCode`) and the vote (existing `RepoVoteSection`);
+  - Claim (disabled, "coming soon", as before).
+- **C2 difference:** the rating data has only `total` and `average`, so the star-breakdown bars from the mock-up were not built. No numbers were invented.
+- `PageWrapper` treats `/repo/*` as an own-layout page (no small site footer, like Home and Search); `DynamicIslandNav` is hidden on `/repo/*`. `RepoDetailsLayout` is no longer used, but it remains until the clean-up task.
+- **Correction:** HOME-001 and SEARCH-001 said the app had no way to star a repo. It has one: Collect (`/api/repo/collect`), which `/api/repo/starred` lists. Collect/Star buttons could be added to Home's table and Search's drawer later with `RepoCollectButton compact`.
+
+Changed files: `src/app/repo/[owner]/[repo-name]/page.js`, `src/components/PageWrapper.jsx`, `src/components/navigation/DynamicIslandNav.jsx`, `src/components/repo-details/RepoCollectButton.jsx` (optional `compact`/`className`), `src/components/repo-details/RepoRatingSection.jsx` (optional `compact`), new `src/components/repo-page/RepoView.jsx`, `docs/coordination.md`.
+
+Checks (Claude Code):
+- `npm run lint` passed; `npm run test:contracts` 732/732.
+- `npm run build` passed (48/48). The very first build failed once inside `next/font/google`; it passed on retry with no code change, so that was a font download hiccup.
+- Backend connection, checked locally per AGENTS.md rule 4 (nothing deployed): the Go API ran from `backend/` on `127.0.0.1:8787` (`go run ./cmd/api`, placeholder Supabase values, no GitHub token), and the app was built and served with `SEFGH_GO_API_URL` pointing at it. `GET /api/github/public-repo/bevyengine/bevy` answered 200 with real GitHub data, and the page rendered it. `GET /api/github/repo/bevyengine/bevy` (rewritten to Go) returned the README, which rendered.
+- Browser at 1440 and 375px:
+  - tabs, Video empty state, and the drawer opening and closing (Esc);
+  - floating bar buttons present, no site footer;
+  - no horizontal overflow at 375px, and the bar sits above the bottom nav.
+
+Not verified:
+- Signed-in Supabase data (votes, ratings, comments, saves read their defaults with placeholder Supabase values), so posting a comment, rating, voting and saving were not exercised.
+- GitHub's unauthenticated limit of 60 requests per hour applies to these local checks.
+
+Next: the Git Agent merges `claude/repo-redesign` into `redesign/integration` with `--no-ff`, then removes this worktree and deletes the branch. Next page: Trending (suggested). Rollback: revert the commit.
+
+Writer released: yes. No processes left running: the local Go API and every `next start` (3108–3110) were stopped.
+
+## Handoff: REDESIGN-BRANCH-001 redesign integration branch (Claude Code, 2026-11-07)
+
+Status: **complete; committed on `claude/home-redesign`; not yet acted on by the Git Agent**. Owner Claude Code, at the owner's request.
+
+Decision (owner): all redesign work goes to a long-lived `redesign/integration` branch with full commit history (merge commits, no squash), tested locally against the real backend and never deployed, until the owner finishes the redesign and merges it into `main` themselves.
+
+Changed:
+- `AGENTS.md`: new section "Redesign integration branch and deploy hold" (base and target branch, `--no-ff` merges, keeping `main` merged in, local backend checks, no deploys, old UI until the end, one worktree at a time).
+- `vercel.json`: `git.deploymentEnabled` now also has `"redesign/integration": false`.
+- `docs/coordination.md`: this record and the state lines.
+
+Needs the Git Agent: create `redesign/integration` from `main`, merge `claude/home-redesign` into it with `--no-ff` (not into `main`), push it, then remove the `home-redesign` worktree. Until that branch exists, the next redesign task cannot start from it.
+
+Checks: `vercel.json` parses as JSON; `npm run handoff` run on the commit. Not verified on Vercel: that neither `main` nor `redesign/integration` deploys; confirm in the Vercel Deployments list after the next push.
+
+Writer released: yes.
+
+## Handoff: DEPLOY-HOLD-001 hold production deploys from main (Claude Code, 2026-11-07)
+
+Status: **complete; committed on `claude/home-redesign` after SEARCH-001; takes effect only once merged into `main`; not verified on Vercel**. Owner Claude Code, at the owner's request.
+
+Why: the new landing page (LANDING-001, merged as PR #3) went live on `sefgh-main.vercel.app` automatically. The Git Agent pushed `main` to GitHub, and the Vercel Git integration deploys every push to `main`. The owner wants the redesign to go live only when it is finished, together with the retirement of the old UI.
+
+What: a new `vercel.json` with `"git": { "deploymentEnabled": { "main": false } }`. Pushes to `main` stop creating Vercel deployments; other branches (previews) still deploy. Vercel reads the file from each commit, so the merge commit that brings this branch (HOME-001, SEARCH-001 and this file) into `main` is itself not deployed. The landing page already live stays live until the owner rolls it back or deploys again.
+
+Lifting the hold, owner only: delete the `main` entry (or the file), merge, and redeploy, or deploy by hand from the Vercel dashboard or CLI.
+
+Checks: `vercel.json` parses as JSON; `npm run handoff` (contracts and Go checks) run on the commit. Not verified: Vercel behaviour. Agents have no Vercel deployment access here, so whether the next push to `main` is skipped is unconfirmed until it happens; confirm in the Vercel dashboard's Deployments list after the next merge.
+
+Writer released: yes.
+
+## Handoff: SEARCH-001 Search page redesign (Claude Code, 2026-11-07)
+
+Status: **implementation complete; local checks passed; owner reviewed the layout preview and approved the commit (2026-11-07); committed in one task commit on `claude/home-redesign`; unreviewed by another agent; not deployed**. Owner Claude Code. Branch `claude/home-redesign`, on top of HOME-001 (`81b515d`, not yet in `main`). It reuses Home's shell and fonts, so the owner's one-worktree rule kept it in this worktree rather than a new one. `npm run handoff` run on the commit. Owner decision (2026-11-07): the old UI is retired only once the redesign is finished, and deployment stays the owner's call; agents do not deploy.
+
+What: `/search` rebuilt on the approved design-system picks (SEFGH Design System, "Search page" cards), inside Home's rail. The search itself is unchanged: `useGitHubSearch` still drives `/api/github/search`, filters, pages, history saving and the 30-minute cache.
+- **Before searching (E2):** "Find a repository", the bar, two platform numbers from `platform_stats` (as the old banner read them; "—" if unavailable), and six "Try a search" cards that run their query.
+- **Bar (B2 + B3):**
+  - The mode is a narrow "Scout ▾" chip inside the bar (same three modes; only UI state, as before), plus the existing AI enhance-query button.
+  - One panel holds AI suggestions (same `/api/ai/suggestions` call, 300 ms debounce) and recent searches (same history source, top 5, filtered by the typed text).
+  - A small switch turns AI suggestions off, remembered as `sefgh.searchSuggestions`; history stays either way.
+  - Keys: "/" focuses the bar, ↑/↓ move through the panel, Enter picks, Esc closes.
+- **Filters (F1):** the old navbar's language, stars, updated (dateRange), license and sort, as chips. Active chips turn blue, with Clear all. Behaviour change: a filter **the user changes** now re-runs the current search; the old navbar only applied filters on the next search. Filters restored from the cache do not trigger a request.
+- **Understood as (Q1):** one line from the existing `analyzeQuery`, now exported from `QueryUnderstandingPanel.jsx`; nothing else in that file changed.
+- **Results (R1/R2/R3):** Rows, Cards or Table behind a switch, remembered as `sefgh.searchView` (default Rows), with the old pagination rules and the "GitHub shows the first 1,000 results" note. No match score is shown: the search API does not return one.
+- **Preview (V2):** a result opens a Sheet drawer (focus trap, Esc, overlay) holding the existing `CodeExplorer`, plus an "Open repository" bar linking to `/repo/owner/name`. This replaces the split pane. Star and Ask AI from the mock-up are not added: the app has no add-star call in use, and chat's acceptance of a starting question is unverified. `CodeExplorer` keeps its own look (theme tokens in the dark scope).
+- **Shell:** `HomeShell` takes `showSearch` and `title`, so Search hides the top-bar search and time tabs; Home is unchanged. `DynamicIslandNav` is also hidden on `/search`. The small site `Footer` is dropped here, as on Home.
+- The old Search components (`SearchBox`, `SearchNavbar`, `SearchResults`, `SearchStats`, `PopularSearches`, `SearchNavGuide`, `SearchHeader`, `ViewToggle`, `SearchFilters`) are no longer used by `/search` but remain in the repo.
+
+Changed files: `docs/coordination.md`, `src/app/search/page.js`, `src/components/home/HomeShell.jsx`, `src/components/navigation/DynamicIslandNav.jsx`, `src/components/search/QueryUnderstandingPanel.jsx` (export only); new `src/components/search-page/` (`SearchView.jsx`, `SearchBar.jsx`, `SearchFilterChips.jsx`, `SearchResultsViews.jsx`, `RepoPreviewDrawer.jsx`).
+
+Checks (Claude Code):
+- `npm run lint` passed. One justified `eslint-disable-next-line react-hooks/exhaustive-deps`, with a comment: the filter re-run must depend on filters only.
+- `npm run test:contracts` 732/732.
+- `npm run build` passed (48/48), with placeholder public Supabase values.
+- Browser (`next start` on 3108, started from this worktree) at 1440px and 375px. The search API and AI suggestions were fed sample responses in the browser only. Verified:
+  - before-search state, with narrow chip and button;
+  - suggestion panel and keyboard pick (one request);
+  - Rows, Cards and Table views, with the choice remembered;
+  - a Language chip change re-runs exactly one request with `language=Rust`;
+  - Clear all appears;
+  - the drawer opens with the Open repository link, Esc closes it, and the Sheet's duplicate close button is hidden;
+  - the suggestions switch off is remembered and shows the history-only note;
+  - no overflow at 375px.
+
+Not verified: real search, suggestions and history data (no `.env.local`); `CodeExplorer` content (GitHub is not reachable from this local preview); `platform_stats` numbers.
+
+Next: Git Agent synchronization of `claude/home-redesign` (HOME-001 + SEARCH-001); then the next page (Repo details suggested). After the last page, a bounded clean-up task removes the old, unused UI components. Rollback: revert the commit.
+
+Writer released: yes. No processes left running (the local preview server was stopped).
+
+## Handoff: HOME-001 Home page redesign (Claude Code, 2026-11-07)
+
+Status: **implementation complete; local checks passed; owner reviewed the running page and approved commit and handoff (2026-11-07); committed in one task commit on `claude/home-redesign`; unreviewed by another agent; not deployed**. Owner Claude Code. Branch `claude/home-redesign` (worktree `.claude/worktrees/home-redesign`, created from `main` at `423a8d4` because the app would not merge `main` into the old LANDING-001 worktree: a protected `.claude/settings.json` change needed an origin confirmation that did not take). The old worktree `design-system-extraction-805583` was unregistered and its merged branch deleted; Windows refused to delete its folder (files in use), so `.claude/worktrees/design-system-extraction-805583` is a leftover folder to remove. `idea-planning-d33343` has uncommitted ADR-0003 work and was left alone. Resulting commit: the HOME-001 commit on `claude/home-redesign`; `npm run handoff` run on it.
+
+What: `/home` rebuilt on the approved design-system direction (SEFGH Design System artifact, "Home page" cards), always dark like the landing page:
+- **Shell:** a 72px icon rail by default that expands to a 232px labelled sidebar with a Submit nudge, remembered in `localStorage` (`sefgh.homeSidebar`). Top bar: time tabs, search with ⌘K/Ctrl+K, `NotificationBell`, avatar or Sign in. `DynamicIslandNav` is now also hidden on `/home`. Starred and History show only when signed in, as before.
+- **Header:** "Welcome back, <first name>." (signed out: "Discover projects."), with three numbers: new projects this week matching the user's preferences, starred count (`/api/repo/starred`), and total searches (search-history count). Any failed value shows "—".
+- **One card with a two-way switch** (clock / sliders): "Continue where you left off" shows opened repositories and recent searches; "Sharpen your feed" shows topics followed out of 5, with Add topics (opens the existing PreferencesDialog) and Later. Default is Sharpen until this browser has opened any repository, then Continue. A manual choice is remembered (`sefgh.homePanel`) and wins.
+- **Opened repositories:** SEFGH stores no repository visits, so the owner chose browser-only storage. The repo page renders `RecordRepoVisit`, which keeps the last 10 in `localStorage` (`sefgh.recentRepos`). It is per device and cleared with site data. No database change.
+- **Topics:** a column (chips on small screens) from preferences or live categories with counts, plus "+ edit preferences".
+- **Feed:** the existing projects query per time tab, the same filtering and Load more, as a dense table (project, language, stars, views, age). Clicking Stars, Views or Age sorts the rows loaded so far (descending, then ascending, then off). Rows open `/repo/owner/name`, or the GitHub URL in a new tab, as the old cards did. There is no per-row save button: the app has no add-star API in use, and none was invented.
+- **Right rail:** the profile card shows a GitHub-style graph of **searches per day** over 18 weeks (owner's choice; built from the newest 1000 saved searches), level and title, the contributions bar, followers, projects, View profile and Log out. About keeps Feedback · Business · Links. Signed out, a Sign in card shows instead.
+- **Fonts:** the shared Commit font module is now `src/lib/fonts/commit.js`, used by both `/` and `/home`.
+- Kept: AutoOnboarding, PreferencesDialog, MobileBottomNav.
+- Dropped from `/home`: the small site `Footer` on md+ (not in the approved design). `TopicsNav`, `ProjectsFeed`, `ProjectCard`, `UserProfileCard`, `AboutCard` and `CategoriesSidebar` are no longer used by `/home` but remain in the repo.
+
+Changed files: `docs/coordination.md`, `src/app/page.js`, `src/app/home/page.js`, `src/app/repo/[owner]/[repo-name]/page.js`, `src/components/navigation/DynamicIslandNav.jsx`; new `src/lib/fonts/commit.js`, `src/lib/home/recentRepos.js`, `src/hooks/home/useHomeActivity.js`, `src/hooks/home/useStoredChoice.js`, `src/components/repo-details/RecordRepoVisit.jsx`, and in `src/components/home/`: `HomeView.jsx`, `HomeShell.jsx`, `HomeWelcome.jsx`, `HomeTopics.jsx`, `HomeProjectTable.jsx`, `HomeProfile.jsx`, `home.module.css`. Not for commit: `.claude/launch.json` (local preview config).
+
+Checks (Claude Code):
+- `npm run lint` passed.
+- `npm run test:contracts` 732/732. The first run failed `date-format` (a tooltip used a non-en-IN date); fixed by using the shared `formatDate`/`formatRelativeTime`.
+- `npm run build` passed (48/48), with placeholder public Supabase values because the worktree has no `.env.local`.
+- Browser (`next start`), checked at 1440, 1280 and 375px:
+  - shell, rail/sidebar toggle and persistence;
+  - the Continue default with stored repositories, and Sharpen for a new visitor;
+  - signed-out profile card;
+  - no horizontal overflow at 375px.
+- Fixed during the check:
+  - the island covered the top bar;
+  - the top-bar tabs did not hide on phones (a module `display` beat `hidden`), so Sign in overflowed;
+  - the table squeezed to 426px at 1280px with the sidebar open (the profile column now waits for 2xl then).
+- The table, topics, sorting and topic filtering were checked by feeding sample `projects`/`categories` rows to the page's `fetch` in the browser only; no live data was read.
+
+Not verified: real data (no `.env.local`; signed-in numbers, real search graph, real feed), PreferencesDialog in the dark scope, and keyboard-only use beyond the focus rings.
+
+Next: Git Agent synchronization; then check the page with real data (signed-in numbers, search graph, feed); the next page through the design-system flow. Optional: remove the now-unused old Home components; delete the leftover `design-system-extraction-805583` folder. Rollback: revert the commit.
+
+Writer released: yes. No processes left running.
 
 ## Handoff: AGENT-AUDIT-001 audit and fix agent context files, hook and skills (Claude Code, 2026-11-14)
 
@@ -4508,6 +5393,8 @@ Plan:
 8. Lesson 20. 9. Deliberate breaks. 10. Docs, full checks, production probe, handoff.
 Milestone 1 (steps 1-3 written and passing their package tests): githubaccess/session.go `SignedInUser` with session_test.go, whose 21 reply cases and header cases were produced by running the real verify-bearer.js; access.go now shares `sessionToken`, `deadline` and `askSupabase` with it, and its bearer pattern matches "Bearer" in ASCII only, because Go's (?i) let a long s or Kelvin sign through where JavaScript does not (an identity call Next.js never makes; same 401). jscompat/utf16.go `UTF16` writes JSON as JSON.stringify does, values checked against Node. aitest.Decode keeps a lone surrogate escape visible instead of turning it into U+FFFD on both sides. aiprovider returns `Undefined` for a missing content field and has title.go (`TitleMessages`, `TitleOptions`), checked against the contract's recorded title request. Not yet started: aichat, fixtures, wiring, browser, lesson. If interrupted: `go test -count=1 ./...` in backend is expected to pass as the tree stands.
 Milestone 2 (steps 4-7 written and passing): backend/internal/aichat (handler.go, messages.go, title.go; contract_test.go runs every case in memory and over a socket with the real verifier and provider client behind one stand-in transport; handler_test.go, title_test.go with values checked in Node). Fixtures, additive, recorded from the unchanged Next.js handler: ai-chat 78 -> 84 (reply-without-content and reply-message-is-text, defect, answer {}; title-fallback-cuts-a-character-in-two, defect, a lone surrogate escape; title-only-quotation-marks, defect; title-trimmed-as-javascript-trims; dropped-message-is-still-checked). No existing byte changed. cmd/api: `aiMux(logger, verifier)` serves POST /api/ai/chat with its own per-user allowance; ai_wiring_test.go gains three chat tests; main_test.go checks sign-in plus one provider call fits the write timeout. next.config.mjs `ai-chat`; rewrite test; probe has six chat scenarios and a /models stand-in. Browser: src/lib/ai/chat-request.js `postChat` sends `Authorization: Bearer <access token>`; useChatMessages.js uses it for all four calls; scripts/contracts/ai-chat-browser.test.mjs (3 tests) with ai-chat-loader.mjs replacing the browser client. Checks so far: backend package tests for githubaccess, jscompat, aitest, aiprovider, aisuggestions, aienhance, aichat, cmd/api pass; gofmt and vet clean; node chat + browser + rewrite tests 93 of 93; ESLint clean on changed JS. Not yet run: full suites, production probe. Still to do: lesson 20, deliberate breaks, docs, full checks, handoff.
+Milestone 4: phone repo recovered after temporary failure; real metadata, persisted comment/rating/vote/Collect, Video empty state, code drawer open/close verified375px. Toolbar bottom728.8px vs mobile nav top747.7px, clear19px gap; documentWidth375. Home graph reflects two newly saved searches today, View profile works, collapsed rail persists. Logout works and returns to Landing; signed-in / redirects/home, so signed-in Landing visuals unavailable by design. Signed-out desktop Landing hero/footer/Insider render, documentWidth1440; no console errors. Rain visible at hero, smoothness and actual footer shatter remain unverified (screenshots cannot establish frame pacing). R-227 records pagination no advance (direct page2API200/30items), R-228 broken README relative file links (404), R-229 transient metadata failure masked as404 (later recovered). Browser request count/network capture unavailable, sampled compiled rewrites verified. Remaining: Landing hero navigation/footer route checks/phone, signed-out Home/Search/Repo/Trending at both widths, consolidate exact PASS/FAIL/NOT CHECKED, commit/docs handoff after complete. Owner servers remain running/untouched, no owned processes. Writer held, authorized docs only.
+
 Milestone 3: lesson 20 (learn-go/20-text-as-javascript-counts-it) written; as shipped it fails its test without panicking, and `go test -count=1 -tags solution ./...` passes 21 lesson packages; lessons 06 and 16 and the lesson index updated. Docs updated: contracts/ai-chat/README.md, backend/README.md, ADR (three recorded differences, AI-002c note), backend-map.md, claude-review.md (the bearer-pattern finding). Browser breaks in memory: 8 of 8 noticed. Go breaks in a scratch copy: running in the background; of the first 28, one did not compile (my break; rewritten) and one was not noticed (the 4 MiB body limit, because the test measured against the constant itself; the test now pins the value). The editing tool turned `\u` escapes in two Go test files into raw characters; they are rebuilt from code points and every new or changed Go file is ASCII. Still to do: rest of the breaks and a rerun of the misses, full checks, production probe, handoff record.
 Then: the background break run finished, the misses were fixed and rerun, and the full checks and production probe ran; results are in the handoff above. No process is running.
 
@@ -4704,7 +5591,17 @@ Recorded on arrival, still true: the Git Agent committed the two earlier batches
 Earlier note: Claude Code owns this task; it is itself the independent review of Codex's AUTH-001 and AUTH-002. Base/current main @ 9480ef9; tree clean at start; previous writer released.
 Recorded on arrival: the Git Agent committed the last two batches as b5745b3 and 9480ef9. `node scripts/agent-handoff.mjs --status --ci` reported the Backend verification run 38360938461 on 9480ef9 as completed, success. That run includes `go test -race` on Linux and covers both batches. Claude Code read the status through the script and did not open the logs.
 Plan: 1) read the current access code and AUTH-002's changes; 2) deliberate breaks of access.js in memory and of access.go in a scratch copy; 3) fix only what the breaks or reading show, with tests; 4) REVIEW-006 record; 5) checks and handoff.
+Milestone 4: phone repo recovered after temporary failure; real metadata, persisted comment/rating/vote/Collect, Video empty state, code drawer open/close verified375px. Toolbar bottom728.8px vs mobile nav top747.7px, clear19px gap; documentWidth375. Home graph reflects two newly saved searches today, View profile works, collapsed rail persists. Logout works and returns to Landing; signed-in / redirects/home, so signed-in Landing visuals unavailable by design. Signed-out desktop Landing hero/footer/Insider render, documentWidth1440; no console errors. Rain visible at hero, smoothness and actual footer shatter remain unverified (screenshots cannot establish frame pacing). R-227 records pagination no advance (direct page2API200/30items), R-228 broken README relative file links (404), R-229 transient metadata failure masked as404 (later recovered). Browser request count/network capture unavailable, sampled compiled rewrites verified. Remaining: Landing hero navigation/footer route checks/phone, signed-out Home/Search/Repo/Trending at both widths, consolidate exact PASS/FAIL/NOT CHECKED, commit/docs handoff after complete. Owner servers remain running/untouched, no owned processes. Writer held, authorized docs only.
+
+Milestone 3: Trending real daily repository list7rows;4topic groups. Weekly Developers shows5real rows at1440and375px; names/Follow point to github.com, all popular repos unavailable. Daily list empty is handled with empty state, not labelled a bug. Refresh and period changes exercised; Editors collapse persists after reload. Rust language filter encountered visible GitHub rate-limit message, result-change acceptance pending. Confirmed phone innerWidth375/documentWidth375 on Home/Search/Trending. Home recent repo appears, counts now2starred/14searches, profile link opens profile; phone topic/panel controls work. Repo revisit became404, contemporaneous detail API429/public-metadata404; investigate rate-limit masking, phone repo checks incomplete. Real Next routes manifest maps sampled GitHub/collect/history/home-data routes to127.0.0.1:8787; direct app developer daily200empty/weekly200five confirms forwarding. Browser network capture and exact one-request count remain unavailable/unverified. Search Table and suggestions Off persisted into phone, history remains. Pagination visible button2 activated but current page remains1 without console error; root cause not established. Owner servers untouched; next: finish phone Search and recover repo when quota permits; then logout and signed-out checklist including Landing. Writer held, docs only.
+
+Milestone 2: Repo typescript-cheatsheets/react real metadata and README loaded. Posted clearly-labelled verification comment (2026-11-08), submitted4-star rating and upvote; UI shows comment count1, average4 based on1rating, upvotes1/downvotes0. Collect became Saved(1), /starred now shows2repositories including this one. Code drawer opened with real README and closed via Close. Video selected; empty state completion still pending. R-225 records Starred invalid dates, R-226 unnamed rating/vote controls. Search pagination still pending; cookie banner was found overlapping bottom controls and was dismissed with Opt out before later checks. Network capture not yet available through browser API; no arbitrary script/runtime access. Owner servers untouched. Next: Trending, phone, Home opened-repo/profile checks, then signed-out Landing and all pages. Only two allowed docs changed, writer held; no commit/handoff.
+
 Milestone 1: deliberate breaks run; no repository file changed yet. Next.js side (access.js, repoData.js, starred route), 42 breaks applied in memory: 30 noticed, 12 not. Go side (githubaccess, cmd/api wiring, githubrepos), 29 breaks in a scratch copy: 14 noticed, 13 not, 2 of my own breaks did not compile. The important misses: in Go, giving the public handlers the server GITHUB_TOKEN, or giving private handlers no token, passes every test, because the isolation test builds its own wiring and never runs the server's; in both, accepting an identity from any provider, a user with no id, an unchecked GitHub id, oversized credentials, missing configuration, a missing public key header, an oversized identity reply and a longer deadline all pass. Reading also confirmed two mismatches on malformed issuer replies (an identity id that is a number; a null identity entry).
+Milestone 4: phone repo recovered after temporary failure; real metadata, persisted comment/rating/vote/Collect, Video empty state, code drawer open/close verified375px. Toolbar bottom728.8px vs mobile nav top747.7px, clear19px gap; documentWidth375. Home graph reflects two newly saved searches today, View profile works, collapsed rail persists. Logout works and returns to Landing; signed-in / redirects/home, so signed-in Landing visuals unavailable by design. Signed-out desktop Landing hero/footer/Insider render, documentWidth1440; no console errors. Rain visible at hero, smoothness and actual footer shatter remain unverified (screenshots cannot establish frame pacing). R-227 records pagination no advance (direct page2API200/30items), R-228 broken README relative file links (404), R-229 transient metadata failure masked as404 (later recovered). Browser request count/network capture unavailable, sampled compiled rewrites verified. Remaining: Landing hero navigation/footer route checks/phone, signed-out Home/Search/Repo/Trending at both widths, consolidate exact PASS/FAIL/NOT CHECKED, commit/docs handoff after complete. Owner servers remain running/untouched, no owned processes. Writer held, authorized docs only.
+
+Milestone 3: Trending real daily repository list7rows;4topic groups. Weekly Developers shows5real rows at1440and375px; names/Follow point to github.com, all popular repos unavailable. Daily list empty is handled with empty state, not labelled a bug. Refresh and period changes exercised; Editors collapse persists after reload. Rust language filter encountered visible GitHub rate-limit message, result-change acceptance pending. Confirmed phone innerWidth375/documentWidth375 on Home/Search/Trending. Home recent repo appears, counts now2starred/14searches, profile link opens profile; phone topic/panel controls work. Repo revisit became404, contemporaneous detail API429/public-metadata404; investigate rate-limit masking, phone repo checks incomplete. Real Next routes manifest maps sampled GitHub/collect/history/home-data routes to127.0.0.1:8787; direct app developer daily200empty/weekly200five confirms forwarding. Browser network capture and exact one-request count remain unavailable/unverified. Search Table and suggestions Off persisted into phone, history remains. Pagination visible button2 activated but current page remains1 without console error; root cause not established. Owner servers untouched; next: finish phone Search and recover repo when quota permits; then logout and signed-out checklist including Landing. Writer held, docs only.
+
 Milestone 2: fixes written. Changed: backend/internal/githubaccess/access.go (replies checked field by field as the Next.js check does; DefaultTimeout and a Timeout field), backend/cmd/api/main.go (newHandler, used by run() and by tests), backend/cmd/api/{access_test.go,main_test.go}, backend/internal/githubaccess/access_test.go, src/lib/github/access.js (only a 200 is an answer; malformed identity entries skipped; deadline constant), scripts/contracts/{github-access.test.mjs,public-repository-reads.test.mjs}, contracts/github-access/cases.json (15 -> 35), contracts/public-repository-reads/cases.json (14 -> 15). New: backend/cmd/api/wiring_test.go, backend/internal/githubaccess/review_test.go, backend/internal/githubrepos/review_test.go.
 Next: rerun both sets of deliberate breaks; lesson 16 text; REVIEW-006 record; full checks and production probe; handoff. If interrupted: `git diff` shows any partial edit; the scratch scripts are outside the repository. No processes running. Account usage is not visible to Claude Code.
 
@@ -4749,6 +5646,12 @@ Writer released: yes. No processes left running. Account usage is not visible to
 Status: active. Claude Code owns this batch; reviewer unassigned. Base/current main @ b5745b3 (the Git Agent committed the previous batch); tree clean at start; previous writer released.
 Objective: record what the two remaining AI routes do today, before any port. enhance-query calls OpenAI or Anthropic directly; chat calls GitHub Models through src/lib/ai/github.js. Only global fetch and the environment are replaced; the real handlers and the real helper run. Fixture keys are obvious fakes. No provider is contacted and no real key is read.
 Plan: 1) enhance-query harness, cases, runner, README; 2) chat harness, cases, runner, README; 3) deliberate in-memory handler changes to check the fixtures notice; 4) policy proposal in the ADR; 5) full contracts, ESLint, diff check, handoff. No Go change, so no lesson and no production probe.
+Milestone 4: phone repo recovered after temporary failure; real metadata, persisted comment/rating/vote/Collect, Video empty state, code drawer open/close verified375px. Toolbar bottom728.8px vs mobile nav top747.7px, clear19px gap; documentWidth375. Home graph reflects two newly saved searches today, View profile works, collapsed rail persists. Logout works and returns to Landing; signed-in / redirects/home, so signed-in Landing visuals unavailable by design. Signed-out desktop Landing hero/footer/Insider render, documentWidth1440; no console errors. Rain visible at hero, smoothness and actual footer shatter remain unverified (screenshots cannot establish frame pacing). R-227 records pagination no advance (direct page2API200/30items), R-228 broken README relative file links (404), R-229 transient metadata failure masked as404 (later recovered). Browser request count/network capture unavailable, sampled compiled rewrites verified. Remaining: Landing hero navigation/footer route checks/phone, signed-out Home/Search/Repo/Trending at both widths, consolidate exact PASS/FAIL/NOT CHECKED, commit/docs handoff after complete. Owner servers remain running/untouched, no owned processes. Writer held, authorized docs only.
+
+Milestone 3: Trending real daily repository list7rows;4topic groups. Weekly Developers shows5real rows at1440and375px; names/Follow point to github.com, all popular repos unavailable. Daily list empty is handled with empty state, not labelled a bug. Refresh and period changes exercised; Editors collapse persists after reload. Rust language filter encountered visible GitHub rate-limit message, result-change acceptance pending. Confirmed phone innerWidth375/documentWidth375 on Home/Search/Trending. Home recent repo appears, counts now2starred/14searches, profile link opens profile; phone topic/panel controls work. Repo revisit became404, contemporaneous detail API429/public-metadata404; investigate rate-limit masking, phone repo checks incomplete. Real Next routes manifest maps sampled GitHub/collect/history/home-data routes to127.0.0.1:8787; direct app developer daily200empty/weekly200five confirms forwarding. Browser network capture and exact one-request count remain unavailable/unverified. Search Table and suggestions Off persisted into phone, history remains. Pagination visible button2 activated but current page remains1 without console error; root cause not established. Owner servers untouched; next: finish phone Search and recover repo when quota permits; then logout and signed-out checklist including Landing. Writer held, docs only.
+
+Milestone 2: Repo typescript-cheatsheets/react real metadata and README loaded. Posted clearly-labelled verification comment (2026-11-08), submitted4-star rating and upvote; UI shows comment count1, average4 based on1rating, upvotes1/downvotes0. Collect became Saved(1), /starred now shows2repositories including this one. Code drawer opened with real README and closed via Close. Video selected; empty state completion still pending. R-225 records Starred invalid dates, R-226 unnamed rating/vote controls. Search pagination still pending; cookie banner was found overlapping bottom controls and was dismissed with Opt out before later checks. Network capture not yet available through browser API; no arbitrary script/runtime access. Owner servers untouched. Next: Trending, phone, Home opened-repo/profile checks, then signed-out Landing and all pages. Only two allowed docs changed, writer held; no commit/handoff.
+
 Milestone 1: both harnesses, runners and fixture files are written and pass. New files: scripts/contracts/{enhance-fixture.mjs,ai-enhance-query.test.mjs,chat-fixture.mjs,ai-chat.test.mjs}, contracts/ai-enhance-query/cases.json (62 cases, 10 defect), contracts/ai-chat/cases.json (42 cases, 16 defect). Focused run of the two test files: 106 of 106. ESLint on scripts/contracts clean. Fixture sensitivity: 63 changes to the handlers and the helper, applied in memory only, 62 noticed at first; the miss (one trigger word) got its own case and is now noticed. No source file under src/ or backend/ changed.
 Still to do: the two contract READMEs, the policy proposal in the ADR, shared docs, full contracts, diff check, handoff. If interrupted: the fixture files are complete and self-checking; only documentation is missing. No processes running. Account usage is not visible to Claude Code.
 
@@ -4834,6 +5737,10 @@ bin/api.exe, learn-go vet both ways and 19 solution packages, lesson 18 fails
 as shipped without panicking, `npm run test:contracts` 470/470, ESLint on
 next.config.mjs and scripts/contracts clean, `git diff --check` clean,
 production probe 55 of 55 exit 0.
+Milestone 4: phone repo recovered after temporary failure; real metadata, persisted comment/rating/vote/Collect, Video empty state, code drawer open/close verified375px. Toolbar bottom728.8px vs mobile nav top747.7px, clear19px gap; documentWidth375. Home graph reflects two newly saved searches today, View profile works, collapsed rail persists. Logout works and returns to Landing; signed-in / redirects/home, so signed-in Landing visuals unavailable by design. Signed-out desktop Landing hero/footer/Insider render, documentWidth1440; no console errors. Rain visible at hero, smoothness and actual footer shatter remain unverified (screenshots cannot establish frame pacing). R-227 records pagination no advance (direct page2API200/30items), R-228 broken README relative file links (404), R-229 transient metadata failure masked as404 (later recovered). Browser request count/network capture unavailable, sampled compiled rewrites verified. Remaining: Landing hero navigation/footer route checks/phone, signed-out Home/Search/Repo/Trending at both widths, consolidate exact PASS/FAIL/NOT CHECKED, commit/docs handoff after complete. Owner servers remain running/untouched, no owned processes. Writer held, authorized docs only.
+
+Milestone 3: Trending real daily repository list7rows;4topic groups. Weekly Developers shows5real rows at1440and375px; names/Follow point to github.com, all popular repos unavailable. Daily list empty is handled with empty state, not labelled a bug. Refresh and period changes exercised; Editors collapse persists after reload. Rust language filter encountered visible GitHub rate-limit message, result-change acceptance pending. Confirmed phone innerWidth375/documentWidth375 on Home/Search/Trending. Home recent repo appears, counts now2starred/14searches, profile link opens profile; phone topic/panel controls work. Repo revisit became404, contemporaneous detail API429/public-metadata404; investigate rate-limit masking, phone repo checks incomplete. Real Next routes manifest maps sampled GitHub/collect/history/home-data routes to127.0.0.1:8787; direct app developer daily200empty/weekly200five confirms forwarding. Browser network capture and exact one-request count remain unavailable/unverified. Search Table and suggestions Off persisted into phone, history remains. Pagination visible button2 activated but current page remains1 without console error; root cause not established. Owner servers untouched; next: finish phone Search and recover repo when quota permits; then logout and signed-out checklist including Landing. Writer held, docs only.
+
 Milestone 2: differential check of the developers route, 32 inputs outside
 the 48 fixtures, Next.js handler against Go in a scratch copy: 20 agree, 12
 differ (entries that are not objects; a login that is an object, array or

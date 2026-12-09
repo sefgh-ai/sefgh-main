@@ -40,9 +40,11 @@ test('each date range counts back from now, with >= so the edge day is kept', ()
 });
 
 test('every value sent matches the Go search\'s own pattern', async () => {
-  const navbar = await readFile(new URL('../../src/components/search/SearchNavbar.jsx', import.meta.url), 'utf8');
-  const licenses = [...navbar.matchAll(/value: "([a-z0-9.-]+)"/g)].map((m) => m[1]).filter((v) => !['day', 'week', 'month', 'year'].includes(v));
-  assert.ok(licenses.length >= 4, 'the navbar lists its licenses');
+  // The redesigned filter chips (SEARCH-001); the old SearchNavbar went in OLD-UI-001.
+  const chips = await readFile(new URL('../../src/components/search-page/SearchFilterChips.jsx', import.meta.url), 'utf8');
+  const list = chips.match(/const LICENSES = \[(.*)\];/)[1];
+  const licenses = [...list.matchAll(/\["([a-z0-9.-]+)", /g)].map((m) => m[1]);
+  assert.ok(licenses.length >= 4, 'the filter chips list their licenses');
   for (const license of licenses) assert.match(sent({ license }).license, accepts.license, license);
   for (const dateRange of ['day', 'week', 'month', 'year']) assert.match(sent({ dateRange }).created, accepts.created, dateRange);
   for (const topic of sent({ topics: ['web', 'cli'] }).topic.split(',')) assert.match(topic, accepts.topic);

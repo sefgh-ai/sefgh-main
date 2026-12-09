@@ -37,24 +37,42 @@ export async function fetchRepoFromGitHub(owner, repo) {
   }
 }
 
+// Seconds to wait before a retry: Go's Retry-After when usable, else 60.
+function retryAfterSeconds(response) {
+  const seconds = Number(response?.headers?.get?.('retry-after'));
+  return Number.isInteger(seconds) && seconds >= 1 && seconds <= 3600 ? seconds : 60;
+}
+
 /**
- * P7-02: the repository page always reads through Go. Without the Go origin,
- * or when Go cannot return public metadata, the page follows its not-found path.
- * fetchRepoFromGitHub remains only for the Next starred route until P7-04.
+ * P7-02: the repository page always reads through Go. Contract version 2
+ * (BUG-075, R-229) tells a missing repository from GitHub being unavailable:
+ * - `{ status: 'ok', repo }`: Go returned a public repository.
+ * - `{ status: 'missing' }`: Go said 404, the reply is not a public
+ *   repository, the name is invalid, or there is no Go origin.
+ * - `{ status: 'busy', retryAfter }`: Go said 503 or another 5xx, or could
+ *   not be reached; the page offers a retry instead of a not-found page.
  */
 export async function fetchRepoForPage(owner, repo) {
   const origin = (process.env.SEFGH_GO_API_URL || '').replace(/\/+$/, '');
-  if (!origin) return null;
-  if (!isValidOwner(owner) || !isValidRepoName(repo)) return null;
+  if (!origin) return { status: 'missing' };
+  if (!isValidOwner(owner) || !isValidRepoName(repo)) return { status: 'missing' };
+  let response;
   try {
-    const response = await fetch(`${origin}/api/github/public-repo/${owner}/${repo}`, {
+    response = await fetch(`${origin}/api/github/public-repo/${owner}/${repo}`, {
       cache: 'no-store',
       redirect: 'error',
       // Go bounds its own GitHub read to 10 seconds.
       signal: AbortSignal.timeout(12_000),
     });
-    return await publicOnly(response);
   } catch {
-    return null;
+    return { status: 'busy', retryAfter: 60 };
+  }
+  if (response.status >= 500) return { status: 'busy', retryAfter: retryAfterSeconds(response) };
+  try {
+    const data = await publicOnly(response);
+    return data ? { status: 'ok', repo: data } : { status: 'missing' };
+  } catch {
+    // A 200 that is not JSON is Go misbehaving, not a missing repository.
+    return { status: 'busy', retryAfter: 60 };
   }
 }

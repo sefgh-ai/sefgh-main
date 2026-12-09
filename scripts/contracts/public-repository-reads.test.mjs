@@ -58,11 +58,18 @@ for (const c of contract.cases) {
   test(`repository page through Go: ${c.id}`, async (t) => {
     switchTo(t, `${GO}/`, '');
     const calls = [];
+    // Go answers as c.route says (contract version 2, BUG-075).
     mockFetch(t, async (url, init) => {
       calls.push({ url, init });
-      return c.expect === null ? Response.json(null, { status: 404 }) : Response.json(c.expect);
+      if (c.route.status === 200) return Response.json(c.expect);
+      const headers = c.route.retry_after ? { 'retry-after': c.route.retry_after } : {};
+      return Response.json(null, { status: c.route.status, headers });
     });
-    assert.deepEqual(await fetchRepoForPage(c.owner, c.repo), c.expect);
+    const want =
+      c.route.status === 200 ? { status: 'ok', repo: c.expect }
+      : c.route.status === 503 ? { status: 'busy', retryAfter: Number(c.route.retry_after) }
+      : { status: 'missing' };
+    assert.deepEqual(await fetchRepoForPage(c.owner, c.repo), want);
     // GitHub is asked only for a valid name, and so is Go.
     assert.equal(calls.length, Math.min(c.calls, 1));
     for (const { url, init } of calls) {
@@ -75,13 +82,40 @@ for (const c of contract.cases) {
   });
 }
 
-test('the repository page shows nothing when Go fails or says private', async (t) => {
+test('the repository page is busy, not missing, when Go fails (R-229)', async (t) => {
   switchTo(t, GO, 'github-public-repo');
   let answer;
   mockFetch(t, async () => answer());
-  for (answer of [() => { throw new Error('offline'); }, () => new Response('not json'), () => Response.json({ private: true }), () => Response.json({ private: false }, { status: 500 })]) {
-    assert.equal(await fetchRepoForPage('octo', 'demo'), null);
+  const busy = [
+    [() => { throw new Error('offline'); }, 60],
+    [() => new Response('not json'), 60],
+    [() => Response.json({ private: false }, { status: 500 }), 60],
+    [() => Response.json(null, { status: 503, headers: { 'retry-after': '30' } }), 30],
+    [() => Response.json(null, { status: 503, headers: { 'retry-after': 'soon' } }), 60],
+  ];
+  for (const [reply, retryAfter] of busy) {
+    answer = reply;
+    assert.deepEqual(await fetchRepoForPage('octo', 'demo'), { status: 'busy', retryAfter });
   }
+  for (answer of [() => Response.json({ private: true }), () => Response.json(null, { status: 404 })]) {
+    assert.deepEqual(await fetchRepoForPage('octo', 'demo'), { status: 'missing' });
+  }
+});
+
+test('without a Go origin the repository is missing, and GitHub is not asked', async (t) => {
+  switchTo(t, undefined, undefined);
+  let calls = 0;
+  mockFetch(t, async () => { calls++; return Response.json({}); });
+  assert.deepEqual(await fetchRepoForPage('octo', 'demo'), { status: 'missing' });
+  assert.equal(calls, 0);
+});
+
+test('the page shows the busy state with a retry instead of a 404', async () => {
+  const page = await readFile(new URL('../../src/app/repo/[owner]/[repo-name]/page.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(read\.status === "busy"\) \{\s*return <RepoBusy /);
+  assert.match(page, /if \(read\.status !== "ok"\) \{[\s\S]{0,120}notFound\(\);/);
+  const busy = await readFile(new URL('../../src/components/repo-page/RepoBusy.jsx', import.meta.url), 'utf8');
+  assert.match(busy, /router\.refresh\(\)/);
 });
 
 test('the repository page uses the switched read for the page and its metadata', async () => {
