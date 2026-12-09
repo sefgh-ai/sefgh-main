@@ -106,8 +106,21 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released CI-PROBES-001 (2026-12-09) on branch `claude/browser-probes-redesign` (base `59b94eb`), for a PR into `redesign/integration`.
+- **Active writer:** none. Claude Code released DEPLOY-LIFT-001 and DB-CLEANUP-001 (2026-12-09) on branch `claude/deploy-and-db-cleanup` (base `887c6d8`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: DEPLOY-LIFT-001 and DB-CLEANUP-001 deploy hold lifted, unused tables dropped, Repo-DB RLS (Claude Code, 2026-12-09)
+
+**Database changes applied to production and verified; deploy-hold change committed, not merged, not deployed.** Owner approved all three on 2026-12-09 ("Yes, do 1–3"). Owner Claude Code; no reviewer. Branch `claude/deploy-and-db-cleanup`, base `887c6d8` (`main` after PR #25 and PR #26), resulting commit: the commit that adds this record.
+
+- **DEPLOY-LIFT-001:** `vercel.json` no longer sets `main: false`; `redesign/integration` stays off. `AGENTS.md` redesign rule 5 records the owner's decision. Production deploys when this PR merges into `main`. The Vercel MCP connections here cannot see the `sefgh-main` project (one sees only `sefgh-ui` and `sefgh-ai-docs-temp` in `sefghais-projects`, the other is a different team), so the deploy is not checked from here; check it in the Vercel dashboard.
+- **DB-CLEANUP-001 (User-DB `kohwfuxqbllsmvmsfqci`):** `supabase/migrations/20261209120000_db_cleanup_001_drop_unused_tables.sql` applied with `apply_migration` (`db_cleanup_001_drop_unused_tables`). The first attempt stopped on a foreign key inside the set (`repository_notifications` → `repository_comments`) and rolled back completely (checked: no backup schema, all 7 tables and 3 functions present); the drop order was fixed and the second run succeeded. `supabase/checks/db_cleanup_001_verify.sql` result: `public_tables_left 0, public_functions_left 0, backup_tables 7, backup_rows 1`. Rollback: `supabase/checks/db_cleanup_001_rollback.sql` (rows only). `docs/database/user-db.md` updated.
+- **REPO-DB-RLS-001 (Repo-DB `kiadrbqkkmncoblpcobo`):** `supabase/repo-db/20261209120100_repo_db_rls_001.sql` applied (`repo_db_rls_001`): row-level security on for nine public tables; all ten now have it. The Go reposync worker uses the service key, which bypasses it; the Next.js app reads only User-DB. Not checked: a live reposync run after the change.
+- **R-290 (owner):** remaining User-DB security-advisor findings recorded, not changed.
+
+Not done: deleting the paused `sefgh-migration-dev` project (dashboard only); Supabase Auth settings (Site URL, redirect URLs) for the production domain, which these tools cannot read. Checks: `vercel.json` parses as JSON; documentation diff reviewed. No app code changed, so no lint or build.
+
+Next: owner merges this PR (merge commit) to deploy `main`; then confirm the production deployment and sign-in on the live domain.
 
 ## Handoff: CI-PROBES-001 browser probes for the redesigned Trending and Playground (Claude Code, 2026-12-09)
 

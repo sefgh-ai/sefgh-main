@@ -71,7 +71,7 @@ The UI redesign ("Commit", in the SEFGH Design System artifact) collects on **`r
 2. **Keep the history.** Merge with `git merge --no-ff`; never squash, rebase or force-push it.
 3. **Keep it current.** Merge `main` into it when `main` moves; never the other direction.
 4. **Check locally.** Test with the real `.env.local` and, where a route runs in Go, the Go backend; record what was checked, against which data.
-5. **No deploys.** `vercel.json` turns off deployments for `main` and `redesign/integration`. Agents never deploy, lift or edit this hold, or merge the redesign into `main`; only the owner does.
+5. **Deploys.** The owner merged the redesign into `main` (PR #25) and lifted the hold for `main` on 2026-12-09 (DEPLOY-LIFT-001): `main` deploys to production again. `vercel.json` still turns off deployments for `redesign/integration`. Agents never deploy by hand or change this setting; only the owner does.
 6. **Old UI.** A bounded clean-up (OLD-UI-001) removes unused old UI before the owner's merge.
 7. **One worktree at a time.** Keep at most one redesign worktree; once its branch is merged, the Git Agent removes it and deletes the branch.
 
