@@ -3,7 +3,7 @@ import LegalDocument from "@/components/legal-page/LegalDocument";
 export const metadata = {
   title: "Cookie Policy | SEFGH",
   description: "The cookies SEFGH uses and how to control them.",
-  alternates: { canonical: "https://sefgh.org/cookie-policy" },
+  alternates: { canonical: "/cookie-policy" },
 };
 
 // LEGAL-001 (owner's pick D1): the policy text below is unchanged; only the

@@ -3,7 +3,7 @@ import LegalDocument from "@/components/legal-page/LegalDocument";
 export const metadata = {
   title: "Terms & Conditions | SEFGH",
   description: "The terms for using SEFGH.",
-  alternates: { canonical: "https://sefgh.org/terms" },
+  alternates: { canonical: "/terms" },
 };
 
 // LEGAL-001 (owner's pick D1): the policy text below is unchanged; only the
@@ -32,7 +32,7 @@ export default function TermsPage() {
             <p className="text-muted-foreground leading-relaxed">
               SEFGH-AI is an AI-powered GitHub repository search platform
               operated by SEFGH (&quot;Company,&quot; &quot;we,&quot; &quot;us&quot;). These Terms govern your
-              use of our website at sefgh.org and all related services.
+              use of our website at sefgh-main.vercel.app and all related services.
             </p>
           </section>
 

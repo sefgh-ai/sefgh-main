@@ -4,7 +4,7 @@ import CompanyPage from "@/components/site-page/CompanyPage";
 export const metadata = {
   title: "About | SEFGH",
   description: "Why SEFGH exists and what it stands for.",
-  alternates: { canonical: "https://sefgh.org/about" },
+  alternates: { canonical: "/about" },
 };
 
 const values = [

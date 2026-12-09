@@ -106,8 +106,27 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released DEPLOY-LIFT-001 and DB-CLEANUP-001 (2026-12-09) on branch `claude/deploy-and-db-cleanup` (base `887c6d8`).
+- **Active writer:** none. Claude Code released SITE-URL-001 (2026-12-09) on branch `claude/site-url-vercel` (base `7108c87`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: SITE-URL-001 site address set to sefgh-main.vercel.app (Claude Code, 2026-12-09)
+
+**Implementation complete; local checks passed; not reviewed; not merged; not deployed.** Owner decision 2026-12-09: "Use vercel.app for now". Owner Claude Code; no reviewer. Branch `claude/site-url-vercel`, base `7108c87`, resulting commit: the commit that adds this record.
+
+Also recorded here: DEPLOY-LIFT-001 is **deployed**. PR #27 merged as `b35ef5a`; Vercel cancelled that commit's `sefgh-main` build in favour of the next one, `7108c87` (auto timestamp, same code), which deployed to production ("Deployment has completed"). `https://sefgh-main.vercel.app/` answered 200 and served the generated sitemap; `/sitemap-preview` answered 404.
+
+Why: `sefgh.org` does not resolve (R-291), yet canonicals, the sitemap, `robots.txt`, `llms.txt`, the layout's social and structured-data URLs and the API `curl` example used it.
+
+- `src/lib/site/public-pages.js`: `SITE_URL = "https://sefgh-main.vercel.app"`, the one place the address is set.
+- `src/app/layout.js`: `metadataBase: new URL(SITE_URL)`; Open Graph, Twitter and JSON-LD URLs from `SITE_URL`.
+- 24 page files: `alternates.canonical` is relative (`"/about"`), resolved against `metadataBase`.
+- `src/app/api-reference/page.js` (curl example), `src/app/terms/page.js` (prose), `public/robots.txt`, `public/llms.txt`.
+- `scripts/contracts/content-pages.test.mjs`: robots check uses `SITE_URL`; new R-291 guard (no `https://sefgh.org` in `src/` or `public/`, relative canonicals, `metadataBase` from `SITE_URL`). Checked that it fails when an absolute `sefgh.org` canonical is put back.
+- `docs/bug-register.md`: R-291. Email addresses at `sefgh.org` are left as they are: open for the owner.
+
+Checks: `npm run lint` passed; `npm run build` passed (placeholder Supabase settings); built `/about` has canonical, `og:url` and `og:image` on `sefgh-main.vercel.app`, the built sitemap lists `https://sefgh-main.vercel.app/...`, and the only `sefgh.org` left in built HTML is the five email addresses; `node --test scripts/contracts/content-pages.test.mjs` 4/4; `npm run handoff` (below).
+
+To switch to a real domain later: change `SITE_URL` and the two lines in `public/robots.txt` and `public/llms.txt`, then set Supabase Auth's Site URL to match.
 
 ## Handoff: DEPLOY-LIFT-001 and DB-CLEANUP-001 deploy hold lifted, unused tables dropped, Repo-DB RLS (Claude Code, 2026-12-09)
 

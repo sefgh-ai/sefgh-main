@@ -4,7 +4,7 @@ import LegalDocument from "@/components/legal-page/LegalDocument";
 export const metadata = {
   title: "Code of Conduct | SEFGH",
   description: "Community expectations and enforcement guidelines.",
-  alternates: { canonical: "https://sefgh.org/code-of-conduct" },
+  alternates: { canonical: "/code-of-conduct" },
 };
 
 const rules = [

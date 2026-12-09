@@ -5,7 +5,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "SEFGH for teams | SEFGH",
   description: "How teams can use SEFGH to find and evaluate open source projects.",
-  alternates: { canonical: "https://sefgh.org/business" },
+  alternates: { canonical: "/business" },
 };
 
 const useCases = [

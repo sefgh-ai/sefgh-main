@@ -1,10 +1,11 @@
 import Link from "next/link";
 import SupportPage from "@/components/site-page/SupportPage";
+import { SITE_URL } from "@/lib/site/public-pages";
 
 export const metadata = {
   title: "API Reference | SEFGH",
   description: "Personal API keys and public repository search.",
-  alternates: { canonical: "https://sefgh.org/api-reference" },
+  alternates: { canonical: "/api-reference" },
 };
 const available = process.env.NEXT_PUBLIC_SEFGH_KEYS_V1 === '1';
 
@@ -30,7 +31,7 @@ export default function ApiReferencePage() {
           <section>
             <h2>GET /api/v1/search</h2>
             <p>Send a repository query in the <code>q</code> parameter and your key in the <code>Authorization: Bearer</code> header. Responses use <code>total_count</code> and <code>items</code>.</p>
-            <pre><code>{'curl --get https://sefgh.org/api/v1/search --data-urlencode "q=Go HTTP server" --header "Authorization: Bearer $SEFGH_API_KEY"'}</code></pre>
+            <pre><code>{`curl --get ${SITE_URL}/api/v1/search --data-urlencode "q=Go HTTP server" --header "Authorization: Bearer $SEFGH_API_KEY"`}</code></pre>
             <p>The playground can test this endpoint with a pasted key. Tests count toward your quota. Quotas and key availability depend on your account; this page does not promise an unlimited allowance.</p>
             <dl><div><dt>401</dt><dd>Check that your API key is complete, active and unexpired.</dd></div><div><dt>429</dt><dd>Your quota has been reached. Wait before trying again.</dd></div><div><dt>503 or 404</dt><dd>The key service is unavailable. Creation may be unconfirmed: refresh the metadata list and revoke unexpected keys before trying again.</dd></div></dl>
           </section>
