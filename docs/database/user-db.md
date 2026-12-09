@@ -31,6 +31,7 @@ Also recorded, not part of the fix:
 - R-076: `/api/repo/vote` calls `get_repo_vote_stats`, which does not exist.
 - R-075: comments and videos ask `profiles` for `username`, which does not exist (the column is `full_name`).
 - R-077: the trending refresh writes with the public key and no session; only the service role may write `trending_repos`, so it cannot fill the table (0 rows).
+- DB-CLEANUP-001 (owner, 2026-12-09): dropped `repository_comments`, `repository_comment_votes`, `repository_notifications`, `repository_cache`, `repo_claims`, `repo_embeddings` and `repository_votes` (0 rows each, 1 in `repository_votes`), their triggers, and the functions `create_reply_notification`, `update_cache_fetch` and `match_repo_embeddings`. Rows kept in schema `db_cleanup_001_backup`; see `supabase/migrations/20261209120000_db_cleanup_001_drop_unused_tables.sql`.
 - R-078: unused tables with loose or no rules. Read again on 2026-10-28 (OWNER-ANSWERS-003): rows 0 `repository_notifications`, 0 `repository_shares`, 1 `repository_bookmarks`, 1 `user-data`; `repository_notifications` is written by the trigger `trigger_reply_notification` (`AFTER INSERT` on `repository_comments`, `create_reply_notification()`, run as the caller), and `get_repository_stats(text)` reads bookmarks and shares. **Changed 2026-10-28 (OWNER-ANSWERS-005):** `../../supabase/migrations/20261028120000_r078_drop_unused_tables.sql` applied: shares, bookmarks and `user-data` are in the closed schema `r078_backup` and gone from `public`, with `get_repository_stats(text)`; `repository_notifications` stays, written only by the reply trigger, whose function now runs with its owner's rights.
 - R-103: `user_stats` lets a user insert and update their own row. Read on 2026-10-28: 22 rows, all at the column defaults; 11 of 33 users have none; `on_auth_user_created_stats` (security definer) creates one at sign-up. **Changed 2026-10-28:** every user has a row (33 of 33) and users have no insert or update rule; reads unchanged. Applied: `../../supabase/migrations/20261028120100_r103_user_stats_server_only.sql`.
 - R-079: the four stats views run with the owner's rights.
@@ -47,20 +48,15 @@ Row-level security is on for every table. "Own" means `auth.uid()` equals the ro
 | `api_keys` | own | insert, update, delete own | key stored as written (R-039) |
 | `api_limits`, `api_logs` | own | insert (and update for limits) own | |
 | `categories` | `is_active` rows | insert if signed in; update own (`created_by`) | two identical update policies |
-| `comment_votes`, `repo_votes`, `repo_ratings`, `repository_votes`, `repository_comment_votes` | everyone | own | |
+| `comment_votes`, `repo_votes`, `repo_ratings` | everyone | own | |
 | `notifications` | own | insert, update, delete own | |
 | `onboarding_data`, `search_history`, `user_conversations`, `repo_collections` | own | own | |
 | `platform_stats` | everyone | service role only | counters change through `increment_platform_stat` |
 | `profiles` | everyone; since SEC-001 every column except `email` (R-070) | insert, update, delete own | duplicate insert, select and update policies; `id` references `auth.users` |
 | `projects`, `repo_videos` | everyone | own (`uploaded_by` for videos) | |
-| `repo_claims` | own, or `claim_status = 'verified'` | insert own | |
 | `repo_comments` | not deleted, or own | own | |
-| `repo_embeddings` | everyone | none | semantic search |
 | `repo_submissions` | own | insert own | |
 | `repository_bookmarks` | everyone (R-078) | insert, delete own | not used by this code; 1 row |
-| `repository_cache` | everyone | service role | |
-| `repository_comments` | everyone | own | not used by this code; a trigger notifies on replies |
-| `repository_notifications` | own | insert: anyone, `with check (true)` (R-078) | not used by this code; 0 rows |
 | `repository_shares` | everyone | insert: anyone, `with check (true)` (R-078) | not used by this code; 0 rows |
 | `shared_conversations` | public and not deleted, or own | own | `conversation_id` and `created_by` required; 4 rows |
 | `trending_repos` | everyone | service role only; until SEC-001 also `authenticated` (R-073) | 0 rows |
@@ -82,7 +78,6 @@ The `vector` extension's functions are left out.
 | `increment_platform_stat(text)` | owner | everyone | `src/lib/supabase/search-history.js`, after a signed-in search is saved |
 | `increment_category_usage(text)` | owner | everyone | nothing |
 | `upsert_shared_conversation(uuid, boolean, text, text, jsonb)` | owner; writes only rows the caller owns | everyone | `/api/conversations/[id]/share`, `src/lib/supabase/shares.js` |
-| `match_repo_embeddings(...)` | caller | everyone | semantic search |
 | `get_repository_stats(text)`, `is_trending_data_stale()` | caller | everyone | |
 | `get_repo_vote_stats` | does not exist (R-076) | | `/api/repo/vote` |
 
