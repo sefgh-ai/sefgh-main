@@ -120,11 +120,11 @@ Why: `sefgh.org` does not resolve (R-291), yet canonicals, the sitemap, `robots.
 - `src/lib/site/public-pages.js`: `SITE_URL = "https://sefgh-main.vercel.app"`, the one place the address is set.
 - `src/app/layout.js`: `metadataBase: new URL(SITE_URL)`; Open Graph, Twitter and JSON-LD URLs from `SITE_URL`.
 - 24 page files: `alternates.canonical` is relative (`"/about"`), resolved against `metadataBase`.
-- `src/app/api-reference/page.js` (curl example), `src/app/terms/page.js` (prose), `public/robots.txt`, `public/llms.txt`.
+- `src/app/api-reference/page.js` (curl example), `public/robots.txt`, `public/llms.txt`. The Terms sentence "our website at sefgh.org" is policy text pinned by `legal-pages.test.mjs`; left for the owner (R-291).
 - `scripts/contracts/content-pages.test.mjs`: robots check uses `SITE_URL`; new R-291 guard (no `https://sefgh.org` in `src/` or `public/`, relative canonicals, `metadataBase` from `SITE_URL`). Checked that it fails when an absolute `sefgh.org` canonical is put back.
 - `docs/bug-register.md`: R-291. Email addresses at `sefgh.org` are left as they are: open for the owner.
 
-Checks: `npm run lint` passed; `npm run build` passed (placeholder Supabase settings); built `/about` has canonical, `og:url` and `og:image` on `sefgh-main.vercel.app`, the built sitemap lists `https://sefgh-main.vercel.app/...`, and the only `sefgh.org` left in built HTML is the five email addresses; `node --test scripts/contracts/content-pages.test.mjs` 4/4; `npm run handoff` (below).
+Checks: `npm run lint` passed; `npm run build` passed (placeholder Supabase settings); built `/about` has canonical, `og:url` and `og:image` on `sefgh-main.vercel.app`, the built sitemap lists `https://sefgh-main.vercel.app/...`, and the only `sefgh.org` left in built HTML is the five email addresses; `node --test scripts/contracts/content-pages.test.mjs` 4/4; full `npm run test:contracts` via `npm run handoff`.
 
 To switch to a real domain later: change `SITE_URL` and the two lines in `public/robots.txt` and `public/llms.txt`, then set Supabase Auth's Site URL to match.
 
