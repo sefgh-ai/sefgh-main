@@ -106,8 +106,25 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none
+- **Active writer:** none. Claude Code released CI-PROBES-001 (2026-12-09) on branch `claude/browser-probes-redesign` (base `59b94eb`), for a PR into `redesign/integration`.
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: CI-PROBES-001 browser probes for the redesigned Trending and Playground (Claude Code, 2026-12-09)
+
+**Implementation complete; local checks passed (listed below); not reviewed; not merged; not deployed.** Owner Claude Code; no reviewer. Branch `claude/browser-probes-redesign`, base `59b94eb` (`origin/redesign/integration`), resulting commit: the commit that adds this record. Target: a PR into `redesign/integration`, which then updates PR #25 (`redesign/integration` into `main`).
+
+Why: PR #25 failed "Backend verification / verify". That workflow only ran for PRs into `main`, so no redesign PR had run its browser probes (R-289). The probes still drove the old pages; the pages themselves behave as the probes require.
+
+- `scripts/trending-browser-probe.mjs`: `#topic-highlights` (was `#topic-highlights-heading`); `button[aria-label="Refresh trending"]` (was a "Refresh Trending" text button); the `Language:` filter is a Radix dropdown menu, opened with `pointerdown` and chosen from `menuitemradio` items (was `combobox`/`option`). Every original check is kept.
+- `scripts/keys-browser-probe.mjs`: new `clickView`, scoped to `[aria-label="Playground views"]`, for "API keys", "Test public search" and "API reference" (the new rail repeats the first and hides its "API reference" on phones). Default-off waits for the legacy panel ("Your API Keys", "Test requests") instead of "API Playground" plus a `tablist`; its no-v1-request assertion is unchanged.
+- `.github/workflows/backend-verification.yml`: pull requests into `redesign/integration` now run the workflow too (R-289 guard).
+- `docs/bug-register.md`: R-289.
+
+Checks (owner's Windows machine, Chrome 158): `npm ci`; `npm run lint` passed; `next build` with `SEFGH_FORWARDING_PROBE=1` passed; `node scripts/trending-browser-probe.mjs --production` passed (desktop and phone, seven checks each); `node scripts/keys-browser-probe.mjs` passed (desktop, phone, zoom200); `node scripts/keys-browser-probe.mjs --off --reuse` passed. Not run locally: the Go steps, the forwarding probe, the PostgreSQL step and `npm run test:contracts` (no files they cover changed); CI runs them on the PR.
+
+A mistake corrected on the way: I first took the developer row's "No repositories" for missing text and changed `TrendingView.jsx`; `developerEntry` already supplies it, so the change and its register entry were withdrawn before commit.
+
+Next: merge this PR into `redesign/integration` (merge commit), then re-check PR #25's "Backend verification".
 
 ## Handoff: OLD-UI-002 unused packages and global CSS (Claude Code, 2026-12-09)
 

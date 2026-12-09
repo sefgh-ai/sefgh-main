@@ -110,34 +110,36 @@ try {
   for (const view of [{ name: 'desktop', width: 1280, mobile: false }, { name: 'phone', width: 390, mobile: true }]) {
     const s = await session(view);
     try {
-      await s.waitFor(`document.body?.textContent.includes('Main repository') && !!document.querySelector('#topic-highlights-heading')`);
-      assert.deepEqual(await s.evaluate(`(() => { const section = document.querySelector('#topic-highlights-heading').closest('section'); return [section.textContent.includes('Global Python highlight'), section.textContent.includes('last 30 days, across all languages'), !section.textContent.includes('Main repository'), !document.body.textContent.includes('1970')]; })()`), [true, true, true, true]);
+      await s.waitFor(`document.body?.textContent.includes('Main repository') && !!document.querySelector('#topic-highlights')`);
+      assert.deepEqual(await s.evaluate(`(() => { const section = document.querySelector('#topic-highlights').closest('section'); return [section.textContent.includes('Global Python highlight'), section.textContent.includes('last 30 days, across all languages'), !section.textContent.includes('Main repository'), !document.body.textContent.includes('1970')]; })()`), [true, true, true, true]);
       const chooseLanguage = async label => {
-        await s.evaluate(`[...document.querySelectorAll('[role="combobox"]')].find(e => e.textContent.trim().startsWith('Language:')).click()`);
-        await s.waitFor(`[...document.querySelectorAll('[role="option"]')].some(e => e.textContent.trim() === '${label}')`);
-        await s.evaluate(`[...document.querySelectorAll('[role="option"]')].find(e => e.textContent.trim() === '${label}').click()`);
+        // TRENDING-001: the filter is a Radix dropdown menu, which opens on pointerdown, not click.
+        await s.evaluate(`[...document.querySelectorAll('button[aria-haspopup="menu"]')].find(e => e.textContent.trim().startsWith('Language:')).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }))`);
+        await s.waitFor(`[...document.querySelectorAll('[role="menuitemradio"]')].some(e => e.textContent.trim() === '${label}')`);
+        await s.evaluate(`[...document.querySelectorAll('[role="menuitemradio"]')].find(e => e.textContent.trim() === '${label}').click()`);
+        await s.waitFor(`![...document.querySelectorAll('[role="menuitemradio"]')].length`);
       };
       await s.evaluate('window.__trendProbe.slow = true');
       await chooseLanguage('Rust'); await s.waitFor('window.__trendProbe.pending.length === 1');
       await chooseLanguage('Go'); await s.waitFor(`document.body.textContent.includes('Go fixture')`);
       await s.evaluate('window.__trendProbe.pending.shift()()'); await sleep(150);
       assert.equal(await s.evaluate(`document.body.textContent.includes('Rust fixture')`), false, 'old response replaced filtered list');
-      assert.equal(await s.evaluate(`document.querySelector('#topic-highlights-heading').closest('section').textContent.includes('Global Python highlight')`), true);
+      assert.equal(await s.evaluate(`document.querySelector('#topic-highlights').closest('section').textContent.includes('Global Python highlight')`), true);
 
-      await s.evaluate(`window.__trendProbe.fail = true; window.__trendProbe.calls = []; [...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Refresh Trending').click()`);
+      await s.evaluate(`window.__trendProbe.fail = true; window.__trendProbe.calls = []; document.querySelector('button[aria-label="Refresh trending"]').click()`);
       await s.waitFor(`document.body.textContent.includes('Could not refresh trending')`);
       assert.equal(await s.evaluate(`document.body.textContent.includes('Trending updated')`), false);
       assert.equal(await s.evaluate(`window.__trendProbe.calls.some(p => p.includes('trending-developers'))`), false);
-      await s.evaluate(`window.__trendProbe.fail = false; window.__trendProbe.slowTopics = true; window.__trendProbe.developerFail = true; [...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Refresh Trending').click()`);
+      await s.evaluate(`window.__trendProbe.fail = false; window.__trendProbe.slowTopics = true; window.__trendProbe.developerFail = true; document.querySelector('button[aria-label="Refresh trending"]').click()`);
       await s.waitFor('window.__trendProbe.pendingTopics.length === 1');
       await s.evaluate(`[...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Developers').click()`);
       await s.waitFor(`document.body.textContent.includes('Trending developers could not be loaded')`);
-      assert.equal(await s.evaluate(`[...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Refresh Trending').disabled`), false);
+      assert.equal(await s.evaluate(`document.querySelector('button[aria-label="Refresh trending"]').disabled`), false);
       await s.evaluate('window.__trendProbe.pendingTopics.shift()()'); await sleep(100);
       assert.equal(await s.evaluate(`document.body.textContent.includes('Trending updated')`), false, 'stale refresh success');
-      assert.equal(await s.evaluate(`!!document.querySelector('#topic-highlights-heading')`), false);
-      await s.evaluate(`window.__trendProbe.developerFail = false; window.__trendProbe.calls = []; [...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Refresh Trending').click()`);
-      await s.waitFor(`window.__trendProbe.calls.length > 0 && [...document.querySelectorAll('button')].some(e => e.textContent.trim() === 'Refresh Trending' && !e.disabled)`);
+      assert.equal(await s.evaluate(`!!document.querySelector('#topic-highlights')`), false);
+      await s.evaluate(`window.__trendProbe.developerFail = false; window.__trendProbe.calls = []; document.querySelector('button[aria-label="Refresh trending"]').click()`);
+      await s.waitFor(`window.__trendProbe.calls.length > 0 && !document.querySelector('button[aria-label="Refresh trending"]').disabled`);
       await s.waitFor(`document.body.textContent.includes('Fixture Developer') && document.body.textContent.includes('No repositories')`);
       assert.deepEqual(await s.evaluate('window.__trendProbe.calls'), ['/api/github/trending-developers?since=daily']);
       assert.equal(await s.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, 'horizontal overflow');
