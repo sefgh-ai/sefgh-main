@@ -12,6 +12,11 @@ import { SUPPORT_PAGES } from "../support/support-view.js";
 // app/layout.js uses it for metadataBase, and pages give relative canonicals.
 export const SITE_URL = "https://sefgh-main.vercel.app";
 
+// CONTACT-001 (owner, 2026-12-10): the sefgh.org addresses cannot receive
+// mail (R-291). One inbox the owner reads takes support, privacy, legal,
+// data-protection and accessibility requests; set here only.
+export const CONTACT_EMAIL = "mohammad.adeel.syed@gmail.com";
+
 /**
  * Public pages that do not depend on who is signed in. Left out on purpose:
  * Log in and Sign up, the pages behind an account (Home, Chat, History,

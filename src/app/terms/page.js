@@ -1,4 +1,5 @@
 import LegalDocument from "@/components/legal-page/LegalDocument";
+import { CONTACT_EMAIL } from "@/lib/site/public-pages";
 
 export const metadata = {
   title: "Terms & Conditions | SEFGH",
@@ -32,7 +33,7 @@ export default function TermsPage() {
             <p className="text-muted-foreground leading-relaxed">
               SEFGH-AI is an AI-powered GitHub repository search platform
               operated by SEFGH (&quot;Company,&quot; &quot;we,&quot; &quot;us&quot;). These Terms govern your
-              use of our website at sefgh.org and all related services.
+              use of our website at sefgh-main.vercel.app and all related services.
             </p>
           </section>
 
@@ -181,7 +182,7 @@ export default function TermsPage() {
             <p className="text-muted-foreground leading-relaxed mb-4">
               <strong className="text-foreground">Informal Resolution:</strong>{" "}
               Before filing any claim, you agree to contact us at
-              legal@sefgh.org to attempt resolution informally for at least 30
+              {CONTACT_EMAIL} to attempt resolution informally for at least 30
               days.
             </p>
             <p className="text-muted-foreground leading-relaxed mb-4">
@@ -233,10 +234,10 @@ export default function TermsPage() {
               <p>
                 Email:{" "}
                 <a
-                  href="mailto:legal@sefgh.org"
+                  href={`mailto:${CONTACT_EMAIL}`}
                   className="text-primary hover:underline"
                 >
-                  legal@sefgh.org
+                  {CONTACT_EMAIL}
                 </a>
               </p>
             </div>

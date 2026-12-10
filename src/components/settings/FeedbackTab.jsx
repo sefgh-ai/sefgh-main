@@ -8,7 +8,7 @@ import { SettingGroup, SettingRow, settingStyles as s } from "@/components/setti
  * Feedback (SETTINGS-002). R-248: the old form waited 1.5 seconds, thanked
  * the person and threw away what they wrote and attached; nothing receives
  * feedback anywhere (the /feedback and /contact pages fake their sends too,
- * and support@sefgh.org is on the discontinued domain). The owner chose
+ * and the old support address was on the discontinued domain, R-291). The owner chose
  * "coming soon" for now (2026-12-05). The old form's fields and the plan to
  * give it somewhere to go are in docs/plans/settings-backend-gaps.md.
  */

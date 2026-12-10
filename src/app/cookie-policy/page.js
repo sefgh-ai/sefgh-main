@@ -1,4 +1,5 @@
 import LegalDocument from "@/components/legal-page/LegalDocument";
+import { CONTACT_EMAIL } from "@/lib/site/public-pages";
 
 export const metadata = {
   title: "Cookie Policy | SEFGH",
@@ -199,10 +200,10 @@ export default function CookiePolicyPage() {
             <p className="text-muted-foreground leading-relaxed">
               Questions about our cookie practices? Contact us at{" "}
               <a
-                href="mailto:privacy@sefgh.org"
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="text-primary hover:underline"
               >
-                privacy@sefgh.org
+                {CONTACT_EMAIL}
               </a>
             </p>
           </section>
