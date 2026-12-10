@@ -126,6 +126,8 @@ Checks (live): baseline before, as owner: collection stats 3 repositories / 3 sa
 
 Open for the owner: leaked-password protection (Supabase dashboard, Auth → Settings). Not run: a live share or save through the deployed site.
 
+`npm run handoff`: contracts failed twice on one unrelated test, `keys-dev-operator.test.mjs` "Windows CLI refuses a shared local input file..." (ENOENT on a temp file during cleanup); that file passes 27/27 alone and is unchanged from `main`. Recorded as R-292. Go backend checks were not reached in those runs.
+
 ## Handoff: SITE-URL-001 site address set to sefgh-main.vercel.app (Claude Code, 2026-12-09)
 
 **Implementation complete; local checks passed; not reviewed; not merged; not deployed.** Owner decision 2026-12-09: "Use vercel.app for now". Owner Claude Code; no reviewer. Branch `claude/site-url-vercel`, base `7108c87`, resulting commit: the commit that adds this record.
