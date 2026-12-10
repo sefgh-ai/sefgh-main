@@ -106,8 +106,18 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released DB-SECURITY-001 (2026-12-10) on branch `claude/r290-db-security` (base `88ab9f0`).
+- **Active writer:** none. Claude Code released BUG-R292 (2026-12-10) on branch `claude/r292-operator-test-flake` (base `5a7b285`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R292 Windows operator-ACL contract-test flake, R-292 (Claude Code, 2026-12-10)
+
+**Implementation complete; committed, not merged.** Owner asked on 2026-12-10 ("fix it"). Owner Claude Code; no reviewer. Branch `claude/r292-operator-test-flake`, base `5a7b285`, resulting commit: the commit that adds this record. Also recorded: DB-SECURITY-001 (R-290) merged as `59fe8cb` (PR #29).
+
+Changed: `scripts/contracts/keys-dev-operator.test.mjs` (test "Windows CLI refuses a shared local input file..."): PowerShell and CLI steps 60 s each (`WINDOWS_STEP_MS`, test timeout 5x that), the setup assertion reports the spawn error, cleanup `rmSync(file, { force: true })`. No product code changed.
+
+Cause: the first PowerShell ACL step had a 10 s limit; under the parallel suite it ran past it (failed test 10,127 ms), the fixture file was never written, and the `finally` cleanup's `unlinkSync` threw ENOENT over the real timeout.
+
+Checks: the file alone 27/27; a temporary copy with the limit forced to 1 ms fails with `fixture ACL setup failed: ETIMEDOUT` (copy deleted); full `npm run test:contracts` 854/854 three times in a row; `npm run handoff` below.
 
 ## Handoff: DB-SECURITY-001 User-DB security-advisor fixes, R-290 (Claude Code, 2026-12-10)
 
