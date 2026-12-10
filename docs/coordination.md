@@ -106,8 +106,25 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released SITE-URL-001 (2026-12-09) on branch `claude/site-url-vercel` (base `7108c87`).
+- **Active writer:** none. Claude Code released DB-SECURITY-001 (2026-12-10) on branch `claude/r290-db-security` (base `88ab9f0`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: DB-SECURITY-001 User-DB security-advisor fixes, R-290 (Claude Code, 2026-12-10)
+
+**Database change applied to production and verified; files committed, not merged.** Owner asked on 2026-12-10 ("fix R-290 security warnings"). Owner Claude Code; no reviewer. Branch `claude/r290-db-security`, base `88ab9f0`, resulting commit: the commit that adds this record.
+
+Also recorded: SITE-URL-001 is **deployed** (PR #28 merged as `9a89273`; the live sitemap, `/about` canonical and `robots.txt` on `sefgh-main.vercel.app`, checked 2026-12-10).
+
+Applied with `apply_migration` (`db_security_001_advisor_fixes`) on User-DB `kohwfuxqbllsmvmsfqci`; file `supabase/migrations/20261210120000_db_security_001_advisor_fixes.sql`:
+- `repo_vote_stats`, `repo_rating_stats`, `repo_comment_stats`: `security_invoker` (their tables' select policies already show those rows to everyone; nothing in `src/` or `backend/` reads them).
+- `repo_collection_stats`: same columns, now `security_invoker`, reading new `repo_collection_totals()` (owner rights, `search_path = ''`, per-repository totals only), so the Go collect handler's count (R-083) is unchanged.
+- `upsert_shared_conversation`: `security invoker`; the ALL policy "Owners can manage their shares" enforces `auth.uid() = created_by`.
+- `increment_platform_stat`: ignores every key but `total_searches`, the only one `backend/internal/searchhistory` and the contracts send.
+- 12 functions: `search_path = public, pg_temp`. `vector` moved to schema `extensions`.
+
+Checks (live): baseline before, as owner: collection stats 3 repositories / 3 saves, vote 1, rating 1, comment 5 / 14. After, as `anon`: collection stats 3 / 3, vote 1 row, comment 5 rows. Verify query: 4 invoker views, `upsert_definer false`, 0 public functions without `search_path`, `vector_schema extensions`. As an authenticated user in a rolled-back transaction: `increment_platform_stat('repos_indexed')` left it unchanged, `'total_searches'` added one, `upsert_shared_conversation` created the caller's share and updated it on a second call. Security advisor afterwards: no ERROR; remaining WARNs are `repo_collection_totals` (owner rights on purpose), `increment_platform_stat` (same), leaked-password protection (dashboard), and the informational GraphQL-visibility lints (not R-290). Rollback: `supabase/checks/db_security_001_rollback.sql`.
+
+Open for the owner: leaked-password protection (Supabase dashboard, Auth → Settings). Not run: a live share or save through the deployed site.
 
 ## Handoff: SITE-URL-001 site address set to sefgh-main.vercel.app (Claude Code, 2026-12-09)
 

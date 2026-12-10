@@ -63,21 +63,22 @@ Row-level security is on for every table. "Own" means `auth.uid()` equals the ro
 | `user_stats` | everyone | insert, update own | |
 | `user-data` | nobody | nobody | no policies; not used by this code (R-078) |
 
-Views `repo_collection_stats`, `repo_comment_stats`, `repo_rating_stats` and `repo_vote_stats` count per repository. They run with the owner's rights (R-079), so `repo_collection_stats` counts every user's saves although each user can read only their own.
+Views `repo_collection_stats`, `repo_comment_stats`, `repo_rating_stats` and `repo_vote_stats` count per repository. Since DB-SECURITY-001 (2026-12-10, R-290) all four run as the caller (`security_invoker`). `repo_collection_stats` reads `repo_collection_totals()`, which runs with the owner's rights and returns only per-repository totals, so it still counts every user's saves although each user can read only their own (R-079, R-083).
 
 Supabase's default grants apply: `anon` and `authenticated` hold every table privilege, and the policies decide. `profiles` is not in a Realtime publication, so `subscribeToProfile` in `src/lib/supabase/profiles.js` receives nothing.
 
 ## Functions in `public`
 
-The `vector` extension's functions are left out.
+The `vector` extension's functions are left out; the extension lives in schema `extensions` since DB-SECURITY-001.
 
 | Function | Rights | Callable by | Used by |
 |---|---|---|---|
 | `log_user_activity(uuid, text, jsonb)` | owner (R-072) | everyone | `src/lib/activity-logger.js`, with the caller's own id |
 | `get_user_activity_heatmap(uuid, integer)`, `get_user_activity_stats(uuid, integer)` | owner (R-071) | everyone | nothing |
-| `increment_platform_stat(text)` | owner | everyone | `src/lib/supabase/search-history.js`, after a signed-in search is saved |
+| `increment_platform_stat(text)` | owner; only `total_searches` since DB-SECURITY-001, other keys are ignored | everyone | `src/lib/supabase/search-history.js`, after a signed-in search is saved |
+| `repo_collection_totals()` | owner; per-repository save totals only (DB-SECURITY-001) | everyone | the view `repo_collection_stats` |
 | `increment_category_usage(text)` | owner | everyone | nothing |
-| `upsert_shared_conversation(uuid, boolean, text, text, jsonb)` | owner; writes only rows the caller owns | everyone | `/api/conversations/[id]/share`, `src/lib/supabase/shares.js` |
+| `upsert_shared_conversation(uuid, boolean, text, text, jsonb)` | caller since DB-SECURITY-001 (row-level security: owner only) | everyone | `/api/conversations/[id]/share`, `src/lib/supabase/shares.js` |
 | `get_repository_stats(text)`, `is_trending_data_stale()` | caller | everyone | |
 | `get_repo_vote_stats` | does not exist (R-076) | | `/api/repo/vote` |
 
