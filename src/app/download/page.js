@@ -6,7 +6,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Download | SEFGH",
   description: "SEFGH runs in your browser, and you can install it like an app.",
-  alternates: { canonical: "https://sefgh.org/download" },
+  alternates: { canonical: "/download" },
 };
 
 // COMPANY-001 (owner, 2026-12-08: "Say it runs in the browser"). The old page

@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Privacy Policy | SEFGH",
   description: "How SEFGH collects, uses and protects your data.",
-  alternates: { canonical: "https://sefgh.org/privacy" },
+  alternates: { canonical: "/privacy" },
 };
 
 // LEGAL-001 (owner's pick D1): the policy text below is unchanged; only the

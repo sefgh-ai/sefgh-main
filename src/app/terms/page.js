@@ -3,7 +3,7 @@ import LegalDocument from "@/components/legal-page/LegalDocument";
 export const metadata = {
   title: "Terms & Conditions | SEFGH",
   description: "The terms for using SEFGH.",
-  alternates: { canonical: "https://sefgh.org/terms" },
+  alternates: { canonical: "/terms" },
 };
 
 // LEGAL-001 (owner's pick D1): the policy text below is unchanged; only the

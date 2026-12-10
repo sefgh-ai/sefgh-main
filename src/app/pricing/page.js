@@ -7,7 +7,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Pricing | SEFGH",
   description: "SEFGH plans and prices.",
-  alternates: { canonical: "https://sefgh.org/pricing" },
+  alternates: { canonical: "/pricing" },
 };
 
 // COMPANY-001 (owner's pick C1; owner kept the plans, 2026-12-08). The same

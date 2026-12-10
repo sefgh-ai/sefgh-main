@@ -4,7 +4,7 @@ import SupportPage from "@/components/site-page/SupportPage";
 export const metadata = {
   title: "Forum | SEFGH",
   description: "The SEFGH community on Reddit.",
-  alternates: { canonical: "https://sefgh.org/forum" },
+  alternates: { canonical: "/forum" },
 };
 
 // SUPPORT-001 (owner's pick P1). The "Placeholder for embed" box and the

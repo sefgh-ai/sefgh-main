@@ -7,7 +7,10 @@ import { COMPANY_PAGES } from "../company/company-view.js";
 import { LEGAL_PAGES } from "../legal/legal-view.js";
 import { SUPPORT_PAGES } from "../support/support-view.js";
 
-export const SITE_URL = "https://sefgh.org";
+// SITE-URL-001 (owner, 2026-12-09: "Use vercel.app for now"): sefgh.org does
+// not resolve (R-291). This is the one place the site's address is set;
+// app/layout.js uses it for metadataBase, and pages give relative canonicals.
+export const SITE_URL = "https://sefgh-main.vercel.app";
 
 /**
  * Public pages that do not depend on who is signed in. Left out on purpose:

@@ -5,7 +5,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Contact | SEFGH",
   description: "How to reach the SEFGH team.",
-  alternates: { canonical: "https://sefgh.org/contact" },
+  alternates: { canonical: "/contact" },
 };
 
 /**

@@ -6,7 +6,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Brand | SEFGH",
   description: "SEFGH's logos, colours and type, and how to use them.",
-  alternates: { canonical: "https://sefgh.org/brand" },
+  alternates: { canonical: "/brand" },
 };
 
 // COMPANY-001 (owner's pick C1; "Remove what isn't real"). The old page

@@ -4,7 +4,7 @@ import { faqItems } from "@/lib/support/support-view";
 export const metadata = {
   title: "FAQ | SEFGH",
   description: "Frequently asked questions about SEFGH.",
-  alternates: { canonical: "https://sefgh.org/faq" },
+  alternates: { canonical: "/faq" },
 };
 
 const keysAvailable = process.env.NEXT_PUBLIC_SEFGH_KEYS_V1 === "1";

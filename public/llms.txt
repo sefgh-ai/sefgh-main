@@ -1,5 +1,5 @@
 # SEFGH - AI-Powered GitHub Repository Search
-# https://sefgh.org
+# https://sefgh-main.vercel.app
 
 ## About SEFGH
 
@@ -49,7 +49,7 @@ SEFGH provides API access for developers (requires authentication):
 
 ## Contact
 
-- Website: https://sefgh.org
+- Website: https://sefgh-main.vercel.app
 - Twitter: @sefghai
 - GitHub: https://github.com/sefgh-ai
 
