@@ -106,8 +106,16 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R292 (2026-12-10) on branch `claude/r292-operator-test-flake` (base `5a7b285`).
+- **Active writer:** none. Claude Code released CONTACT-001 (2026-12-10) on branch `claude/r291-contact-terms` (base `5bdc8d2`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: CONTACT-001 contact address and Terms domain, R-291 (Claude Code, 2026-12-10)
+
+**Implementation complete; committed, not merged or deployed.** Owner asked "fix R-291" and chose on 2026-12-10: one real inbox for every contact address (the owner gave it), and the Terms sentence naming `sefgh-main.vercel.app`. Owner Claude Code; no reviewer. Branch `claude/r291-contact-terms`, base `5bdc8d2`, resulting commit: the commit that adds this record. Also recorded: BUG-R292 merged as `c55f1bb` (PR #30).
+
+Changed: `src/lib/site/public-pages.js` (new `CONTACT_EMAIL`); `src/app/{privacy,terms,cookie-policy,accessibility,code-of-conduct}/page.js` (16 address uses now `CONTACT_EMAIL`; Terms "our website at sefgh-main.vercel.app"); `src/components/settings/FeedbackTab.jsx` (comment only); `scripts/contracts/legal-pages.test.mjs` (five policy fingerprints, owner-approved policy change); `scripts/contracts/content-pages.test.mjs` (new R-291 contact guard); `docs/bug-register.md` (R-291 fixed).
+
+Checks: `npm run lint` passed; `npm run test:contracts` 855/855 (new guard included); the guard fails when an `@sefgh.org` address is put back (mutation restored). `npm run build` compiled, then stopped prerendering `/feedback` and `/about`: this worktree has no `.env.local` ("Supabase is not configured"), not caused by this change; the PR's Vercel preview build is the build check. Not run: the live pages after deploy.
 
 ## Handoff: BUG-R292 Windows operator-ACL contract-test flake, R-292 (Claude Code, 2026-12-10)
 

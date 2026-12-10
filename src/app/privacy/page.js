@@ -1,4 +1,5 @@
 import LegalDocument from "@/components/legal-page/LegalDocument";
+import { CONTACT_EMAIL } from "@/lib/site/public-pages";
 import Link from "next/link";
 
 export const metadata = {
@@ -213,10 +214,10 @@ export default function PrivacyPolicyPage() {
             <p className="text-muted-foreground leading-relaxed mt-4">
               To exercise these rights, email us at{" "}
               <a
-                href="mailto:privacy@sefgh.org"
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="text-primary hover:underline"
               >
-                privacy@sefgh.org
+                {CONTACT_EMAIL}
               </a>{" "}
               or use your account settings.
             </p>
@@ -294,10 +295,10 @@ export default function PrivacyPolicyPage() {
               <li>
                 Data Protection Officer:{" "}
                 <a
-                  href="mailto:dpo@sefgh.org"
+                  href={`mailto:${CONTACT_EMAIL}`}
                   className="text-primary hover:underline"
                 >
-                  dpo@sefgh.org
+                  {CONTACT_EMAIL}
                 </a>
               </li>
             </ul>
@@ -341,10 +342,10 @@ export default function PrivacyPolicyPage() {
               <p>
                 Email:{" "}
                 <a
-                  href="mailto:privacy@sefgh.org"
+                  href={`mailto:${CONTACT_EMAIL}`}
                   className="text-primary hover:underline"
                 >
-                  privacy@sefgh.org
+                  {CONTACT_EMAIL}
                 </a>
               </p>
             </div>
