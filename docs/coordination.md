@@ -106,8 +106,22 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released CONTACT-001 (2026-12-10) on branch `claude/r291-contact-terms` (base `5bdc8d2`).
+- **Active writer:** none. Claude Code released BRIEF-001 (2026-12-15) on branch `claude/sefgh-review-59e41d` (base `2f5c7a0`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BRIEF-001 compact `npm run brief`, external review findings R-293 to R-301 (Claude Code, 2026-12-15)
+
+**Implementation complete; committed, not merged.** The owner pasted an outside engineering review of `main` at `2f5c7a0` and said "do both": shorten the default brief, and register the review's findings. Owner Claude Code; no reviewer. Branch `claude/sefgh-review-59e41d`, base `2f5c7a0`, resulting commit: the commit that adds this record.
+
+Changed: `scripts/coordination-brief.mjs` (default brief = title, a line naming the sections above "Current state", "Current state", newest records; new `--preamble`; a file without "Current state" is printed whole); `scripts/contracts/agent-context.test.mjs` (brief test rewritten for this, size limit 60,000 to 20,000 characters); `docs/bug-register.md` (new section "External review findings (2026-12-15)", R-293 to R-301; R-301 is this fix); this file.
+
+Measured: default brief 27,846 to 4,156 characters; `--preamble` 23,971; `CONTACT-001` lookup unchanged. `scripts/agent-handoff.mjs` reads `coordination.md` itself, not through the brief, so writer and handoff parsing are untouched.
+
+Checks: `node --test scripts/contracts/agent-context.test.mjs` 4/4. Full `npm run test:contracts`, lint and build: see `npm run handoff`. Not run: Go checks (no Go change).
+
+Review findings checked in code only, none reproduced in a browser or timed here: R-293 history count capped by the REST row limit (a correctness bug, fix in Go); R-294 Home starred count loads the whole enriched list; R-295 repo detail calls in sequence; R-296 search has no stale-response guard; R-297 Home filters preferences after paging; R-298 hardcoded chat model label and word-split tokens; R-299 chat read/write round trips (related R-011, owner-deferred); R-300 Trending Developers fan-out (review's synthetic 635 ms, not re-run).
+
+Next bounded task: PERF-002 (R-294), a caller-scoped starred count with zero GitHub calls; needs a contract fixture. Or BUG-R293 in Go. Owner picks the order; the review advises measuring which screen is slow first.
 
 ## Handoff: CONTACT-001 contact address and Terms domain, R-291 (Claude Code, 2026-12-10)
 
