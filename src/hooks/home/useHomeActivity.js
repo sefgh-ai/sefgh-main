@@ -4,12 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { getSearchHistory, getSearchHistoryCount } from "@/lib/supabase/search-history";
 import { fetchWithSession } from "@/lib/supabase/session-fetch";
+import { STARRED_COUNT_PATH, readStarredCount } from "@/lib/home/starredCount";
 
 // Everything Home's header and profile card show about the user (HOME-001),
 // all from data SEFGH already stores:
 // - searches: total from the history count; per-day activity and the recent
 //   list from the newest saved searches (up to ACTIVITY_LIMIT rows);
-// - starred: the length of the user's starred list (/api/repo/starred);
+// - starred: the count of the user's saved repositories
+//   (/api/repo/starred/count, database only, no GitHub; PERF-002);
 // - new this week: projects created in the last 7 days that match the user's
 //   topic preferences (all projects when none are set).
 // Any part that fails stays null, and the UI shows "—" for it.
@@ -40,9 +42,9 @@ export function useHomeActivity(userId, preferences) {
     getSearchHistoryCount(userId)
       .then((c) => alive && setSearchTotal(typeof c?.search === "number" ? c.search : null))
       .catch(() => {});
-    fetchWithSession("/api/repo/starred")
+    fetchWithSession(STARRED_COUNT_PATH)
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => alive && setStarred(Array.isArray(d?.repos) ? d.repos.length : null))
+      .then((d) => alive && setStarred(readStarredCount(d)))
       .catch(() => {});
     return () => {
       alive = false;

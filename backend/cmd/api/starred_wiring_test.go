@@ -25,6 +25,8 @@ func (s *starredUpstream) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case r.URL.Path == "/auth/v1/user" && r.Header.Get("Authorization") == "Bearer session-a" && r.Header.Get("apikey") == "public-key":
 		io.WriteString(w, `{"id":"user-a"}`)
+	case r.URL.Path == "/rest/v1/repo_collections" && r.Method == http.MethodHead && r.Header.Get("Authorization") == "Bearer session-a":
+		w.Header().Set("Content-Range", "*/1")
 	case r.URL.Path == "/rest/v1/repo_collections" && r.Header.Get("Authorization") == "Bearer session-a":
 		io.WriteString(w, `[{"id":1,"repo_full_name":"octo/demo","notes":"mine"}]`)
 	case r.URL.Path == "/repos/octo/demo":
@@ -57,7 +59,11 @@ func starredServer(t *testing.T) (http.Handler, *starredUpstream) {
 }
 
 func askStarred(handler http.Handler, method string, headers map[string]string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(method, "/api/repo/starred", nil)
+	return askStarredPath(handler, method, "/api/repo/starred", headers)
+}
+
+func askStarredPath(handler http.Handler, method, path string, headers map[string]string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(method, path, nil)
 	for name, value := range headers {
 		req.Header.Set(name, value)
 	}
@@ -97,5 +103,31 @@ func TestStarredNeedsAUserAndAcceptsOnlyGet(t *testing.T) {
 	}
 	if got := stand.take(); len(got) != 0 {
 		t.Errorf("refused requests reached %q", got)
+	}
+}
+
+// PERF-002: Home's count reaches Supabase as the caller and never GitHub,
+// even with GITHUB_TOKEN set and the caller's GitHub token sent.
+func TestStarredCountAsksOnlyTheDatabase(t *testing.T) {
+	handler, stand := starredServer(t)
+	rec := askStarredPath(handler, "GET", "/api/repo/starred/count", map[string]string{"Authorization": "Bearer session-a", "X-GitHub-Token": "caller-github-token"})
+	if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != `{"count":1}` {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	want := []string{
+		"/auth/v1/user|Bearer session-a|public-key|",
+		"/rest/v1/repo_collections|Bearer session-a|public-key|",
+	}
+	if got := stand.take(); strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("reached\n%q\nwant\n%q", got, want)
+	}
+	if rec.Header().Get("Cache-Control") != "private, no-store" || rec.Header().Get("X-Sefgh-Backend") != "go" {
+		t.Errorf("headers %v", rec.Header())
+	}
+	if rec := askStarredPath(handler, "GET", "/api/repo/starred/count", nil); rec.Code != 401 {
+		t.Errorf("no session: %d %s", rec.Code, rec.Body)
+	}
+	if rec := askStarredPath(handler, "POST", "/api/repo/starred/count", map[string]string{"Authorization": "Bearer session-a"}); rec.Code != 405 {
+		t.Errorf("POST: %d, want 405", rec.Code)
 	}
 }

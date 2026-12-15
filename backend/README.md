@@ -195,6 +195,7 @@ The current Next playground key route has its own [version2 contract](../contrac
 | `POST /api/ai/chat` | `internal/aichat` | `../contracts/ai-chat/` |
 | `GET /api/activity` | `internal/activity` | `../contracts/activity/` |
 | `GET /api/repo/starred` | `internal/starred` | `../contracts/repo-starred/`, `../contracts/public-repository-reads/` |
+| `GET /api/repo/starred/count` | `internal/starred` (`CountHandler`) | `../contracts/repo-starred-count/` |
 | `GET /api/share/{token}` | `internal/sharetoken` | `../contracts/share-token/` |
 | `GET`, `POST`, `DELETE /api/repo/collect` | `internal/collect` | `../contracts/repo-collect/` |
 | `GET`, `POST /api/repo/vote` | `internal/vote` | `../contracts/repo-vote/` |
@@ -627,6 +628,8 @@ Retired from Next.js in P7-04: Go only, no switch (was `repo-starred`). The call
 - **GitHub** is asked through the transport of signed-out reads: no credential of the caller's, never `GITHUB_TOKEN`, only the public read token when one is set. A name must pass `githubrepos.ValidOwner` and `ValidRepoName` (the same rules, now exported) before it reaches a URL. Redirects are refused, each read has 10 seconds, at most four run at once, and a repository counts as public only with an explicit `private: false`.
 - **Values pass through** as written: `jscompat.ObjectFields` reads a row's fields in order with each value's own JSON text, using JavaScript's rule for a repeated name (first place, last value). A column added to the table reaches the browser without a code change, and very large numbers are not rounded.
 - **Differs from Next.js:** a Supabase bearer instead of the session cookie (the starred page now uses `fetchWithSession`). All GitHub reads of one request share a 14-second budget; a row not checked in time gets null metadata, as a failed read does. The Next.js handler has no bound. A test in `cmd/api` keeps sign-in, the database and this budget inside the 30-second write timeout. Rows that are not objects are spread as `{...repo}` spreads them; the expected answers were produced by the Next.js handler.
+
+**Count (PERF-002, R-294).** `GET /api/repo/starred/count` answers `{"count": N}` for the same rows, with one `HEAD` and `Prefer: count=exact` to the Data API as the caller, and no GitHub client at all. Home reads it instead of the list. A missing or unreadable count is 500, which Home shows as unavailable. Contract: `contracts/repo-starred-count` (9 cases, written by hand; Go is the only implementation).
 
 ## Activity (ACT-002)
 

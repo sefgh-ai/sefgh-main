@@ -106,8 +106,24 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BRIEF-001 (2026-12-15) on branch `claude/sefgh-review-59e41d` (base `2f5c7a0`).
+- **Active writer:** none. Claude Code released PERF-002 (2026-12-15) on branch `claude/perf-002-starred-count` (base `0b6c914`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: PERF-002 starred count for Home with no GitHub calls, R-294 (Claude Code, 2026-12-15)
+
+**Implementation complete; committed, not merged or deployed.** Owner asked "start PERF-002" (2026-12-15), the first item BRIEF-001 named. Owner Claude Code; no reviewer. Branch `claude/perf-002-starred-count`, base `0b6c914` (main after PR #32), resulting commit: the commit that adds this record.
+
+What: new route `GET /api/repo/starred/count`, Go only (`backend/internal/starred/count.go`, `CountHandler`), wired in `backend/cmd/api/main.go` beside the list and forwarded unconditionally by `next.config.mjs` (`userReadGoRoutes`). It counts the caller's `repo_collections` rows with one `HEAD ...?select=*&user_id=eq.<caller>` and `Prefer: count=exact`, as the caller, and has no GitHub client. `{"count": N}`, `private, no-store`; 401 without a session; a missing or unreadable count is 500, never 0. Home (`src/hooks/home/useHomeActivity.js`) reads it through `src/lib/home/starredCount.js`; null stays "unavailable". The list route and `contracts/repo-starred` are unchanged.
+
+Changed: `backend/internal/starred/{count.go,count_test.go}`; `backend/cmd/api/{main.go,starred_wiring_test.go}`; `contracts/repo-starred-count/{cases.json,README.md}` (new, 9 cases, written by hand); `next.config.mjs`; `scripts/contracts/{home-starred-count.test.mjs (new),go-rewrites.test.mjs,user-read-retirement.test.mjs}`; `src/lib/home/starredCount.js` (new); `src/hooks/home/useHomeActivity.js`; `backend/README.md`; `docs/backend-map.md`; `docs/bug-register.md` (R-294 fixed); this file.
+
+Measured (from fixtures, not live): for nine starred repositories, 9 GitHub reads and a 3,169-byte reply (`contracts/repo-starred` case `nine-rows`) become 0 GitHub reads and 11 bytes; the database sends no rows (HEAD). Not timed against live Supabase or GitHub.
+
+Checks: `npm run lint` passed; `npm run test:contracts` 858/858; in `backend/`, `go vet ./...` clean, `gofmt -l .` empty, `go test -count=1 ./...` all ok. Mutations: Home hook back on the list fails `home-starred-count.test.mjs`; ignoring a failed count fails `TestCountContract` (`database-error`, `no-content-range`). `npm run build` compiled, then stopped prerendering `/help`: this worktree has no `.env.local` ("Supabase is not configured"), not caused by this change; the PR's Vercel preview build is the build check. Not run: a signed-in browser check of Home; `scripts/contracts/go-forwarding-probe.mjs` (manual probe) has no scenario for the count.
+
+Deploy note: the website forwards the count to Go, so the Go service (`sefgh-api`) must be deployed with this change before or with the website; until then Home shows the starred count as "—".
+
+Next bounded task: BUG-R293 (history count in Go, same `Count` approach) or R-296 (search stale-response guard). Owner picks.
 
 ## Handoff: BRIEF-001 compact `npm run brief`, external review findings R-293 to R-301 (Claude Code, 2026-12-15)
 
