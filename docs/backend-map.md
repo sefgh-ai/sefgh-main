@@ -386,6 +386,7 @@ Paths below are relative to `/api`; corresponding source is `src/app/api/<path>/
 | `repo/comments/vote` | POST, GET | User comment vote; reads aggregate counters after write |
 | `repo/collect` | POST, GET, DELETE | Collections/save status; mutations require user |
 | `repo/starred` | GET | Current user's collections plus optional GitHub enrichment; `{repos, count}` |
+| `repo/starred/count` | GET | Go only (PERF-002): the same rows counted in the database, no GitHub; `{count}`. Home's counter |
 | `repo/videos` | POST, GET, DELETE | Repository videos; authenticated mutations and public reads |
 | `conversations/[id]/share` | POST, DELETE | Owner snapshot of last 50 messages, share RPC, soft revocation |
 | `share/[token]` | GET | Public non-deleted snapshot; private-link check |

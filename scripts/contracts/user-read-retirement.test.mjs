@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import config from '../../next.config.mjs';
-const paths = ['/api/activity', '/api/repo/starred'];
+const paths = ['/api/activity', '/api/repo/starred', '/api/repo/starred/count'];
 function environment(t, origin, routes = '') {
   for (const [name, value] of Object.entries({ SEFGH_GO_API_URL: origin, SEFGH_GO_ROUTES: routes, NEXT_PUBLIC_SEFGH_GO_DATA: '' })) {
     const old = process.env[name];

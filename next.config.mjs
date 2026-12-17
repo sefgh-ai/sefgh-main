@@ -32,8 +32,9 @@ const shareGoRoutes = [
   "/api/share/:token", "/api/share/:token/fork", "/api/conversations/:id/share",
 ];
 // P7-04 the caller's own reads (activity, starred) likewise: Go only, bearer
-// only (src/lib/supabase/session-fetch.js sends it).
-const userReadGoRoutes = ["/api/activity", "/api/repo/starred"];
+// only (src/lib/supabase/session-fetch.js sends it). PERF-002 adds Home's
+// starred count, which has only a Go implementation.
+const userReadGoRoutes = ["/api/activity", "/api/repo/starred", "/api/repo/starred/count"];
 // P7-05 repository interactions: Go only, bearer only, the same origin
 // requirement.
 const interactionGoRoutes = [

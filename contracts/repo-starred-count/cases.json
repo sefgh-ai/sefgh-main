@@ -1,0 +1,301 @@
+{
+  "contract_version": 1,
+  "route": "GET /api/repo/starred/count",
+  "recorded_from": "written by hand for PERF-002 (R-294); there is no Next.js handler. Go is the only implementation.",
+  "boundary": "Supabase Auth and the Data API are replaced; the real Go handler and verifier run. query lists the one Data API request: method and table, then its parameters and Prefer. github lists GitHub requests and must stay empty.",
+  "cases": [
+    {
+      "id": "signed-out",
+      "disposition": "preserve",
+      "reason": "No session: 401, and the database is not asked.",
+      "user": null,
+      "expect": {
+        "status": 401,
+        "body": {
+          "error": "Unauthorized"
+        },
+        "content_type": "application/json",
+        "cache_control": null,
+        "query": [],
+        "github": []
+      }
+    },
+    {
+      "id": "session-refused",
+      "disposition": "preserve",
+      "reason": "A session Supabase refuses: 401, and the database is not asked.",
+      "user": {
+        "error": "invalid JWT"
+      },
+      "expect": {
+        "status": 401,
+        "body": {
+          "error": "Unauthorized"
+        },
+        "content_type": "application/json",
+        "cache_control": null,
+        "query": [],
+        "github": []
+      }
+    },
+    {
+      "id": "not-configured",
+      "disposition": "preserve",
+      "reason": "Without the project's address and key no client can be built: 500 with a fixed sentence.",
+      "user": {
+        "id": "user-a"
+      },
+      "client_fails": true,
+      "expect": {
+        "status": 500,
+        "body": {
+          "error": "Internal server error"
+        },
+        "content_type": "application/json",
+        "cache_control": null,
+        "query": [],
+        "github": []
+      }
+    },
+    {
+      "id": "database-error",
+      "disposition": "preserve",
+      "reason": "The Data API refuses: 500 with a fixed sentence, never the database's own words. Home shows the count as unavailable.",
+      "user": {
+        "id": "user-a"
+      },
+      "database": {
+        "status": 403,
+        "content_range": null
+      },
+      "expect": {
+        "status": 500,
+        "body": {
+          "error": "Failed to count starred repositories"
+        },
+        "content_type": "application/json",
+        "cache_control": null,
+        "query": [
+          [
+            "HEAD",
+            "repo_collections"
+          ],
+          [
+            "select",
+            "*"
+          ],
+          [
+            "eq",
+            "user_id",
+            "user-a"
+          ],
+          [
+            "prefer",
+            "count=exact"
+          ]
+        ],
+        "github": []
+      }
+    },
+    {
+      "id": "nothing-starred",
+      "disposition": "preserve",
+      "reason": "No rows: 200 with count 0, which Home shows as 0, not as unavailable.",
+      "user": {
+        "id": "user-a"
+      },
+      "database": {
+        "status": 200,
+        "content_range": "*/0"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "count": 0
+        },
+        "content_type": "application/json",
+        "cache_control": "private, no-store",
+        "query": [
+          [
+            "HEAD",
+            "repo_collections"
+          ],
+          [
+            "select",
+            "*"
+          ],
+          [
+            "eq",
+            "user_id",
+            "user-a"
+          ],
+          [
+            "prefer",
+            "count=exact"
+          ]
+        ],
+        "github": []
+      }
+    },
+    {
+      "id": "three-starred",
+      "disposition": "preserve",
+      "reason": "The count is the number after the slash of Content-Range: the same rows the list returns, the caller's own, with no GitHub read.",
+      "user": {
+        "id": "user-a"
+      },
+      "database": {
+        "status": 200,
+        "content_range": "*/3"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "count": 3
+        },
+        "content_type": "application/json",
+        "cache_control": "private, no-store",
+        "query": [
+          [
+            "HEAD",
+            "repo_collections"
+          ],
+          [
+            "select",
+            "*"
+          ],
+          [
+            "eq",
+            "user_id",
+            "user-a"
+          ],
+          [
+            "prefer",
+            "count=exact"
+          ]
+        ],
+        "github": []
+      }
+    },
+    {
+      "id": "beyond-the-row-cap",
+      "disposition": "preserve",
+      "reason": "A count is not limited by the Data API's maximum rows per request, unlike counting returned rows (R-293).",
+      "user": {
+        "id": "user-a"
+      },
+      "database": {
+        "status": 200,
+        "content_range": "*/2500"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "count": 2500
+        },
+        "content_type": "application/json",
+        "cache_control": "private, no-store",
+        "query": [
+          [
+            "HEAD",
+            "repo_collections"
+          ],
+          [
+            "select",
+            "*"
+          ],
+          [
+            "eq",
+            "user_id",
+            "user-a"
+          ],
+          [
+            "prefer",
+            "count=exact"
+          ]
+        ],
+        "github": []
+      }
+    },
+    {
+      "id": "no-content-range",
+      "disposition": "preserve",
+      "reason": "A success without Content-Range has no count: 500, so Home shows unavailable rather than a wrong number.",
+      "user": {
+        "id": "user-a"
+      },
+      "database": {
+        "status": 200,
+        "content_range": null
+      },
+      "expect": {
+        "status": 500,
+        "body": {
+          "error": "Failed to count starred repositories"
+        },
+        "content_type": "application/json",
+        "cache_control": null,
+        "query": [
+          [
+            "HEAD",
+            "repo_collections"
+          ],
+          [
+            "select",
+            "*"
+          ],
+          [
+            "eq",
+            "user_id",
+            "user-a"
+          ],
+          [
+            "prefer",
+            "count=exact"
+          ]
+        ],
+        "github": []
+      }
+    },
+    {
+      "id": "unreadable-count",
+      "disposition": "preserve",
+      "reason": "A Content-Range whose total is not a number (\"*/*\", count not computed) has no count: 500.",
+      "user": {
+        "id": "user-a"
+      },
+      "database": {
+        "status": 200,
+        "content_range": "*/*"
+      },
+      "expect": {
+        "status": 500,
+        "body": {
+          "error": "Failed to count starred repositories"
+        },
+        "content_type": "application/json",
+        "cache_control": null,
+        "query": [
+          [
+            "HEAD",
+            "repo_collections"
+          ],
+          [
+            "select",
+            "*"
+          ],
+          [
+            "eq",
+            "user_id",
+            "user-a"
+          ],
+          [
+            "prefer",
+            "count=exact"
+          ]
+        ],
+        "github": []
+      }
+    }
+  ]
+}

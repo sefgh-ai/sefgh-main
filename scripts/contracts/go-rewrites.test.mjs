@@ -8,7 +8,7 @@ import { PROXY_AREAS } from '../../src/lib/go-areas.mjs';
 // avatar upload and the browser's data areas are unconditional since P7-02
 // to P7-08b, with their own tests.
 // These assertions keep checking the remaining switches independently.
-const fixedPaths = ['/api/github/search', '/api/github/languages', '/api/github/trending', '/api/github/trending-developers', '/api/github/repo', '/api/github/repo/:owner/:repo', '/api/github/contents/:owner/:repo', '/api/share/:token', '/api/share/:token/fork', '/api/conversations/:id/share', '/api/activity', '/api/repo/starred', '/api/repo/collect', '/api/repo/vote', '/api/repo/rating', '/api/repo/comments/vote', '/api/repo/comments', '/api/repo/videos', '/api/upload-avatar', '/api/search-history', '/api/search-history/:path*', '/api/onboarding', '/api/trending/topics', ...Object.keys(PROXY_AREAS).map((area) => `/api/data/${area}/:path*`)];
+const fixedPaths = ['/api/github/search', '/api/github/languages', '/api/github/trending', '/api/github/trending-developers', '/api/github/repo', '/api/github/repo/:owner/:repo', '/api/github/contents/:owner/:repo', '/api/share/:token', '/api/share/:token/fork', '/api/conversations/:id/share', '/api/activity', '/api/repo/starred', '/api/repo/starred/count', '/api/repo/collect', '/api/repo/vote', '/api/repo/rating', '/api/repo/comments/vote', '/api/repo/comments', '/api/repo/videos', '/api/upload-avatar', '/api/search-history', '/api/search-history/:path*', '/api/onboarding', '/api/trending/topics', ...Object.keys(PROXY_AREAS).map((area) => `/api/data/${area}/:path*`)];
 async function switchedRewrites() {
   const rewrites = await config.rewrites();
   return { beforeFiles: rewrites.beforeFiles.filter(route => !fixedPaths.includes(route.source)) };
