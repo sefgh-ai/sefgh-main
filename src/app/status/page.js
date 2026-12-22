@@ -5,7 +5,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Status | SEFGH",
   description: "Live checks of SEFGH and the services it runs on.",
-  alternates: { canonical: "https://sefgh.org/status" },
+  alternates: { canonical: "/status" },
 };
 
 // Checked on every visit, never cached: a status page must not show an old answer.

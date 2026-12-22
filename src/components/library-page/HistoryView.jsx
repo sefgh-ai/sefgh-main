@@ -55,14 +55,14 @@ export default function HistoryView({ fontClassName = "" }) {
   return (
     <div className={`dark min-h-screen shrink-0 ${home.root} ${fontClassName}`}>
       <HomeShell user={user} showSearch={false} title="History">
-        <main className="mx-auto w-full max-w-[1120px] px-4 pb-28 pt-6 sm:px-8 md:pb-12 lg:px-10 lg:pt-8">
+        <main className="mx-auto w-full max-w-[1120px] overflow-x-clip px-4 pb-28 pt-6 sm:px-8 md:pb-12 lg:px-10 lg:pt-8">
           <header className="flex flex-wrap items-end gap-4">
-            <div>
+            <div className={home.over}>
               <h1 className={`text-[28px] font-bold leading-tight tracking-[-0.035em] ${home.display}`}>History</h1>
               <p className="mt-2 text-sm text-[var(--l-muted)]">Your searches and AI chats, newest first.</p>
             </div>
             {history.length > 0 && (
-              <button type="button" onClick={clear} className={`${styles.action} ${styles.danger} ml-auto ${home.focusRing}`}>
+              <button type="button" onClick={clear} className="ui-btn ui-btn-sm ui-btn-secondary ml-auto">
                 <TrashIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 Clear all
               </button>
@@ -77,7 +77,7 @@ export default function HistoryView({ fontClassName = "" }) {
                   type="button"
                   onClick={() => setSource(value)}
                   aria-pressed={source === value}
-                  className={`${styles.chip} ${source === value ? styles.chipOn : ""} ${home.focusRing}`}
+                  className={`ui-chip shrink-0 ${source === value ? "ui-chip-on" : ""}`}
                 >
                   {Icon && <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
                   {label}
@@ -85,8 +85,8 @@ export default function HistoryView({ fontClassName = "" }) {
                 </button>
               ))}
             </div>
-            <label className={`${styles.field} sm:ml-auto sm:w-[300px]`}>
-              <MagnifyingGlassIcon className="h-4 w-4 shrink-0 text-[var(--l-muted)]" aria-hidden="true" />
+            <label className={`ui-field ${styles.field} sm:ml-auto sm:w-[300px]`}>
+              <MagnifyingGlassIcon className="h-4 w-4 shrink-0 text-[var(--l-quiet)]" aria-hidden="true" />
               <input
                 type="text"
                 value={query}
@@ -96,7 +96,7 @@ export default function HistoryView({ fontClassName = "" }) {
                 className={home.mono}
               />
               {query && (
-                <button type="button" onClick={() => setQuery("")} aria-label="Clear filter" className={`text-[var(--l-muted)] hover:text-[var(--l-ink)] ${home.focusRing}`}>
+                <button type="button" onClick={() => setQuery("")} aria-label="Clear filter" className={`-mr-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-[var(--l-radius-xs)] text-[var(--l-quiet)] transition-colors hover:bg-[var(--l-hover)] hover:text-[var(--l-ink)] ${home.focusRing}`}>
                   <XIcon className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
@@ -107,13 +107,13 @@ export default function HistoryView({ fontClassName = "" }) {
             <div className={`${styles.list} mt-6`} aria-busy="true">
               {[0, 1, 2].map((i) => (
                 <div key={i} className={styles.row}>
-                  <div className="h-10 w-full animate-pulse rounded-md bg-[var(--l-bg)]" />
+                  <div className="ui-skeleton h-10 w-full" />
                 </div>
               ))}
             </div>
           ) : groups.length === 0 ? (
             <div className={`${home.card} mt-6 px-6 py-14 text-center`}>
-              <ClockCounterClockwiseIcon className="mx-auto h-10 w-10 text-[var(--l-muted)]" aria-hidden="true" />
+              <ClockCounterClockwiseIcon className="mx-auto h-9 w-9 text-[var(--l-quiet)]" aria-hidden="true" />
               <h2 className="mt-4 text-lg font-semibold">{history.length === 0 ? "No history yet" : "Nothing matches"}</h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-[var(--l-muted)]">
                 {history.length === 0 ? "Your searches and AI chats will appear here." : "Try another filter or clear the text."}
@@ -121,7 +121,7 @@ export default function HistoryView({ fontClassName = "" }) {
               {history.length === 0 && (
                 <Link
                   href="/search"
-                  className={`mt-6 inline-flex h-10 items-center rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--l-accent-hover)] ${home.focusRing}`}
+                  className="ui-btn ui-btn-primary mt-6"
                 >
                   Start searching
                 </Link>
@@ -130,14 +130,14 @@ export default function HistoryView({ fontClassName = "" }) {
           ) : (
             groups.map((g) => (
               <section key={g.label} aria-label={g.label}>
-                <h2 className={`${styles.day} ${home.mono}`}>{g.label}</h2>
+                <h2 className={`${styles.day} ${home.mono}`}><span className={`inline-block ${home.over}`}>{g.label}</span></h2>
                 <ul className={styles.list}>
                   {g.items.map((item) => {
                     const isSearch = item.source === "search";
                     return (
                       <li key={item.id} className={`${styles.row} sm:items-center`}>
                         <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                          <span className={`${styles.source} ${isSearch ? styles.sourceSearch : styles.sourceChat}`} aria-hidden="true">
+                          <span className={styles.source} data-tone={isSearch ? undefined : "scout"} aria-hidden="true">
                             {isSearch ? <MagnifyingGlassIcon className="h-4 w-4" /> : <ChatIcon className="h-4 w-4" />}
                           </span>
                           <div className="min-w-0">

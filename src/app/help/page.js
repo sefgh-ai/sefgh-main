@@ -6,7 +6,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Help Center | SEFGH",
   description: "Support channels and resources for SEFGH users.",
-  alternates: { canonical: "https://sefgh.org/help" },
+  alternates: { canonical: "/help" },
 };
 
 // SUPPORT-001 (owner's pick P1): the hub of the support pages. The old

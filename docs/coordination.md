@@ -106,8 +106,157 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released CI-PROBES-001 (2026-12-09) on branch `claude/browser-probes-redesign` (base `59b94eb`), for a PR into `redesign/integration`.
+- **Active writer:** none
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: MATTE-002 premium matte UI (Claude Code, 2026-12-22)
+
+Status: Implementation complete. On 2026-12-22 the owner approved committing it and opening a pull request into `redesign/integration`. **Merging and deploying are not approved**; that includes the Git Agent. No independent code review ran. Never target `main`.
+
+Checkout `D:/SEFGH/sefgh-ui-flow`, branch `codex/flow-repo-navigation`, base `d0f06f1` (`origin/main`). Two commits: Codex's FLOW-001 and FLOW-002 as they were handed over, then MATTE-002. The branch starts from `main`, which is 26 commits ahead of `redesign/integration`, so the pull request also brings those in, as the integration rules expect. Pushing any branch other than `redesign/integration` makes Vercel build previews; production is not affected.
+
+**What changed.** One matte palette and control set for every page: `docs/design-system.md` has the values and rules. Tokens and `ui-*` classes in `src/app/globals.css`, aliases in `landing.module.css`, `tailwind.config.mjs`, `src/components/ui/*`, then every page under `src/components`. The Grain Glow shader (`GrainGlow.jsx`, `flow.module.css`) is unchanged. Text on the shader uses `.over`. New shared files: `RepoTile.jsx`, `OnboardingParts.jsx`, `syntax.css`, `src/lib/heat.js`, `src/lib/lang-colors.js`. Removed as unused: `landing/SpinBorder.jsx`, `landing/useMagnetic.js`. No API, contract fixture, database or Go change.
+
+**Behaviour changes, all small.** Search shows filters in the search panel, hides the query time on phones, and closes its suggestions over results (R-303, R-304). Copy and Open in Canvas pass real code (R-302). Trending's age and refresh are one control. `/submissions` no longer shows the floating navigation. Two 404 links corrected. Bugs R-302 to R-312 are in `docs/bug-register.md`; R-307 needs an owner decision, R-308 to R-311 are open.
+
+**Checks (Claude Code, this machine, final source).** `git diff --check` 0; `npm run lint` 0; `npm run test:contracts` 867/867 (868 after the dialog fix); `npm run build` passes. Browser, local production build, Chrome: 86 page states, 163 captures at 1440, 1280, 768 and 390 with no failed page and no sideways page scroll; computed contrast failures 72 before, 0 after; text on the live shader at least 6.4:1 at three widths; 11 of 11 interaction checks (new-tab navigation with query, filter, results and scroll kept; no automatic preview or canvas; clipboard and canvas; menus and Escape; focus ring on the first 30 stops of six pages; reduced motion; 360, 390 and 768 widths). A first run of the captures timed out on 15 pages while three browser suites ran at once; those pages passed when run alone. The last edits (404 links, chart tooltip) were followed by lint, contracts and build, and the tooltip was checked in a browser; the full capture set was not repeated for them.
+
+**New tests.** `css-module-classes.test.mjs` (a CSS-module class that does not exist), palette, contrast and alias checks in `matte-surfaces.test.mjs`, one case each in `markdown-inline-code.test.mjs` and `search-pages.test.mjs`. Colour and class assertions updated in `company-pages`, `playground-page`, `settings-page` and `matte-surfaces`.
+
+**Found by CI on the pull request (2026-12-22).** The `verify` job's Playground key probe failed at 390 px: "reveal dialog within viewport". MATTE-002 had removed the `slide-in` classes from `ui/dialog.jsx` and `ui/alert-dialog.jsx`; they also carry the centring offset, because `animate-in` replaces the element's transform. Every dialog opened half a screen down and right and slid into place. Fixed with the offset alone, so dialogs only fade. The captures above waited for animations and could not show it. Guard: "centred boxes stay centred" in `matte-surfaces.test.mjs`. `node scripts/keys-browser-probe.mjs` and `--off` pass locally.
+
+**Data used.** A local stand-in for Supabase with an invented user, the real Go binary for public GETs, recorded public GitHub responses. No production account, no production data read or written.
+
+**Not verified.** A real signed-in account; real Scout answers; physical phones; Safari and Firefox; screen readers; the video list with two or more videos; frame rate on low-power devices. READMEs with raw HTML still show tags (R-234). The Light theme setting still affects only pages that are not redesigned; light tokens were kept complete but not reviewed page by page.
+
+**Evidence.** `D:/SEFGH/matte-002-review` (outside the repository): five comparison images, `6-recording.mp4`, every 1440 and 390 capture.
+
+**State left.** `.next` is a fresh build with the public Supabase settings and Go at `127.0.0.1:18787`. No QA server is running. Writer released: yes. Next: owner reviews the pull request; then, only on approval, merge it with a merge commit (`--no-ff`, never squash) into `redesign/integration`.
+
+## Handoff: FLOW-002 Grain Glow (Codex, 2026-12-22)
+
+Status: Local implementation complete. Writer released by Codex. Owner review pending.
+
+The owner rejected the five background colours. Kept FLOW-001 navigation and replaced the animated radial layers with the supplied Grain Glow GLSL, #5b54f5 violet, pale pink clouds and grain. Focus, hover and open repositories stay in the violet family. Updated the Home heading to match and applied a readability scrim. Reduced motion renders still, hidden tabs stop drawing, and loss of WebGL falls back to CSS.
+
+Branch codex/flow-repo-navigation, base and HEAD d0f06f1, D:/SEFGH/sefgh-ui-flow. Uncommitted FLOW-001 work remains. This pass changed docs/coordination.md, src/components/home/{FlowFrame.jsx,GrainGlow.jsx,flow.module.css,home.module.css} and scripts/contracts/matte-surfaces.test.mjs. No commit, merge, push or deployment. Target redesign/integration only.
+
+Checks passed — git diff --check, 10 focused tests, production build with local public configuration, npm run lint, local Chrome Home 1440x900 real public Go feed (6 links), Search desktop and 390x844 recorded public diagrams data. WebGL draw calls confirmed, live reduced-motion stop/resume and canvas width on phone checked. No signed-in session or physical device testing. Local servers stopped. Clip decoded in full (1440x900, 300 frames). QA in D:/AI VIDEOS/films/sefgh-launch/review/grain-glow. Preview HTML uses captured UI layers and live shader. No launch film changes. Next run npm run handoff with Windows PowerShell modules on the process path and check node scripts/agent-handoff.mjs --status. Final results in D:/AI VIDEOS/CHECKPOINT.md. Review visual direction with owner before any integration.
+
+## Handoff: FLOW-001 repository navigation and flowing backgrounds (Codex, 2026-12-21)
+
+Status: Local implementation complete. Writer released by Codex. Owner visual review pending.
+
+The owner removed the repository side preview from scope in favor of full repository pages. Native links open SEFGH repository pages in separate tabs from Search, Home, Trending, Starred and Scout including shared answers. Explicit code canvas and code explorer remain available. The animated backdrop follows the five monogram colors on hover and keyboard focus and carries the palette to the repository. Reduced motion disables drift and fades.
+
+Local checkout D:/SEFGH/sefgh-ui-flow, branch codex/flow-repo-navigation from origin/redesign/integration 33a6d4d fast-forwarded to d0f06f1 (origin/main, base and HEAD). All changes uncommitted. No merge, sync or deployment by Codex. Target redesign/integration only. Older dirty checkout untouched.
+
+Changed files — docs/coordination.md, scripts/contracts/matte-surfaces.test.mjs, scripts/contracts/search-pages.test.mjs, src/components/RepositoryCard.jsx, src/components/chat-page/ChatMessages.jsx, src/components/chat-page/ChatPanel.jsx, src/components/chat-page/ChatView.jsx, src/components/chat/GitHubSearchDialog.jsx, src/components/home/AsciiBackdrop.jsx, src/components/home/HomeProjectTable.jsx, src/components/home/HomeShell.jsx, src/components/home/HomeWelcome.jsx, src/components/library-page/StarredView.jsx, src/components/repo-page/RepoView.jsx, src/components/search-page/RepoPreviewDrawer.jsx, src/components/search-page/SearchResultsViews.jsx, src/components/search-page/SearchView.jsx, src/components/shared-chat/SharedChatView.jsx, src/components/trending-page/TrendingView.jsx, src/components/RepoLink.jsx, src/components/home/FlowFrame.jsx, src/components/home/flow.module.css, src/lib/repo-tone.js.
+
+Checks — npm ci, go build ./cmd/api to temp, npm run build with placeholder and real public config, npm run lint, git diff --check, focused tests passed. First full run 860/861 due to Windows PowerShell module resolution in the CLI ACL fixture. Isolated retest passed with Windows PowerShell module path. Next npm run handoff with the same process-only PSModulePath, then node scripts/agent-handoff.mjs --status. Final verification recorded in D:/AI VIDEOS/CHECKPOINT.md and local status.
+
+Signed-out production Chrome checks at 1280 and 390 — /search?q=mermaid, /repo/mermaid-js/mermaid, /home and /trending. All three search views opened separate tabs with retained results and scroll. Checked keyboard, tone, reduced motion and page width. Slow first popup needed longer timeout. Public Go search worked on both widths initially. Final phone repetition used a saved public GitHub response after 429. Placeholder data calls failed as expected, analytics absent locally. Home checked with fixtures at both widths and again at 1440 using real public client and Go settings (four HTTP 200 responses, six new-tab links after resolving a 401 from mismatched QA settings). /chat went to login. Signed-in chat, Starred, shared answer and manual code tools source/contract only, no authenticated or full-site walkthrough. Existing R-224 and R-234 outside scope. No QA servers running.
+
+D:/AI VIDEOS/films/sefgh-launch/review/flow contains QA probes and screenshots. SEFGH-Flow.mp4 is a 1440x900 local search hover demo using a captured public diagrams response, decoded without errors. No edits to launch cuts. Review locally with owner before any integration or hosting. The supplied shorter hostname returned unrelated redirect HTML, never followed. Canonical app host observed as sefgh-main.vercel.app.
+
+## Handoff: PERF-002 starred count for Home with no GitHub calls, R-294 (Claude Code, 2026-12-15)
+
+**Implementation complete; committed, not merged or deployed.** Owner asked "start PERF-002" (2026-12-15), the first item BRIEF-001 named. Owner Claude Code; no reviewer. Branch `claude/perf-002-starred-count`, base `0b6c914` (main after PR #32), resulting commit: the commit that adds this record.
+
+What: new route `GET /api/repo/starred/count`, Go only (`backend/internal/starred/count.go`, `CountHandler`), wired in `backend/cmd/api/main.go` beside the list and forwarded unconditionally by `next.config.mjs` (`userReadGoRoutes`). It counts the caller's `repo_collections` rows with one `HEAD ...?select=*&user_id=eq.<caller>` and `Prefer: count=exact`, as the caller, and has no GitHub client. `{"count": N}`, `private, no-store`; 401 without a session; a missing or unreadable count is 500, never 0. Home (`src/hooks/home/useHomeActivity.js`) reads it through `src/lib/home/starredCount.js`; null stays "unavailable". The list route and `contracts/repo-starred` are unchanged.
+
+Changed: `backend/internal/starred/{count.go,count_test.go}`; `backend/cmd/api/{main.go,starred_wiring_test.go}`; `contracts/repo-starred-count/{cases.json,README.md}` (new, 9 cases, written by hand); `next.config.mjs`; `scripts/contracts/{home-starred-count.test.mjs (new),go-rewrites.test.mjs,user-read-retirement.test.mjs}`; `src/lib/home/starredCount.js` (new); `src/hooks/home/useHomeActivity.js`; `backend/README.md`; `docs/backend-map.md`; `docs/bug-register.md` (R-294 fixed); this file.
+
+Measured (from fixtures, not live): for nine starred repositories, 9 GitHub reads and a 3,169-byte reply (`contracts/repo-starred` case `nine-rows`) become 0 GitHub reads and 11 bytes; the database sends no rows (HEAD). Not timed against live Supabase or GitHub.
+
+Checks: `npm run lint` passed; `npm run test:contracts` 858/858; in `backend/`, `go vet ./...` clean, `gofmt -l .` empty, `go test -count=1 ./...` all ok. Mutations: Home hook back on the list fails `home-starred-count.test.mjs`; ignoring a failed count fails `TestCountContract` (`database-error`, `no-content-range`). `npm run build` compiled, then stopped prerendering `/help`: this worktree has no `.env.local` ("Supabase is not configured"), not caused by this change; the PR's Vercel preview build is the build check. Not run: a signed-in browser check of Home; `scripts/contracts/go-forwarding-probe.mjs` (manual probe) has no scenario for the count.
+
+Deploy note: the website forwards the count to Go, so the Go service (`sefgh-api`) must be deployed with this change before or with the website; until then Home shows the starred count as "—".
+
+Next bounded task: BUG-R293 (history count in Go, same `Count` approach) or R-296 (search stale-response guard). Owner picks.
+
+## Handoff: BRIEF-001 compact `npm run brief`, external review findings R-293 to R-301 (Claude Code, 2026-12-15)
+
+**Implementation complete; committed, not merged.** The owner pasted an outside engineering review of `main` at `2f5c7a0` and said "do both": shorten the default brief, and register the review's findings. Owner Claude Code; no reviewer. Branch `claude/sefgh-review-59e41d`, base `2f5c7a0`, resulting commit: the commit that adds this record.
+
+Changed: `scripts/coordination-brief.mjs` (default brief = title, a line naming the sections above "Current state", "Current state", newest records; new `--preamble`; a file without "Current state" is printed whole); `scripts/contracts/agent-context.test.mjs` (brief test rewritten for this, size limit 60,000 to 20,000 characters); `docs/bug-register.md` (new section "External review findings (2026-12-15)", R-293 to R-301; R-301 is this fix); this file.
+
+Measured: default brief 27,846 to 4,156 characters; `--preamble` 23,971; `CONTACT-001` lookup unchanged. `scripts/agent-handoff.mjs` reads `coordination.md` itself, not through the brief, so writer and handoff parsing are untouched.
+
+Checks: `node --test scripts/contracts/agent-context.test.mjs` 4/4. Full `npm run test:contracts`, lint and build: see `npm run handoff`. Not run: Go checks (no Go change).
+
+Review findings checked in code only, none reproduced in a browser or timed here: R-293 history count capped by the REST row limit (a correctness bug, fix in Go); R-294 Home starred count loads the whole enriched list; R-295 repo detail calls in sequence; R-296 search has no stale-response guard; R-297 Home filters preferences after paging; R-298 hardcoded chat model label and word-split tokens; R-299 chat read/write round trips (related R-011, owner-deferred); R-300 Trending Developers fan-out (review's synthetic 635 ms, not re-run).
+
+Next bounded task: PERF-002 (R-294), a caller-scoped starred count with zero GitHub calls; needs a contract fixture. Or BUG-R293 in Go. Owner picks the order; the review advises measuring which screen is slow first.
+
+## Handoff: CONTACT-001 contact address and Terms domain, R-291 (Claude Code, 2026-12-10)
+
+**Implementation complete; committed, not merged or deployed.** Owner asked "fix R-291" and chose on 2026-12-10: one real inbox for every contact address (the owner gave it), and the Terms sentence naming `sefgh-main.vercel.app`. Owner Claude Code; no reviewer. Branch `claude/r291-contact-terms`, base `5bdc8d2`, resulting commit: the commit that adds this record. Also recorded: BUG-R292 merged as `c55f1bb` (PR #30).
+
+Changed: `src/lib/site/public-pages.js` (new `CONTACT_EMAIL`); `src/app/{privacy,terms,cookie-policy,accessibility,code-of-conduct}/page.js` (16 address uses now `CONTACT_EMAIL`; Terms "our website at sefgh-main.vercel.app"); `src/components/settings/FeedbackTab.jsx` (comment only); `scripts/contracts/legal-pages.test.mjs` (five policy fingerprints, owner-approved policy change); `scripts/contracts/content-pages.test.mjs` (new R-291 contact guard); `docs/bug-register.md` (R-291 fixed).
+
+Checks: `npm run lint` passed; `npm run test:contracts` 855/855 (new guard included); the guard fails when an `@sefgh.org` address is put back (mutation restored). `npm run build` compiled, then stopped prerendering `/feedback` and `/about`: this worktree has no `.env.local` ("Supabase is not configured"), not caused by this change; the PR's Vercel preview build is the build check. Not run: the live pages after deploy.
+
+## Handoff: BUG-R292 Windows operator-ACL contract-test flake, R-292 (Claude Code, 2026-12-10)
+
+**Implementation complete; committed, not merged.** Owner asked on 2026-12-10 ("fix it"). Owner Claude Code; no reviewer. Branch `claude/r292-operator-test-flake`, base `5a7b285`, resulting commit: the commit that adds this record. Also recorded: DB-SECURITY-001 (R-290) merged as `59fe8cb` (PR #29).
+
+Changed: `scripts/contracts/keys-dev-operator.test.mjs` (test "Windows CLI refuses a shared local input file..."): PowerShell and CLI steps 60 s each (`WINDOWS_STEP_MS`, test timeout 5x that), the setup assertion reports the spawn error, cleanup `rmSync(file, { force: true })`. No product code changed.
+
+Cause: the first PowerShell ACL step had a 10 s limit; under the parallel suite it ran past it (failed test 10,127 ms), the fixture file was never written, and the `finally` cleanup's `unlinkSync` threw ENOENT over the real timeout.
+
+Checks: the file alone 27/27; a temporary copy with the limit forced to 1 ms fails with `fixture ACL setup failed: ETIMEDOUT` (copy deleted); full `npm run test:contracts` 854/854 three times in a row; `npm run handoff` below.
+
+## Handoff: DB-SECURITY-001 User-DB security-advisor fixes, R-290 (Claude Code, 2026-12-10)
+
+**Database change applied to production and verified; files committed, not merged.** Owner asked on 2026-12-10 ("fix R-290 security warnings"). Owner Claude Code; no reviewer. Branch `claude/r290-db-security`, base `88ab9f0`, resulting commit: the commit that adds this record.
+
+Also recorded: SITE-URL-001 is **deployed** (PR #28 merged as `9a89273`; the live sitemap, `/about` canonical and `robots.txt` on `sefgh-main.vercel.app`, checked 2026-12-10).
+
+Applied with `apply_migration` (`db_security_001_advisor_fixes`) on User-DB `kohwfuxqbllsmvmsfqci`; file `supabase/migrations/20261210120000_db_security_001_advisor_fixes.sql`:
+- `repo_vote_stats`, `repo_rating_stats`, `repo_comment_stats`: `security_invoker` (their tables' select policies already show those rows to everyone; nothing in `src/` or `backend/` reads them).
+- `repo_collection_stats`: same columns, now `security_invoker`, reading new `repo_collection_totals()` (owner rights, `search_path = ''`, per-repository totals only), so the Go collect handler's count (R-083) is unchanged.
+- `upsert_shared_conversation`: `security invoker`; the ALL policy "Owners can manage their shares" enforces `auth.uid() = created_by`.
+- `increment_platform_stat`: ignores every key but `total_searches`, the only one `backend/internal/searchhistory` and the contracts send.
+- 12 functions: `search_path = public, pg_temp`. `vector` moved to schema `extensions`.
+
+Checks (live): baseline before, as owner: collection stats 3 repositories / 3 saves, vote 1, rating 1, comment 5 / 14. After, as `anon`: collection stats 3 / 3, vote 1 row, comment 5 rows. Verify query: 4 invoker views, `upsert_definer false`, 0 public functions without `search_path`, `vector_schema extensions`. As an authenticated user in a rolled-back transaction: `increment_platform_stat('repos_indexed')` left it unchanged, `'total_searches'` added one, `upsert_shared_conversation` created the caller's share and updated it on a second call. Security advisor afterwards: no ERROR; remaining WARNs are `repo_collection_totals` (owner rights on purpose), `increment_platform_stat` (same), leaked-password protection (dashboard), and the informational GraphQL-visibility lints (not R-290). Rollback: `supabase/checks/db_security_001_rollback.sql`.
+
+Open for the owner: leaked-password protection (Supabase dashboard, Auth → Settings). Not run: a live share or save through the deployed site.
+
+`npm run handoff`: contracts failed twice on one unrelated test, `keys-dev-operator.test.mjs` "Windows CLI refuses a shared local input file..." (ENOENT on a temp file during cleanup); that file passes 27/27 alone and is unchanged from `main`. Recorded as R-292. Go backend checks were not reached in those runs.
+
+## Handoff: SITE-URL-001 site address set to sefgh-main.vercel.app (Claude Code, 2026-12-09)
+
+**Implementation complete; local checks passed; not reviewed; not merged; not deployed.** Owner decision 2026-12-09: "Use vercel.app for now". Owner Claude Code; no reviewer. Branch `claude/site-url-vercel`, base `7108c87`, resulting commit: the commit that adds this record.
+
+Also recorded here: DEPLOY-LIFT-001 is **deployed**. PR #27 merged as `b35ef5a`; Vercel cancelled that commit's `sefgh-main` build in favour of the next one, `7108c87` (auto timestamp, same code), which deployed to production ("Deployment has completed"). `https://sefgh-main.vercel.app/` answered 200 and served the generated sitemap; `/sitemap-preview` answered 404.
+
+Why: `sefgh.org` does not resolve (R-291), yet canonicals, the sitemap, `robots.txt`, `llms.txt`, the layout's social and structured-data URLs and the API `curl` example used it.
+
+- `src/lib/site/public-pages.js`: `SITE_URL = "https://sefgh-main.vercel.app"`, the one place the address is set.
+- `src/app/layout.js`: `metadataBase: new URL(SITE_URL)`; Open Graph, Twitter and JSON-LD URLs from `SITE_URL`.
+- 24 page files: `alternates.canonical` is relative (`"/about"`), resolved against `metadataBase`.
+- `src/app/api-reference/page.js` (curl example), `public/robots.txt`, `public/llms.txt`. The Terms sentence "our website at sefgh.org" is policy text pinned by `legal-pages.test.mjs`; left for the owner (R-291).
+- `scripts/contracts/content-pages.test.mjs`: robots check uses `SITE_URL`; new R-291 guard (no `https://sefgh.org` in `src/` or `public/`, relative canonicals, `metadataBase` from `SITE_URL`). Checked that it fails when an absolute `sefgh.org` canonical is put back.
+- `docs/bug-register.md`: R-291. Email addresses at `sefgh.org` are left as they are: open for the owner.
+
+Checks: `npm run lint` passed; `npm run build` passed (placeholder Supabase settings); built `/about` has canonical, `og:url` and `og:image` on `sefgh-main.vercel.app`, the built sitemap lists `https://sefgh-main.vercel.app/...`, and the only `sefgh.org` left in built HTML is the five email addresses; `node --test scripts/contracts/content-pages.test.mjs` 4/4; full `npm run test:contracts` via `npm run handoff`.
+
+To switch to a real domain later: change `SITE_URL` and the two lines in `public/robots.txt` and `public/llms.txt`, then set Supabase Auth's Site URL to match.
+
+## Handoff: DEPLOY-LIFT-001 and DB-CLEANUP-001 deploy hold lifted, unused tables dropped, Repo-DB RLS (Claude Code, 2026-12-09)
+
+**Database changes applied to production and verified; deploy-hold change committed, not merged, not deployed.** Owner approved all three on 2026-12-09 ("Yes, do 1–3"). Owner Claude Code; no reviewer. Branch `claude/deploy-and-db-cleanup`, base `887c6d8` (`main` after PR #25 and PR #26), resulting commit: the commit that adds this record.
+
+- **DEPLOY-LIFT-001:** `vercel.json` no longer sets `main: false`; `redesign/integration` stays off. `AGENTS.md` redesign rule 5 records the owner's decision. Production deploys when this PR merges into `main`. The Vercel MCP connections here cannot see the `sefgh-main` project (one sees only `sefgh-ui` and `sefgh-ai-docs-temp` in `sefghais-projects`, the other is a different team), so the deploy is not checked from here; check it in the Vercel dashboard.
+- **DB-CLEANUP-001 (User-DB `kohwfuxqbllsmvmsfqci`):** `supabase/migrations/20261209120000_db_cleanup_001_drop_unused_tables.sql` applied with `apply_migration` (`db_cleanup_001_drop_unused_tables`). The first attempt stopped on a foreign key inside the set (`repository_notifications` → `repository_comments`) and rolled back completely (checked: no backup schema, all 7 tables and 3 functions present); the drop order was fixed and the second run succeeded. `supabase/checks/db_cleanup_001_verify.sql` result: `public_tables_left 0, public_functions_left 0, backup_tables 7, backup_rows 1`. Rollback: `supabase/checks/db_cleanup_001_rollback.sql` (rows only). `docs/database/user-db.md` updated.
+- **REPO-DB-RLS-001 (Repo-DB `kiadrbqkkmncoblpcobo`):** `supabase/repo-db/20261209120100_repo_db_rls_001.sql` applied (`repo_db_rls_001`): row-level security on for nine public tables; all ten now have it. The Go reposync worker uses the service key, which bypasses it; the Next.js app reads only User-DB. Not checked: a live reposync run after the change.
+- **R-290 (owner):** remaining User-DB security-advisor findings recorded, not changed.
+
+Not done: deleting the paused `sefgh-migration-dev` project (dashboard only); Supabase Auth settings (Site URL, redirect URLs) for the production domain, which these tools cannot read. Checks: `vercel.json` parses as JSON; documentation diff reviewed. No app code changed, so no lint or build.
+
+Next: owner merges this PR (merge commit) to deploy `main`; then confirm the production deployment and sign-in on the live domain.
 
 ## Handoff: CI-PROBES-001 browser probes for the redesigned Trending and Playground (Claude Code, 2026-12-09)
 

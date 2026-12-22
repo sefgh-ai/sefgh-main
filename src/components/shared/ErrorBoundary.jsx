@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { WarningCircleIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -25,7 +26,7 @@ class ErrorBoundary extends React.Component {
       return (
         <div className="flex flex-col items-center justify-center min-h-screen p-4">
           <div className="text-center max-w-md">
-            <div className="text-6xl mb-4">😵</div>
+            <WarningCircleIcon className="mx-auto mb-4 h-10 w-10 text-muted-foreground" aria-hidden="true" />
             <h1 className="text-2xl font-bold mb-2">Something went wrong</h1>
             <p className="text-muted-foreground mb-6">
               We encountered an unexpected error. Please try refreshing the page.

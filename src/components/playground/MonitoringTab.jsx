@@ -96,22 +96,23 @@ export default function MonitoringTab({ userId }) {
 
   const getStatusBadge = (statusCode) => {
     if (statusCode >= 200 && statusCode < 300) {
-      return <Badge variant="success" className="bg-[#3fb950]">Success</Badge>;
+      return <span className="ui-status" data-tone="good">Success</span>;
     } else if (statusCode >= 400 && statusCode < 500) {
-      return <Badge variant="warning" className="bg-[#d29922]">Client Error</Badge>;
+      return <span className="ui-status" data-tone="warn">Client Error</span>;
     } else if (statusCode >= 500) {
-      return <Badge variant="destructive">Server Error</Badge>;
+      return <span className="ui-status" data-tone="bad">Server Error</span>;
     }
-    return <Badge variant="secondary">Unknown</Badge>;
+    return <span className="ui-status">Unknown</span>;
   };
 
+  // The method is always written out; the tint only helps scanning.
   const getMethodColor = (method) => {
     const colors = {
-      GET: 'text-[#58a6ff]',
-      POST: 'text-[#3fb950]',
-      PUT: 'text-[#d29922]',
-      DELETE: 'text-[#f85149]',
-      PATCH: 'text-[#a371f7]',
+      GET: 'text-info',
+      POST: 'text-success',
+      PUT: 'text-warning',
+      DELETE: 'text-destructive',
+      PATCH: 'text-matte-lilac',
     };
     return colors[method] || 'text-muted-foreground';
   };
@@ -126,7 +127,7 @@ export default function MonitoringTab({ userId }) {
   };
 
   if (loading) {
-    return <div className="text-center py-8">Loading monitoring data...</div>;
+    return <div className="py-8 text-center text-sm text-muted-foreground">Loading monitoring data...</div>;
   }
 
   return (
@@ -135,7 +136,7 @@ export default function MonitoringTab({ userId }) {
 
         <div className="flex items-center gap-4">
           <Select value={filterStatus} onValueChange={setFilterStatus}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-[180px]" aria-label="Filter by status">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
@@ -144,8 +145,8 @@ export default function MonitoringTab({ userId }) {
               <SelectItem value="error">Errors Only</SelectItem>
             </SelectContent>
           </Select>
-          <div className="flex items-center gap-2">
-            <div className={`h-2 w-2 rounded-full ${autoRefresh ? 'bg-[#3fb950] animate-pulse' : 'bg-[#9198a1]'}`} />
+          <div className="flex h-10 items-center gap-2 rounded-[11px] border border-border bg-background px-3">
+            <div className={`h-2 w-2 rounded-full ${autoRefresh ? 'bg-success motion-safe:animate-pulse' : 'bg-input'}`} />
             <span className="text-sm text-muted-foreground">
               {autoRefresh ? 'Auto-refreshing' : 'Paused'}
             </span>
@@ -156,46 +157,46 @@ export default function MonitoringTab({ userId }) {
       {/* Health Metrics */}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b-0 pb-2">
             <CardTitle className="text-sm font-medium">Uptime</CardTitle>
-            <CheckCircleIcon className="h-4 w-4 text-[#3fb950]" />
+            <CheckCircleIcon className="h-4 w-4 text-quiet" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{healthMetrics.uptime === null ? "—" : `${healthMetrics.uptime}%`}</div>
-            <p className="text-xs text-muted-foreground">Last 5 minutes</p>
+            <div className="text-2xl font-semibold tabular-nums">{healthMetrics.uptime === null ? "—" : `${healthMetrics.uptime}%`}</div>
+            <p className="text-xs text-quiet">Last 5 minutes</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Latency</CardTitle>
-            <ClockIcon className="h-4 w-4 text-muted-foreground" />
+            <ClockIcon className="h-4 w-4 text-quiet" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{healthMetrics.avgLatency}ms</div>
-            <p className="text-xs text-muted-foreground">Response time</p>
+            <div className="text-2xl font-semibold tabular-nums">{healthMetrics.avgLatency}ms</div>
+            <p className="text-xs text-quiet">Response time</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b-0 pb-2">
             <CardTitle className="text-sm font-medium">Error Rate</CardTitle>
-            <WarningCircleIcon className={`h-4 w-4 ${parseFloat(healthMetrics.errorRate) > 5 ? 'text-[#f85149]' : 'text-[#3fb950]'}`} />
+            <WarningCircleIcon className={`h-4 w-4 ${parseFloat(healthMetrics.errorRate) > 5 ? 'text-destructive' : 'text-quiet'}`} aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{healthMetrics.errorRate}%</div>
-            <p className="text-xs text-muted-foreground">Failed requests</p>
+            <div className="text-2xl font-semibold tabular-nums">{healthMetrics.errorRate}%</div>
+            <p className="text-xs text-quiet">Failed requests</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b-0 pb-2">
             <CardTitle className="text-sm font-medium">Throughput</CardTitle>
-            <PulseIcon className="h-4 w-4 text-muted-foreground" />
+            <PulseIcon className="h-4 w-4 text-quiet" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{healthMetrics.requestsPerSecond}</div>
-            <p className="text-xs text-muted-foreground">Requests/second</p>
+            <div className="text-2xl font-semibold tabular-nums">{healthMetrics.requestsPerSecond}</div>
+            <p className="text-xs text-quiet">Requests/second</p>
           </CardContent>
         </Card>
       </div>
@@ -203,40 +204,40 @@ export default function MonitoringTab({ userId }) {
       {/* Recent Activity Log */}
       <Card>
         <CardHeader>
-          <CardTitle>Recent Activity</CardTitle>
+          <CardTitle className="text-lg">Recent Activity</CardTitle>
           <CardDescription>Live API request log (last 50 requests)</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <div className="space-y-2">
             {recentLogs.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
-                <PulseIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <PulseIcon className="mx-auto mb-4 h-8 w-8 text-quiet" aria-hidden="true" />
                 <p>No recent activity</p>
               </div>
             ) : (
-              <div className="space-y-1 max-h-[500px] overflow-y-auto">
+              <div className="max-h-[500px] divide-y divide-border overflow-y-auto rounded-lg border">
                 {recentLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/50 transition-colors"
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3 transition-colors hover:bg-secondary"
                   >
-                    <div className="flex items-center gap-4 flex-1">
-                      <span className="text-xs text-muted-foreground font-mono w-20">
+                    <div className="flex min-w-0 flex-1 items-center gap-4">
+                      <span className="w-20 shrink-0 font-mono text-xs text-quiet">
                         {formatTimestamp(log.created_at)}
                       </span>
-                      <Badge variant="outline" className={`${getMethodColor(log.method)} font-semibold w-16 justify-center`}>
+                      <Badge variant="outline" className={`${getMethodColor(log.method)} w-16 shrink-0 justify-center font-semibold`}>
                         {log.method}
                       </Badge>
-                      <span className="text-sm font-mono truncate max-w-md">
+                      <span className="min-w-0 truncate font-mono text-sm">
                         {log.endpoint}
                       </span>
                     </div>
                     <div className="flex items-center gap-4">
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-sm tabular-nums text-muted-foreground">
                         {log.response_time}ms
                       </span>
                       {getStatusBadge(log.status_code)}
-                      <span className="text-sm font-semibold w-12 text-right">
+                      <span className="w-12 text-right text-sm font-semibold tabular-nums">
                         {log.status_code}
                       </span>
                     </div>
@@ -251,33 +252,33 @@ export default function MonitoringTab({ userId }) {
       {/* Status Summary */}
       <Card>
         <CardHeader>
-          <CardTitle>Status Summary</CardTitle>
+          <CardTitle className="text-lg">Status Summary</CardTitle>
           <CardDescription>Overview of request statuses</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="flex items-center gap-3 p-4 border rounded-lg">
-              <CheckCircleIcon className="h-8 w-8 text-[#3fb950]" />
+            <div className="flex items-center gap-3 rounded-lg bg-secondary p-4">
+              <CheckCircleIcon className="h-6 w-6 text-success" aria-hidden="true" />
               <div>
-                <p className="text-2xl font-bold">
+                <p className="text-2xl font-semibold tabular-nums">
                   {recentLogs.filter(log => log.status_code >= 200 && log.status_code < 300).length}
                 </p>
                 <p className="text-sm text-muted-foreground">Successful</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 p-4 border rounded-lg">
-              <WarningCircleIcon className="h-8 w-8 text-[#d29922]" />
+            <div className="flex items-center gap-3 rounded-lg bg-secondary p-4">
+              <WarningCircleIcon className="h-6 w-6 text-warning" aria-hidden="true" />
               <div>
-                <p className="text-2xl font-bold">
+                <p className="text-2xl font-semibold tabular-nums">
                   {recentLogs.filter(log => log.status_code >= 400 && log.status_code < 500).length}
                 </p>
                 <p className="text-sm text-muted-foreground">Client Errors</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 p-4 border rounded-lg">
-              <WarningCircleIcon className="h-8 w-8 text-[#f85149]" />
+            <div className="flex items-center gap-3 rounded-lg bg-secondary p-4">
+              <WarningCircleIcon className="h-6 w-6 text-destructive" aria-hidden="true" />
               <div>
-                <p className="text-2xl font-bold">
+                <p className="text-2xl font-semibold tabular-nums">
                   {recentLogs.filter(log => log.status_code >= 500).length}
                 </p>
                 <p className="text-sm text-muted-foreground">Server Errors</p>

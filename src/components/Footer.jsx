@@ -20,15 +20,15 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full py-3 px-4 border-t border-border/40 bg-background z-10 shrink-0">
+    <footer className="w-full py-3 px-4 border-t border-border bg-background z-10 shrink-0">
       <div className="mx-auto max-w-7xl">
         {/* Single line layout */}
-        <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground flex-wrap">
+        <div className="flex items-center justify-center gap-2 text-xs text-quiet flex-wrap">
           {/* Copyright */}
           <span className="whitespace-nowrap">© {currentYear} SEFGH, Inc.</span>
 
           {/* Separator */}
-          <span className="text-muted-foreground/50">•</span>
+          <span className="text-quiet">•</span>
 
           {/* Links */}
           {footerLinks.map((link, index) => (
@@ -40,11 +40,11 @@ export default function Footer() {
                 {link.label}
               </Link>
               {index < footerLinks.length - 1 && (
-                <span className="text-muted-foreground/50">•</span>
+                <span className="text-quiet">•</span>
               )}
             </div>
           ))}
-          <span className="text-muted-foreground/50">•</span>
+          <span className="text-quiet">•</span>
           <CookieSettingsButton className="hover:text-foreground transition-colors whitespace-nowrap" />
         </div>
       </div>

@@ -10,7 +10,8 @@ import styles from "./landing.module.css";
 /**
  * The landing page (LANDING-001). It is always dark: the `dark` class scopes
  * the site's shadcn tokens to dark for shared pieces such as the language
- * dropdown, and landing.module.css adds the page's own GitHub-dark palette.
+ * dropdown, and landing.module.css adds the page's tokens, which alias the matte
+ * palette in globals.css.
  *
  * Hero, features and CTA share one surface with no dividing lines, and one
  * contribution rain falls behind all three. The canvas is sticky (one

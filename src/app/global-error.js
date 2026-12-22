@@ -6,7 +6,8 @@
  * failure, so it can be reported without opening devtools.
  *
  * global-error.js replaces the root layout entirely, so it must render its own
- * <html> and <body>.
+ * <html> and <body>. globals.css may not have loaded, so the matte palette is
+ * written out here as hex.
  */
 export default function GlobalError({ error, reset }) {
   return (
@@ -18,8 +19,8 @@ export default function GlobalError({ error, reset }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#09090b",
-          color: "#fafafa",
+          background: "#080809",
+          color: "#f1f1f0",
           font: "400 15px/1.6 ui-sans-serif, system-ui, sans-serif",
           padding: 24,
         }}
@@ -28,19 +29,18 @@ export default function GlobalError({ error, reset }) {
           <h1 style={{ fontSize: "1.5rem", margin: "0 0 .5rem" }}>
             Something broke
           </h1>
-          <p style={{ color: "#a1a1aa", margin: "0 0 1rem" }}>
+          <p style={{ color: "#b4b5b8", margin: "0 0 1rem" }}>
             The app hit an error it could not recover from.
           </p>
           {error?.message ? (
             <pre
               style={{
-                background: "#18181b",
-                border: "1px solid #27272a",
-                borderRadius: 8,
+                background: "#251a1a",
+                borderRadius: 11,
                 padding: 12,
                 overflowX: "auto",
                 fontSize: 13,
-                color: "#fca5a5",
+                color: "#e3a09e",
                 marginBottom: "1rem",
               }}
             >
@@ -53,13 +53,13 @@ export default function GlobalError({ error, reset }) {
             onClick={() => reset()}
             style={{
               font: "inherit",
-              fontWeight: 500,
+              fontWeight: 600,
               cursor: "pointer",
-              background: "#3b82f6",
-              color: "#fff",
+              background: "#3e745a",
+              color: "#f7faf8",
               border: 0,
-              borderRadius: 8,
-              padding: ".6rem 1.2rem",
+              borderRadius: 14,
+              padding: ".5rem 1.15rem",
             }}
           >
             Try again

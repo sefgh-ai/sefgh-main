@@ -13,7 +13,7 @@ import { fetchWithSession } from '@/lib/supabase/session-fetch'
 // `compact` (REPO-001): for the narrow side column of the redesigned repo page;
 // the score sits under the title and the inner cards lose their frame.
 export function RepoRatingSection({ repoFullName, initialRatings, userRating, compact = false }) {
-  const cardClass = compact ? "p-0 border-0 bg-transparent shadow-none" : "p-6 bg-card/50"
+  const cardClass = compact ? "rounded-none border-0 bg-transparent p-0" : "p-6"
   const { user } = useAuth()
   const [ratings, setRatings] = useState(initialRatings || { total: 0, average: 0 })
   const [myRating, setMyRating] = useState(userRating?.rating || 0)
@@ -62,29 +62,29 @@ export function RepoRatingSection({ repoFullName, initialRatings, userRating, co
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Overall Rating Display */}
       <Card className={cardClass}>
         <div className={compact ? "mb-2 flex flex-col gap-3" : "flex items-center justify-between mb-4"}>
           <div>
-            <h3 className="text-lg font-semibold mb-1">SEFGH Community Rating</h3>
+            <h3 className="mb-1 text-[15px] font-semibold">SEFGH Community Rating</h3>
             <p className="text-sm text-muted-foreground">
               {ratings.total === 0 ? 'No ratings yet' : `Based on ${ratings.total} rating${ratings.total > 1 ? 's' : ''}`}
             </p>
           </div>
           <div className={compact ? "flex items-center gap-3" : "text-center"}>
-            <div className="text-4xl font-bold text-yellow-500">
+            <div className="text-3xl font-bold tabular-nums text-foreground">
               {ratings.average > 0 ? (Math.round(ratings.average * 10) / 10).toString() : '-'}
             </div>
-            <div className="flex gap-0.5 mt-1">
+            <div className="flex gap-0.5">
               {[1, 2, 3, 4, 5].map((star) => (
                 <StarIcon
                   key={star}
                   className={cn(
-                    "h-5 w-5",
+                    "h-4 w-4",
                     star <= Math.round(ratings.average)
-                      ? "text-yellow-500"
-                      : "text-muted-foreground"
+                      ? "text-warning"
+                      : "text-quiet"
                   )}
                   weight={star <= Math.round(ratings.average) ? "fill" : "regular"}
                 />
@@ -96,13 +96,13 @@ export function RepoRatingSection({ repoFullName, initialRatings, userRating, co
 
       {/* User Rating Form */}
       {user ? (
-        <Card className={cardClass}>
-          <h3 className="text-lg font-semibold mb-4">
+        <Card className={cn(cardClass, compact && "border-t border-border pt-5")}>
+          <h3 className="mb-3 text-[15px] font-semibold">
             {userRating ? 'Your Rating' : 'Rate this Repository'}
           </h3>
           
           {/* Star Rating */}
-          <div className="flex gap-2 mb-4">
+          <div className="-ml-1.5 mb-3 flex gap-0.5">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
@@ -112,14 +112,14 @@ export function RepoRatingSection({ repoFullName, initialRatings, userRating, co
                 onMouseEnter={() => setHoverRating(star)}
                 onMouseLeave={() => setHoverRating(0)}
                 onClick={() => setMyRating(star)}
-                className="transition-transform hover:scale-110"
+                className="grid h-9 w-9 place-items-center rounded-lg transition-colors duration-150 hover:bg-secondary active:bg-accent"
               >
                 <StarIcon
                   className={cn(
-                    "h-8 w-8 cursor-pointer transition-colors",
+                    "h-6 w-6 transition-colors duration-150",
                     star <= (hoverRating || myRating)
-                      ? "text-yellow-500"
-                      : "text-muted-foreground"
+                      ? "text-warning"
+                      : "text-quiet"
                   )}
                   weight={star <= (hoverRating || myRating) ? "fill" : "regular"}
                 />
@@ -137,10 +137,11 @@ export function RepoRatingSection({ repoFullName, initialRatings, userRating, co
             placeholder="Share your experience with this repository... (optional)"
             value={reviewText}
             onChange={(e) => setReviewText(e.target.value)}
-            className="mb-4 min-h-[100px]"
+            className="mb-3 min-h-[92px]"
           />
 
           <Button
+            variant="secondary"
             onClick={handleRatingSubmit}
             disabled={isSubmitting || myRating === 0}
           >
@@ -148,8 +149,8 @@ export function RepoRatingSection({ repoFullName, initialRatings, userRating, co
           </Button>
         </Card>
       ) : (
-        <Card className={cn(cardClass, "text-center")}>
-          <p className="text-muted-foreground">
+        <Card className={cn(cardClass, compact ? "border-t border-border pt-4" : "text-center")}>
+          <p className="text-sm text-muted-foreground">
             Please login to rate this repository
           </p>
         </Card>

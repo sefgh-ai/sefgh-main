@@ -53,14 +53,21 @@
   gap: 8px;
   height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--l-line);
+  border: 1px solid var(--l-edge);
   border-radius: var(--l-radius-sm);
   background: var(--l-bg-deep);
   color: var(--l-ink);
+  transition: border-color var(--matte-fast) var(--matte-ease);
+}
+.field:hover {
+  border-color: var(--l-quiet);
 }
 .field:focus-within {
-  border-color: var(--l-blue);
-  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.3);
+  border-color: var(--l-focus);
+  outline: 1px solid var(--l-focus);
+}
+.field:has(input:disabled) {
+  border-color: var(--l-line);
 }
 .field input {
   min-width: 0;
@@ -71,57 +78,32 @@
   font-size: 14px;
   color: inherit;
 }
-.field input::placeholder {
-  color: var(--l-muted);
+.field input::placeholder,
+.field input:disabled {
+  color: var(--l-quiet);
+}
+/* Chrome paints autofilled fields a bright blue-grey; keep them matte. */
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--l-ink);
+  caret-color: var(--l-ink);
+  box-shadow: inset 0 0 0 44px var(--l-bg-deep);
 }
 
-.provider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 44px;
-  width: 100%;
-  border: 1px solid var(--l-line);
-  border-radius: var(--l-radius-sm);
-  background: var(--l-surface);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--l-ink);
-  transition: background 0.15s ease;
+/* GitHub's mark is dark, so its button is the light one. The rest of the look
+   comes from .ui-btn; disabled falls back to its flat neutral. */
+.github:not(:disabled) {
+  background: var(--l-ink);
+  color: var(--l-bg-deep);
 }
-.provider:hover {
-  background: #1c2330;
+.github:not(:disabled):hover {
+  background: white;
 }
-.providerPrimary {
-  background: #e6edf3;
-  border-color: #e6edf3;
-  color: #0d1117;
+.github:not(:disabled):active {
+  background: var(--matte-over);
 }
-.providerPrimary:hover {
-  background: #ffffff;
-}
-.provider:disabled {
+.github:disabled img {
+  filter: invert(1);
   opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.submit {
-  height: 44px;
-  width: 100%;
-  border-radius: var(--l-radius-sm);
-  background: var(--l-accent);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  transition: background 0.15s ease;
-}
-.submit:hover {
-  background: var(--l-accent-hover);
-}
-.submit:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .or {
@@ -131,7 +113,7 @@
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--l-muted);
+  color: var(--l-quiet);
 }
 .or::before,
 .or::after {

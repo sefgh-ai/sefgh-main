@@ -22,7 +22,7 @@ export default function RouteError({ error, reset }) {
           Something went wrong rendering it. Trying again often works.
         </p>
         {error?.message ? (
-          <pre className="rounded-md border border-border bg-muted p-3 text-left text-xs text-destructive overflow-x-auto">
+          <pre className="rounded-lg bg-destructive/10 p-3 text-left text-xs text-destructive overflow-x-auto">
             {error.message}
           </pre>
         ) : null}

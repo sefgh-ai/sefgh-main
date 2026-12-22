@@ -8,11 +8,13 @@ import { CopyIcon, CheckIcon, ArrowsOutIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import 'highlight.js/styles/github-dark.css'
-import { isInlineCode } from '@/lib/markdown/inline-code'
+import './syntax.css'
+import { isInlineCode, textOf } from '@/lib/markdown/inline-code'
 
-function CodeBlock({ inline, className, children, language, onOpenInCanvas, ...props }) {
+function CodeBlock({ inline, className, children, source, language, onOpenInCanvas, ...props }) {
   const [copied, setCopied] = useState(false)
-  const codeString = String(children).replace(/\n$/, '')
+  // `children` are the highlighter's spans, which stringify as [object Object].
+  const codeString = source.replace(/\n$/, '')
   
   const handleCopy = () => {
     navigator.clipboard.writeText(codeString)
@@ -29,16 +31,16 @@ function CodeBlock({ inline, className, children, language, onOpenInCanvas, ...p
 
   if (inline) {
     return (
-      <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono border border-border" {...props}>
+      <code className="rounded-[6px] bg-muted px-1.5 py-0.5 font-mono text-[0.86em] text-foreground" {...props}>
         {children}
       </code>
     )
   }
 
   return (
-    <div className="group relative my-4 rounded-xl overflow-hidden border border-border bg-background dark:bg-background">
+    <div className="relative my-4 overflow-hidden rounded-xl border border-border bg-background dark:bg-matte-void">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2 bg-card dark:bg-card border-b border-border">
+      <div className="flex min-h-10 items-center justify-between border-b border-border bg-card py-1 pl-4 pr-1.5">
         <div className="flex items-center gap-2">
           {language && (
             <span className="text-xs font-medium text-muted-foreground">
@@ -46,32 +48,36 @@ function CodeBlock({ inline, className, children, language, onOpenInCanvas, ...p
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        {/* Always shown: a hover-only copy button does not exist on touch. */}
+        <div className="flex items-center gap-0.5">
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted"
+            className="h-8 w-8 text-quiet hover:bg-muted hover:text-foreground"
             onClick={handleCopy}
+            aria-label={copied ? 'Copied' : 'Copy code'}
           >
-            {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
+            {copied ? <CheckIcon className="h-4 w-4 text-success" aria-hidden="true" /> : <CopyIcon className="h-4 w-4" aria-hidden="true" />}
           </Button>
           {onOpenInCanvas && (
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted"
+              className="h-8 w-8 text-quiet hover:bg-muted hover:text-foreground"
               onClick={handleOpenInCanvas}
               title="Open in Canvas"
+              aria-label="Open in Canvas"
             >
-              <ArrowsOutIcon className="h-3.5 w-3.5" />
+              <ArrowsOutIcon className="h-4 w-4" aria-hidden="true" />
             </Button>
           )}
         </div>
       </div>
       
-      {/* Code Content */}
+      {/* Code content. There is no <pre> around it, so it keeps its own line
+          breaks; github-dark's plate and 3px padding give way to the block's. */}
       <div className="overflow-x-auto">
-        <code className={`${className} block p-4 text-sm leading-relaxed`} {...props}>
+        <code className={`${className} block w-max min-w-full whitespace-pre !p-4 font-mono text-[13px] leading-[1.65] dark:!bg-transparent`} {...props}>
           {children}
         </code>
       </div>
@@ -81,7 +87,7 @@ function CodeBlock({ inline, className, children, language, onOpenInCanvas, ...p
 
 export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlTransform }) {
   return (
-    <div className={`prose prose-sm dark:prose-invert max-w-none ${className}`}>
+    <div className={`prose prose-sm dark:prose-invert max-w-none break-words ${className}`}>
       <ReactMarkdown
         urlTransform={urlTransform}
         remarkPlugins={[remarkGfm]}
@@ -96,6 +102,7 @@ export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlT
             <CodeBlock
               inline={isInlineCode({ inline, node, className })}
               className={className}
+              source={textOf(node)}
               language={language}
               onOpenInCanvas={onOpenInCanvas}
               {...props}
@@ -108,7 +115,7 @@ export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlT
         a({ node, children, ...props }) {
           return (
             <a
-              className="text-primary hover:underline"
+              className="text-link underline decoration-input underline-offset-4 transition-colors duration-150 hover:text-foreground hover:decoration-current"
               target="_blank"
               rel="noopener noreferrer"
               {...props}
@@ -120,21 +127,21 @@ export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlT
         // Customize headings
         h1({ node, children, ...props }) {
           return (
-            <h1 className="text-2xl font-bold mt-4 mb-2" {...props}>
+            <h1 className="mb-3 mt-7 text-2xl font-bold first:mt-0" {...props}>
               {children}
             </h1>
           )
         },
         h2({ node, children, ...props }) {
           return (
-            <h2 className="text-xl font-semibold mt-3 mb-2" {...props}>
+            <h2 className="mb-2 mt-7 text-xl font-semibold first:mt-0" {...props}>
               {children}
             </h2>
           )
         },
         h3({ node, children, ...props }) {
           return (
-            <h3 className="text-lg font-semibold mt-2 mb-1" {...props}>
+            <h3 className="mb-1.5 mt-5 text-lg font-semibold first:mt-0" {...props}>
               {children}
             </h3>
           )
@@ -142,14 +149,14 @@ export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlT
         // Customize lists
         ul({ node, children, ...props }) {
           return (
-            <ul className="list-disc list-inside my-2 space-y-1" {...props}>
+            <ul className="my-3 list-outside list-disc space-y-1.5 pl-5 marker:text-quiet" {...props}>
               {children}
             </ul>
           )
         },
         ol({ node, children, ...props }) {
           return (
-            <ol className="list-decimal list-inside my-2 space-y-1" {...props}>
+            <ol className="my-3 list-outside list-decimal space-y-1.5 pl-6 marker:text-quiet" {...props}>
               {children}
             </ol>
           )
@@ -158,7 +165,7 @@ export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlT
         blockquote({ node, children, ...props }) {
           return (
             <blockquote
-              className="border-l-4 border-primary pl-4 italic my-2"
+              className="my-4 border-l-2 border-input pl-4 text-muted-foreground"
               {...props}
             >
               {children}
@@ -168,8 +175,8 @@ export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlT
         // Customize tables
         table({ node, children, ...props }) {
           return (
-            <div className="overflow-x-auto my-2">
-              <table className="min-w-full border-collapse border border-border" {...props}>
+            <div className="my-4 overflow-x-auto rounded-xl border border-border">
+              <table className="min-w-full border-collapse text-sm" {...props}>
                 {children}
               </table>
             </div>
@@ -177,14 +184,14 @@ export function MarkdownRenderer({ content, className = '', onOpenInCanvas, urlT
         },
         th({ node, children, ...props }) {
           return (
-            <th className="border border-border px-3 py-2 bg-muted font-semibold text-left" {...props}>
+            <th className="bg-background px-3.5 py-2.5 text-left text-xs font-medium text-muted-foreground dark:bg-matte-void" {...props}>
               {children}
             </th>
           )
         },
         td({ node, children, ...props }) {
           return (
-            <td className="border border-border px-3 py-2" {...props}>
+            <td className="border-t border-border px-3.5 py-2.5 align-top" {...props}>
               {children}
             </td>
           )

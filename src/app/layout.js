@@ -13,11 +13,12 @@ import CookieBar from "@/components/CookieBar";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { DynamicIslandNav } from "@/components/navigation/DynamicIslandNav";
 import { Toaster } from "sonner";
+import { SITE_URL } from "@/lib/site/public-pages";
 import "./globals.css";
 
 
 export const viewport = {
-  themeColor: "#2563eb",
+  themeColor: "#080809",
   width: "device-width",
   initialScale: 1,
 };
@@ -32,9 +33,9 @@ export const metadata = {
   creator: "SEFGH",
   publisher: "SEFGH",
   robots: "index, follow",
-  metadataBase: new URL("https://sefgh.org"),
+  metadataBase: new URL(SITE_URL),
   alternates: {
-    canonical: "https://sefgh.org/",
+    canonical: "/",
   },
   // The star-nosed glyph (BRAND-001): SVG where browsers take it, the
   // .ico for the rest, and a square tile for Apple, which rounds it itself.
@@ -47,7 +48,7 @@ export const metadata = {
   },
   openGraph: {
     type: "website",
-    url: "https://sefgh.org/",
+    url: `${SITE_URL}/`,
     title:
       "SEFGH - Search Engine For Github, Smart GitHub Project Discovery Tool",
     description:
@@ -55,7 +56,7 @@ export const metadata = {
     siteName: "SEFGH",
     images: [
       {
-        url: "https://sefgh.org/assets/sefgh-social-preview.jpg",
+        url: `${SITE_URL}/assets/sefgh-social-preview.jpg`,
         width: 1200,
         height: 630,
       },
@@ -68,11 +69,11 @@ export const metadata = {
     title: "SEFGH - Search Engine For Github",
     description:
       "Discover hidden GitHub gems with SEFGH's intelligent search. Go beyond keywords with natural language queries and find projects that truly match your needs.",
-    images: ["https://sefgh.org/assets/sefgh-social-preview.jpg"],
+    images: [`${SITE_URL}/assets/sefgh-social-preview.jpg`],
   },
   applicationName: "SEFGH",
   other: {
-    "msapplication-TileColor": "#2563eb",
+    "msapplication-TileColor": "#080809",
   },
 };
 
@@ -154,7 +155,7 @@ export default function RootLayout({ children }) {
               "@context": "https://schema.org",
               "@type": "WebApplication",
               name: "SEFGH",
-              url: "https://sefgh.org",
+              url: SITE_URL,
               description:
                 "A smart GitHub project discovery tool that helps developers find repositories using natural language queries and intelligent matching based on LLM'S Agentic Frameworks.",
               applicationCategory: "DeveloperApplication",
@@ -167,7 +168,7 @@ export default function RootLayout({ children }) {
               creator: {
                 "@type": "Organization",
                 name: "SEFGH",
-                url: "https://sefgh.org",
+                url: SITE_URL,
               },
               featureList: [
                 "Natural language GitHub search",
@@ -189,8 +190,8 @@ export default function RootLayout({ children }) {
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "SEFGH",
-              url: "https://sefgh.org",
-              logo: "https://sefgh.org/icons/icon-512x512.png",
+              url: SITE_URL,
+              logo: `${SITE_URL}/icons/icon-512x512.png`,
               description:
                 "SEFGH is a smart GitHub project discovery tool that helps developers find repositories using natural language queries.",
               foundingDate: "2025",
@@ -255,28 +256,30 @@ export default function RootLayout({ children }) {
                     closeButton
                     expand={false}
                     duration={4000}
+                    // Every page that raises a toast is dark, so toasts are too.
+                    // Sonner reads its surface from these variables; its own
+                    // styles outrank plain utilities, hence the `!` below.
+                    theme="dark"
+                    className="dark"
+                    style={{
+                      "--normal-bg": "var(--matte-raised)",
+                      "--normal-border": "var(--matte-line)",
+                      "--normal-text": "var(--matte-ink)",
+                      "--border-radius": "14px",
+                    }}
                     toastOptions={{
                       classNames: {
-                        toast:
-                          "group toast group-[.toaster]:bg-popover group-[.toaster]:text-popover-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-                        description: "group-[.toast]:text-muted-foreground",
-                        // Primary fill with its paired foreground, so the label
-                        // stays legible in both themes.
-                        actionButton:
-                          "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-                        cancelButton:
-                          "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
+                        toast: "!shadow-float",
+                        description: "!text-matte-text",
+                        actionButton: "!rounded-lg !bg-primary !text-primary-foreground",
+                        cancelButton: "!rounded-lg !bg-secondary !text-secondary-foreground",
                         closeButton:
-                          "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground group-[.toast]:border-border",
-                        success:
-                          "group toast-success group-[.toaster]:border-success/30 [&_[data-icon]]:text-success",
-                        error:
-                          "group toast-error group-[.toaster]:border-destructive/30 [&_[data-icon]]:text-destructive",
-                        warning:
-                          "group toast-warning group-[.toaster]:border-warning/30 [&_[data-icon]]:text-warning",
-                        info:
-                          "group toast-info group-[.toaster]:border-info/30 [&_[data-icon]]:text-info",
-                        loading: "group toast-loading",
+                          "!border-border !bg-secondary !text-muted-foreground hover:!bg-accent hover:!text-foreground",
+                        // The icon carries the type; the surface stays neutral.
+                        success: "[&_[data-icon]]:text-success",
+                        error: "[&_[data-icon]]:text-destructive",
+                        warning: "[&_[data-icon]]:text-warning",
+                        info: "[&_[data-icon]]:text-info",
                       },
                     }}
                   />

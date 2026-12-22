@@ -5,7 +5,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Feedback | SEFGH",
   description: "Tell the SEFGH team what to improve.",
-  alternates: { canonical: "https://sefgh.org/feedback" },
+  alternates: { canonical: "/feedback" },
 };
 
 /**

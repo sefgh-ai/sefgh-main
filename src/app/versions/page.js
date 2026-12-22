@@ -4,7 +4,7 @@ import { CHANGELOG } from "@/lib/company/company-view";
 export const metadata = {
   title: "Changelog | SEFGH",
   description: "What has changed in SEFGH, month by month.",
-  alternates: { canonical: "https://sefgh.org/versions" },
+  alternates: { canonical: "/versions" },
 };
 
 // COMPANY-001 (owner's pick C1; "Remove what isn't real"). The old page

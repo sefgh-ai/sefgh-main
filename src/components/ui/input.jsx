@@ -5,20 +5,19 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Token-based input. The previous version used `border-border glass-premium`,
- * which renders as an invisible border on a light background, and replaced the
- * focus ring with a custom blue glow.
+ * Token-based input: a recessed field whose edge holds 3:1, so it can be found
+ * without a fill, and whose focus replaces the edge rather than glowing.
  */
 const Input = React.forwardRef(({ className, type, ...props }, ref) => {
   return (
     <input
       type={type}
       className={cn(
-        "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-sm transition-colors",
+        "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base transition-colors duration-150",
         "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
-        "placeholder:text-muted-foreground",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        "disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+        "placeholder:text-quiet aria-[invalid=true]:border-destructive-text",
+        "focus-visible:outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring",
+        "disabled:cursor-not-allowed disabled:border-border disabled:text-quiet md:text-sm",
         className
       )}
       ref={ref}

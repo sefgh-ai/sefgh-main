@@ -1,9 +1,10 @@
 import LegalDocument from "@/components/legal-page/LegalDocument";
+import { CONTACT_EMAIL } from "@/lib/site/public-pages";
 
 export const metadata = {
   title: "Cookie Policy | SEFGH",
   description: "The cookies SEFGH uses and how to control them.",
-  alternates: { canonical: "https://sefgh.org/cookie-policy" },
+  alternates: { canonical: "/cookie-policy" },
 };
 
 // LEGAL-001 (owner's pick D1): the policy text below is unchanged; only the
@@ -199,10 +200,10 @@ export default function CookiePolicyPage() {
             <p className="text-muted-foreground leading-relaxed">
               Questions about our cookie practices? Contact us at{" "}
               <a
-                href="mailto:privacy@sefgh.org"
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="text-primary hover:underline"
               >
-                privacy@sefgh.org
+                {CONTACT_EMAIL}
               </a>
             </p>
           </section>

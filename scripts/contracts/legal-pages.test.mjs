@@ -47,14 +47,16 @@ test('every legal page uses the D1 shell and is listed in the rail', () => {
 });
 
 // Only the layout changed: the policy text is pinned. A real policy change
-// updates the fingerprint here on purpose, in the same commit.
+// updates the fingerprint here on purpose, in the same commit. CONTACT-001
+// (owner, 2026-12-10): contact addresses come from CONTACT_EMAIL, and the
+// Terms name sefgh-main.vercel.app (R-291).
 test('the policy text is unchanged', () => {
   const pinned = {
-    privacy: '8770186f7e3558c3',
-    terms: 'def8ed6a13354a62',
-    'cookie-policy': '2ed68618a7cb7d8d',
-    accessibility: '2336c9c8bd0cc606',
-    'code-of-conduct': '91cb7569c663fec8',
+    privacy: '46875d74b5387f69',
+    terms: '72143703c32dda96',
+    'cookie-policy': '6efede66092d59f1',
+    accessibility: '518ab1b9cb345841',
+    'code-of-conduct': 'eb7b7ca74bcdcba7',
   };
   for (const slug of SLUGS) {
     const body = read(`src/app/${slug}/page.js`).match(/<LegalDocument[^>]*>([\s\S]*)<\/LegalDocument>/)?.[1] ?? '';

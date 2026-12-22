@@ -5,7 +5,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Blog | SEFGH",
   description: "Articles from the SEFGH team.",
-  alternates: { canonical: "https://sefgh.org/blog" },
+  alternates: { canonical: "/blog" },
 };
 
 // CONTENT-001 (owner's picks K2 Fold in and "No posts yet"). The old page

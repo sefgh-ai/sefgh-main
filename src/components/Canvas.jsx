@@ -33,6 +33,7 @@ import json from 'highlight.js/lib/languages/json'
 import markdown from 'highlight.js/lib/languages/markdown'
 import plaintext from 'highlight.js/lib/languages/plaintext'
 import 'highlight.js/styles/github-dark.css'
+import './syntax.css'
 
 // Register languages
 hljs.registerLanguage('javascript', javascript)
@@ -56,6 +57,14 @@ hljs.registerLanguage('plaintext', plaintext)
 // Stands for "no prop value seen yet", so the first render takes the props.
 const NOT_SEEN = Symbol('not seen')
 
+// A fence names its language loosely (`jsx`, `py`); the select has one value each.
+const ALIASES = {
+  js: 'javascript', jsx: 'javascript', mjs: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python',
+  'c++': 'cpp', cc: 'cpp', cs: 'csharp', 'c#': 'csharp', golang: 'go', rs: 'rust', rb: 'ruby', kt: 'kotlin',
+  xml: 'html', md: 'markdown',
+}
+const canvasLanguage = (name) => ALIASES[name.toLowerCase()] || name.toLowerCase()
+
 export function Canvas({ content, onChange, onClose, initialLanguage = 'javascript' }) {
   const [activeTab, setActiveTab] = useState('code')
   const [code, setCode] = useState('// Start coding...')
@@ -73,7 +82,7 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
   const [seenLanguage, setSeenLanguage] = useState(NOT_SEEN)
   if (initialLanguage !== seenLanguage) {
     setSeenLanguage(initialLanguage)
-    if (initialLanguage) setLanguage(initialLanguage)
+    if (initialLanguage) setLanguage(canvasLanguage(initialLanguage))
   }
 
   const handleCopy = () => {
@@ -139,21 +148,21 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Header */}
-      <div className="border-b p-4 bg-card dark:bg-background">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-3">
+      <div className="border-b border-border px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <div className="flex items-center gap-2.5">
             <Button
               variant="ghost"
               size="icon"
               onClick={onClose}
               aria-label="Close canvas"
-              className="flex-shrink-0 text-muted-foreground hover:text-foreground"
+              className="h-9 w-9 flex-shrink-0 text-muted-foreground hover:text-foreground"
             >
               <XIcon className="h-5 w-5" aria-hidden="true" />
             </Button>
             <div>
-              <h2 className="text-xl font-bold text-foreground">Canvas</h2>
-              <p className="text-sm text-muted-foreground">
+              <h2 className="text-base font-semibold leading-tight text-foreground">Canvas</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Write, edit, and visualize code
               </p>
             </div>
@@ -161,10 +170,10 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
           
           <div className="flex gap-2">
             <Select value={language} onValueChange={setLanguage}>
-              <SelectTrigger className="w-[140px] bg-muted border-border text-foreground">
+              <SelectTrigger className="h-9 w-[136px] text-[13px] text-foreground" aria-label="Language">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-muted border-border">
+              <SelectContent>
                 <SelectItem value="javascript">JavaScript</SelectItem>
                 <SelectItem value="typescript">TypeScript</SelectItem>
                 <SelectItem value="python">Python</SelectItem>
@@ -183,12 +192,12 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
                 <SelectItem value="markdown">Markdown</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" size="sm" onClick={handleCopy} className="bg-muted border-border text-foreground hover:bg-muted">
-              <CopyIcon className="h-3 w-3 mr-1.5" />
+            <Button variant="secondary" size="sm" onClick={handleCopy} className="h-9 text-[13px]">
+              <CopyIcon className="mr-1.5 h-4 w-4" aria-hidden="true" />
               Copy
             </Button>
-            <Button variant="outline" size="sm" onClick={handleDownload} className="bg-muted border-border text-foreground hover:bg-muted">
-              <DownloadSimpleIcon className="h-3 w-3 mr-1.5" />
+            <Button variant="secondary" size="sm" onClick={handleDownload} className="h-9 text-[13px]">
+              <DownloadSimpleIcon className="mr-1.5 h-4 w-4" aria-hidden="true" />
               Download
             </Button>
           </div>
@@ -196,18 +205,18 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
       </div>
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col bg-card dark:bg-background">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
         <div className="border-b border-border px-4">
-          <TabsList className="w-full justify-start h-12 bg-transparent">
-            <TabsTrigger value="code" className="gap-2 data-[state=active]:bg-muted data-[state=active]:text-foreground text-muted-foreground">
+          <TabsList className="h-12 w-full justify-start gap-1 rounded-none border-0 bg-transparent p-0 dark:bg-transparent">
+            <TabsTrigger value="code" className="h-9 gap-2 rounded-[10px] px-3 text-muted-foreground shadow-none hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:shadow-none">
               <CodeSimpleIcon className="h-4 w-4" />
               Editor
             </TabsTrigger>
-            <TabsTrigger value="preview" className="gap-2 data-[state=active]:bg-muted data-[state=active]:text-foreground text-muted-foreground">
+            <TabsTrigger value="preview" className="h-9 gap-2 rounded-[10px] px-3 text-muted-foreground shadow-none hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:shadow-none">
               <PaintBrushIcon className="h-4 w-4" />
               Preview
             </TabsTrigger>
-            <TabsTrigger value="notes" className="gap-2 data-[state=active]:bg-muted data-[state=active]:text-foreground text-muted-foreground">
+            <TabsTrigger value="notes" className="h-9 gap-2 rounded-[10px] px-3 text-muted-foreground shadow-none hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:shadow-none">
               <FileTextIcon className="h-4 w-4" />
               Notes
             </TabsTrigger>
@@ -219,11 +228,11 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
             {/* Code Editor Tab */}
             <TabsContent value="code" className="mt-0">
               <div className="space-y-4">
-                <div className="relative rounded-xl overflow-hidden border border-border bg-background">
+                <div className="relative overflow-hidden rounded-xl border border-border bg-background transition-colors duration-150 has-[textarea:focus]:border-ring dark:bg-matte-void">
                   {/* Code Editor with Line Numbers */}
                   <div className="flex">
                     {/* Line Numbers */}
-                    <div className="select-none bg-card text-muted-foreground text-xs font-mono py-4 px-3 border-r border-border">
+                    <div className="select-none border-r border-border px-3 py-4 font-mono text-xs text-quiet" aria-hidden="true">
                       {code.split('\n').map((_, i) => (
                         <div key={i} className="leading-6 text-right">
                           {i + 1}
@@ -235,7 +244,8 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
                     <Textarea
                       value={code}
                       onChange={(e) => handleCodeChange(e.target.value)}
-                      className="flex-1 min-h-[600px] font-mono text-sm bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0 resize-none text-foreground leading-6 p-4"
+                      aria-label="Code"
+                      className="min-h-[600px] flex-1 resize-none rounded-none border-0 bg-transparent p-4 font-mono text-[13px] leading-6 text-foreground shadow-none md:text-[13px] outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       placeholder="// Start coding here..."
                       spellCheck={false}
                     />
@@ -246,8 +256,8 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
 
             {/* Preview Tab */}
             <TabsContent value="preview" className="mt-0">
-              <div className="rounded-xl overflow-hidden border border-border bg-background">
-                <div className="bg-card px-4 py-2 border-b border-border flex items-center gap-2">
+              <div className="overflow-hidden rounded-xl border border-border bg-background dark:bg-matte-void">
+                <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-2.5">
                   <span className="text-xs font-medium text-muted-foreground">
                     {language}
                   </span>
@@ -255,7 +265,7 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
                 <ScrollArea className="h-[600px]">
                   <pre className="p-4 overflow-x-auto">
                     <code 
-                      className={`hljs language-${language} text-sm`}
+                      className={`hljs language-${language} !p-0 text-[13px] leading-6 dark:!bg-transparent`}
                       dangerouslySetInnerHTML={{ __html: getHighlightedCode() }}
                     />
                   </pre>
@@ -266,14 +276,15 @@ export function Canvas({ content, onChange, onClose, initialLanguage = 'javascri
             {/* Notes Tab */}
             <TabsContent value="notes" className="mt-0">
               <div className="space-y-4">
-                <div className="text-sm text-muted-foreground bg-card p-3 rounded-lg border border-border">
+                <div className="text-sm text-muted-foreground">
                   Take notes, add documentation, or write explanations about your code.
                 </div>
-                <div className="rounded-xl overflow-hidden border border-border bg-background">
+                <div className="overflow-hidden rounded-xl border border-border bg-background transition-colors duration-150 has-[textarea:focus]:border-ring dark:bg-matte-void">
                   <Textarea
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="min-h-[600px] bg-transparent border-0 text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+                    aria-label="Notes"
+                    className="min-h-[600px] rounded-none border-0 bg-transparent p-4 text-foreground shadow-none outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
                     placeholder="Write your notes here..."
                   />
                 </div>

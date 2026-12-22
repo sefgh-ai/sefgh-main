@@ -4,7 +4,7 @@ import SupportPage from "@/components/site-page/SupportPage";
 export const metadata = {
   title: "Documentation | SEFGH",
   description: "Getting started guides, concepts, and integration steps for SEFGH.",
-  alternates: { canonical: "https://sefgh.org/docs" },
+  alternates: { canonical: "/docs" },
 };
 
 // SUPPORT-001 (owner's pick P1). The old page was a list of links to anchors

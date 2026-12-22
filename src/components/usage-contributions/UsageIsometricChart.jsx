@@ -66,14 +66,6 @@ export default function UsageIsometricChart({ weeks, maxCount }) {
     try {
       const { Point, PixelView, Cube, CubeColor, CubeDimension } = window.obelisk
 
-      // Debug logging
-      console.log('=== 3D Isometric Chart Debug ===')
-      console.log('Weeks array length:', weeks.length)
-      console.log('First week length:', weeks[0]?.length)
-      console.log('Canvas dimensions:', canvas.width, 'x', canvas.height)
-      console.log('Cube SIZE:', SIZE, 'SPACING:', SPACING, 'MAX_HEIGHT:', MAX_HEIGHT)
-      console.log('Max count in data:', maxCount)
-
       // Calculate starting position to center the grid
       const totalWidth = weeks.length * (SIZE + SPACING)
       const point = new Point(100, 50)
@@ -81,12 +73,10 @@ export default function UsageIsometricChart({ weeks, maxCount }) {
 
       // Store cube positions for hover detection
       const cubeData = []
-      let cubesDrawn = 0
 
       // Iterate through weeks and days
       weeks.forEach((week, weekIndex) => {
         week.forEach((day, dayIndex) => {
-          cubesDrawn++
           // Calculate cube height based on count
           let cubeHeight = 4 // Minimum height for visibility
           if (maxCount > 0 && day.count > 0) {
@@ -94,7 +84,8 @@ export default function UsageIsometricChart({ weeks, maxCount }) {
           }
 
           // Get color for this count
-          const hexColor = getContributionColor(day.count, maxCount)
+          const step = getContributionColor(day.count, maxCount)
+          const hexColor = step
           const colorValue = parseInt(hexColor.replace('#', ''), 16)
 
           // Calculate 3D position with proper spacing
@@ -133,13 +124,6 @@ export default function UsageIsometricChart({ weeks, maxCount }) {
       })
 
       cubeDataRef.current = cubeData
-
-      console.log('Total cubes drawn:', cubesDrawn)
-      console.log('Cube data stored:', cubeData.length)
-      console.log('Sample cube positions (first 5):')
-      cubeData.slice(0, 5).forEach((cube, i) => {
-        console.log(`  Cube ${i}: week=${cube.weekIndex}, day=${cube.dayIndex}, count=${cube.count}, screen pos=(${Math.floor(cube.x)}, ${Math.floor(cube.y)})`)
-      })
 
     } catch (error) {
       console.error('Error rendering isometric chart:', error)
@@ -214,7 +198,7 @@ export default function UsageIsometricChart({ weeks, maxCount }) {
       {/* Hover tooltip */}
       {hoveredCube && (
         <div
-          className="absolute px-3 py-2 bg-background/90 text-foreground text-sm rounded border border-border pointer-events-none z-10"
+          className="pointer-events-none fixed z-50 rounded-lg border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-float"
           style={{
             left: hoveredCube.mouseX + 10,
             top: hoveredCube.mouseY + 10,

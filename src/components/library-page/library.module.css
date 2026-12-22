@@ -1,6 +1,7 @@
 /*
  * Starred and History (STARRED-HISTORY-001) on the owner's picks S1 (rows)
- * and H1 (timeline). Commit tokens come from home.module.css's .root.
+ * and H1 (timeline). Also the rows of Notifications and Submissions. Buttons,
+ * fields, chips and tags are the shared ui-* classes in globals.css.
  */
 
 .list {
@@ -9,15 +10,24 @@
   background: var(--l-surface);
   overflow: hidden;
 }
+/* Flat and opaque, hovered or not: the moving background never shows through. */
 .row {
   display: flex;
   gap: 16px;
   align-items: flex-start;
   padding: 18px 20px;
   border-top: 1px solid var(--l-line);
+  background: var(--l-surface);
+  transition: background-color var(--matte-fast) var(--matte-ease);
 }
 .row:first-child {
   border-top: 0;
+}
+.row:hover {
+  background: var(--l-hover);
+}
+.list[aria-busy="true"] .row:hover {
+  background: var(--l-surface);
 }
 @media (max-width: 639px) {
   .row {
@@ -33,69 +43,71 @@
   gap: 8px 16px;
   align-items: center;
   font-size: 12px;
-  color: var(--l-muted);
+  color: var(--l-quiet);
 }
 .meta > span {
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
-.tag {
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(56, 139, 253, 0.1);
-  color: var(--l-blue);
-  font-size: 11px;
+/* The shared tag, one step up so it still shows on a hovered row. */
+.meta > .tag {
+  background: var(--l-selected);
 }
 
-/* Row actions: always visible, never only on hover. */
+/*
+ * Row actions: always visible, never only on hover. They carry no fill at
+ * rest, so a page of rows is not a page of buttons.
+ */
 .action {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  height: 32px;
+  height: 34px;
   padding: 0 11px;
-  border: 1px solid var(--l-line);
   border-radius: var(--l-radius-sm);
   font-size: 13px;
   font-weight: 500;
-  color: var(--l-ink);
+  color: var(--l-muted);
   white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color var(--matte-fast) var(--matte-ease),
+    color var(--matte-fast) var(--matte-ease);
 }
 .action:hover {
-  background: rgba(230, 237, 243, 0.04);
+  background: var(--l-selected);
+  color: var(--l-ink);
+}
+.action:active {
+  background: var(--l-raised);
+}
+.action[aria-pressed="true"] {
+  background: var(--l-selected);
+  color: var(--l-green);
 }
 .action:disabled {
-  opacity: 0.5;
+  background: transparent;
+  color: var(--l-quiet);
   cursor: not-allowed;
 }
-.danger {
-  color: #f85149;
-  border-color: rgba(248, 81, 73, 0.35);
-}
-.danger:hover {
-  background: rgba(248, 81, 73, 0.08);
+/* Removing turns red as the pointer or the keyboard reaches it. */
+.danger:hover:not(:disabled),
+.danger:focus-visible {
+  background: var(--matte-danger-tint);
+  color: var(--matte-danger);
 }
 .iconOnly {
-  width: 32px;
+  width: 34px;
   padding: 0;
-  justify-content: center;
 }
 
+/* Layout inside a ui-field label: an icon, then a borderless control. */
 .field {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 38px;
   padding: 0 12px;
-  border: 1px solid var(--l-line);
-  border-radius: var(--l-radius-sm);
-  background: var(--l-bg-deep);
-  color: var(--l-ink);
-}
-.field:focus-within {
-  border-color: var(--l-blue);
 }
 .field input,
 .field select {
@@ -108,52 +120,58 @@
   color: inherit;
 }
 .field select option {
-  background: var(--l-surface);
+  background: var(--l-raised);
 }
 
-/* H1: source filter chips and the day headings. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--l-line);
-  border-radius: 999px;
-  color: var(--l-muted);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.chipOn {
-  color: var(--l-ink);
-  border-color: rgba(63, 185, 80, 0.55);
-  background: rgba(63, 185, 80, 0.1);
-}
+/* H1: the counts on the source chips and the day headings. */
 .count {
   font-size: 11px;
-  color: var(--l-muted);
+  color: var(--l-quiet);
 }
+/* Straight on the moving background, so it takes the lighter grey. */
 .day {
   padding: 22px 0 10px;
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--l-muted);
+  color: var(--matte-over);
 }
+
+/* What an entry is: always an icon, with a quiet tint behind it. */
 .source {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   flex: none;
   border-radius: var(--l-radius-sm);
+  background: var(--l-selected);
+  color: var(--l-muted);
 }
-.sourceSearch {
-  background: rgba(56, 139, 253, 0.1);
-  color: var(--l-blue);
+.source[data-tone="info"] {
+  background: var(--matte-link-tint);
+  color: var(--matte-link);
 }
-.sourceChat {
-  background: rgba(163, 113, 247, 0.12);
-  color: var(--l-purple);
+.source[data-tone="scout"] {
+  background: var(--matte-lilac-tint);
+  color: var(--matte-lilac);
+}
+.source[data-tone="good"] {
+  background: var(--matte-sage-tint);
+  color: var(--matte-sage);
+}
+.source[data-tone="warn"] {
+  background: var(--matte-warn-tint);
+  color: var(--matte-warn);
+}
+.source[data-tone="bad"] {
+  background: var(--matte-danger-tint);
+  color: var(--matte-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .action {
+    transition: none;
+  }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import RepoLink from "@/components/RepoLink";
 import { useSyncExternalStore } from "react";
 import { BookOpenIcon, ClockIcon, PlusIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { Scout } from "@/components/brand/SefghMark";
@@ -37,10 +38,10 @@ function subscribeRepos(onChange) {
   return () => window.removeEventListener("storage", onChange);
 }
 
-function Stat({ value, label, accent }) {
+function Stat({ value, label }) {
   return (
     <div>
-      <b className={`block text-xl font-bold leading-none ${styles.display} ${accent ? "text-[var(--l-green)]" : ""}`}>
+      <b className={`block text-xl font-bold leading-none ${styles.display}`}>
         {value ?? "—"}
       </b>
       <span className={`text-xs text-[var(--l-muted)] ${styles.mono}`}>{label}</span>
@@ -85,10 +86,10 @@ function ContinuePanel({ repos, searches, side, onSide }) {
     .slice(0, 3);
 
   return (
-    <div className={`${styles.card} p-[18px]`}>
+    <div className={`${styles.card} relative p-[18px]`}>
       <div className="mb-2.5 flex items-center gap-2.5">
         <span className={styles.eyebrow}>Continue where you left off</span>
-        <Link href="/history" className={`ml-auto text-xs text-[var(--l-blue)] hover:underline ${styles.mono}`}>
+        <Link href="/history" className={`ui-link ml-auto rounded text-xs ${styles.mono}`}>
           History →
         </Link>
         <Switch side={side} onChange={onSide} />
@@ -97,19 +98,22 @@ function ContinuePanel({ repos, searches, side, onSide }) {
         <p className="py-3 text-sm text-[var(--l-muted)]">Nothing yet. Open a repository or run a search and it will show up here.</p>
       ) : (
         <ul>
-          {items.map((it, i) => (
-            <li key={`${it.kind}-${it.label}`} className={i ? "border-t border-[var(--l-line)]" : ""}>
-              <Link href={it.href} className={`flex items-center gap-3 rounded py-2.5 ${styles.focusRing}`}>
-                <span className={`grid w-[18px] place-items-center ${it.kind === "repo" ? "text-[var(--l-blue)]" : "text-[var(--l-green)]"}`} aria-hidden="true">
-                  {it.kind === "repo" ? <BookOpenIcon className="h-4 w-4" /> : <span className={styles.mono}>❯</span>}
-                </span>
-                <span className={`min-w-0 flex-1 truncate text-sm ${styles.mono} ${it.kind === "repo" ? "font-semibold text-[var(--l-blue)]" : ""}`}>
-                  {it.label}
-                </span>
-                <span className={`shrink-0 text-xs text-[var(--l-muted)] ${styles.mono}`}>{it.meta}</span>
-              </Link>
-            </li>
-          ))}
+          {items.map((it, i) => {
+            const ItemLink = it.kind === "repo" ? RepoLink : Link;
+            return (
+              <li key={`${it.kind}-${it.label}`} className={i ? "border-t border-[var(--l-line)]" : ""}>
+                <ItemLink href={it.href} className={`group flex items-center gap-3 rounded-[var(--l-radius-xs)] py-2.5 ${styles.focusRing}`}>
+                  <span className="grid w-[18px] place-items-center text-[var(--l-quiet)]" aria-hidden="true">
+                    {it.kind === "repo" ? <BookOpenIcon className="h-4 w-4" /> : <span className={styles.mono}>❯</span>}
+                  </span>
+                  <span className={`min-w-0 flex-1 truncate text-sm underline-offset-4 group-hover:underline ${styles.mono} ${it.kind === "repo" ? "font-semibold" : ""}`}>
+                    {it.label}
+                  </span>
+                  <span className={`shrink-0 text-xs text-[var(--l-quiet)] ${styles.mono}`}>{it.meta}</span>
+                </ItemLink>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
@@ -120,7 +124,7 @@ function SharpenPanel({ topicCount, side, onSide, onAddTopics }) {
   const pct = Math.min(100, Math.round((topicCount / TOPIC_GOAL) * 100));
   const remaining = Math.max(0, TOPIC_GOAL - topicCount);
   return (
-    <div className={`${styles.card} px-5 py-[18px]`}>
+    <div className={`${styles.card} relative px-5 py-[18px]`}>
       <div className="mb-1.5 flex items-center">
         <span className={styles.eyebrow}>Sharpen your feed</span>
         <span className="ml-auto">
@@ -128,7 +132,7 @@ function SharpenPanel({ topicCount, side, onSide, onAddTopics }) {
         </span>
       </div>
       <div className="flex items-center gap-[18px]">
-        <Scout width={84} body={SCOUT_PURPLE} title="" className="hidden shrink-0 text-[#9198a1] sm:block" />
+        <Scout width={84} body={SCOUT_PURPLE} title="" className="hidden shrink-0 text-matte-quiet sm:block" />
         <div className="flex-1">
           <p className="mb-3 text-sm text-[var(--l-muted)]">
             {remaining > 0
@@ -136,7 +140,7 @@ function SharpenPanel({ topicCount, side, onSide, onAddTopics }) {
               : `You follow ${topicCount} topics. Your feed is tuned; adjust it any time.`}
           </p>
           <div className="flex items-center gap-2">
-            <div className={`${styles.bar} flex-1`}>
+            <div className={`${styles.meter} flex-1`}>
               <i style={{ width: `${pct}%` }} />
             </div>
             <span className={`text-xs text-[var(--l-muted)] ${styles.mono}`}>
@@ -147,14 +151,14 @@ function SharpenPanel({ topicCount, side, onSide, onAddTopics }) {
             <button
               type="button"
               onClick={onAddTopics}
-              className={`inline-flex h-[34px] items-center gap-1.5 rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--l-accent-hover)] ${styles.focusRing}`}
+              className="ui-btn ui-btn-sm ui-btn-primary"
             >
               <PlusIcon className="h-4 w-4" aria-hidden="true" /> {remaining > 0 ? "Add topics" : "Edit topics"}
             </button>
             <button
               type="button"
               onClick={() => onSide("continue")}
-              className={`inline-flex h-[34px] items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-3.5 text-[13px] font-semibold hover:border-[var(--l-muted)] ${styles.focusRing}`}
+              className="ui-btn ui-btn-sm ui-btn-quiet"
             >
               Later
             </button>
@@ -180,21 +184,21 @@ export default function HomeWelcome({ user, activity, topicCount, onAddTopics })
 
   return (
     <section className="grid items-center gap-6 px-4 pb-2 pt-7 sm:px-8 xl:grid-cols-[1fr_520px] xl:gap-10">
-      <div>
+      <div className={`${styles.over} w-fit`}>
         <h1 className={`text-[26px] font-bold leading-tight tracking-[-0.035em] sm:text-[30px] ${styles.display}`}>
           {first ? (
             <>
-              Welcome back, <span className={styles.gradientText}>{first}.</span>
+              Welcome back, <span className={styles.accentText}>{first}.</span>
             </>
           ) : (
             <>
-              Discover <span className={styles.gradientText}>projects.</span>
+              Discover <span className={styles.accentText}>projects.</span>
             </>
           )}
         </h1>
         <p className="mt-2 text-[15px] text-[var(--l-muted)]">Here is what moved in your topics this week.</p>
         <div className="mt-5 flex gap-10">
-          <Stat value={activity.newThisWeek} label="new this week" accent />
+          <Stat value={activity.newThisWeek} label="new this week" />
           {user && <Stat value={activity.starred} label="starred" />}
           {user && <Stat value={activity.searchTotal} label="searches" />}
         </div>

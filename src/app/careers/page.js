@@ -5,7 +5,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Careers | SEFGH",
   description: "Jobs at SEFGH.",
-  alternates: { canonical: "https://sefgh.org/careers" },
+  alternates: { canonical: "/careers" },
 };
 
 // COMPANY-001 (owner's pick C1; "Remove what isn't real"). The old page

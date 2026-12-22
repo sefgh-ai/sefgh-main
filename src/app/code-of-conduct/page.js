@@ -1,10 +1,11 @@
 import Link from "next/link";
 import LegalDocument from "@/components/legal-page/LegalDocument";
+import { CONTACT_EMAIL } from "@/lib/site/public-pages";
 
 export const metadata = {
   title: "Code of Conduct | SEFGH",
   description: "Community expectations and enforcement guidelines.",
-  alternates: { canonical: "https://sefgh.org/code-of-conduct" },
+  alternates: { canonical: "/code-of-conduct" },
 };
 
 const rules = [
@@ -30,7 +31,7 @@ export default function CodeOfConductPage() {
       <section>
         <h2>Reporting</h2>
         <p>
-          Report violations to <a href="mailto:support@sefgh.org">support@sefgh.org</a>. We may warn, suspend, or remove users based on severity.
+          Report violations to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. We may warn, suspend, or remove users based on severity.
         </p>
         <p>This is a placeholder policy; align with your legal counsel before launch.</p>
       </section>

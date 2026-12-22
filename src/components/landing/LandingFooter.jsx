@@ -7,14 +7,13 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { CookieSettingsButton } from "@/components/CookieBar";
 import { Scout } from "@/components/brand/SefghMark";
-import SpinBorder from "./SpinBorder";
-import useMagnetic from "./useMagnetic";
 import { SCOUT_PURPLE } from "./palette";
 import styles from "./landing.module.css";
 
 // The landing page's own footer (LANDING-001), inspired by a "cinematic"
-// footer: aurora glow, faint grid, giant outlined wordmark, tilted marquee,
-// magnetic matte pills. Other pages keep AppFooter.
+// footer, now matte (MATTE-002): one faint violet light, a faint grid, the
+// giant outlined wordmark, a tilted marquee and flat links that change colour
+// only. Other pages keep AppFooter.
 
 const LINKS = [
   ["Trending", "/trending"],
@@ -37,27 +36,24 @@ const SOCIAL = [
 ];
 
 function Pill({ href, external, className = "", children, ...rest }) {
-  const ref = useMagnetic();
   const cls = `${styles.pill} ${styles.focusRing} ${className}`;
   if (external) {
     return (
-      <a ref={ref} href={href} target="_blank" rel="noopener noreferrer" className={cls} {...rest}>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cls} {...rest}>
         {children}
       </a>
     );
   }
   return (
-    <Link ref={ref} href={href} className={cls} {...rest}>
+    <Link href={href} className={cls} {...rest}>
       {children}
     </Link>
   );
 }
 
 function BackToTop({ label }) {
-  const ref = useMagnetic();
   return (
     <button
-      ref={ref}
       type="button"
       aria-label={label}
       title={label}
@@ -79,47 +75,45 @@ function BackToTop({ label }) {
 function Insider() {
   const { t } = useLanguage();
   return (
-    <SpinBorder radius={18}>
-      <div className="relative grid items-center gap-8 rounded-[18px] bg-[var(--l-surface)] p-7 sm:p-10 lg:grid-cols-[1fr_420px] lg:gap-12 lg:px-12 lg:py-11">
-        <div>
-          <p className={`text-[13px] uppercase tracking-[0.06em] text-[var(--l-green)] ${styles.mono}`}>{t("landing.footer.newsletter")}</p>
-          <h2 className={`mb-3 mt-3 text-[28px] font-bold leading-tight tracking-[-0.035em] sm:text-4xl ${styles.display}`}>
-            {t("landing.footer.insiderLead")} <span className={styles.gradientText}>{t("landing.footer.insiderEmphasis")}</span>
-          </h2>
-          <p className="max-w-[440px] text-base leading-relaxed text-[var(--l-muted)]">{t("landing.footer.insiderBody")}</p>
+    <div className="relative grid items-center gap-8 rounded-[18px] border border-[var(--l-line)] bg-[var(--l-surface)] p-7 sm:p-10 lg:grid-cols-[1fr_420px] lg:gap-12 lg:px-12 lg:py-11">
+      <div>
+        <p className={`text-[13px] uppercase tracking-[0.06em] text-[var(--l-quiet)] ${styles.mono}`}>{t("landing.footer.newsletter")}</p>
+        <h2 className={`mb-3 mt-3 text-[28px] font-bold leading-tight tracking-[-0.035em] sm:text-4xl ${styles.display}`}>
+          {t("landing.footer.insiderLead")} <span className={styles.accentText}>{t("landing.footer.insiderEmphasis")}</span>
+        </h2>
+        <p className="max-w-[440px] text-base leading-relaxed text-[var(--l-muted)]">{t("landing.footer.insiderBody")}</p>
+      </div>
+      {/* R-002 (owner, 2026-10-28): the subscribe control stays visible but is not wired up yet. */}
+      <div className="flex flex-col gap-3">
+        <label htmlFor="insider-email" className={`text-[13px] text-[var(--l-muted)] ${styles.mono}`}>
+          {t("landing.footer.email")} <span className="text-[var(--l-quiet)]">*</span>
+        </label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            id="insider-email"
+            type="email"
+            placeholder="you@company.com"
+            className={`ui-field h-11 min-w-0 flex-1 px-3.5 ${styles.mono}`}
+          />
+          <button
+            type="button"
+            className="ui-btn ui-btn-secondary h-11 px-5"
+          >
+            {t("landing.footer.subscribe")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
-        {/* R-002 (owner, 2026-10-28): the subscribe control stays visible but is not wired up yet. */}
-        <div className="flex flex-col gap-3">
-          <label htmlFor="insider-email" className={`text-[13px] text-[var(--l-muted)] ${styles.mono}`}>
-            {t("landing.footer.email")} <span className="text-[var(--l-green)]">*</span>
+        <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--l-muted)]">
+          <input id="insider-consent" type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--l-accent)]" />
+          <label htmlFor="insider-consent">
+            {t("landing.footer.consent")}{" "}
+            <Link href="/privacy" className="ui-link">
+              {t("landing.footer.privacyStatement")}
+            </Link>
+            .
           </label>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              id="insider-email"
-              type="email"
-              placeholder="you@company.com"
-              className={`h-11 min-w-0 flex-1 rounded-[var(--l-radius-sm)] border border-[var(--l-line)] bg-[var(--l-bg)] px-3.5 text-sm text-[var(--l-ink)] outline-none placeholder:text-[var(--l-muted)] focus:border-[var(--l-blue)] ${styles.mono}`}
-            />
-            <button
-              type="button"
-              className={`inline-flex h-11 items-center justify-center gap-2 rounded-[var(--l-radius-sm)] border border-white/10 bg-[var(--l-accent)] px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[var(--l-accent-hover)] ${styles.focusRing}`}
-            >
-              {t("landing.footer.subscribe")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--l-muted)]">
-            <input id="insider-consent" type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--l-accent)]" />
-            <label htmlFor="insider-consent">
-              {t("landing.footer.consent")}{" "}
-              <Link href="/privacy" className="text-[var(--l-blue)] hover:underline">
-                {t("landing.footer.privacyStatement")}
-              </Link>
-              .
-            </label>
-          </div>
         </div>
       </div>
-    </SpinBorder>
+    </div>
   );
 }
 
@@ -134,10 +128,10 @@ export default function LandingFooter() {
     // starts, so the page flows into it without a dividing line.
     <footer className="relative overflow-hidden">
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[rgba(1,4,9,0.6)] to-[var(--l-bg-deep)]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent to-[var(--l-bg-deep)]"
         aria-hidden="true"
       />
-      <div className={styles.aurora} aria-hidden="true" />
+      <div className={styles.footerLight} aria-hidden="true" />
       <div className={styles.grid} aria-hidden="true" />
       <div className={`${styles.giant} ${styles.display}`} aria-hidden="true">SEFGH</div>
 
@@ -150,14 +144,14 @@ export default function LandingFooter() {
           {items.map((item, i) => (
             <span key={i} className="flex items-center">
               <span className="px-[22px]">{item}</span>
-              <span className={i % 2 ? "text-[var(--l-purple)]" : "text-[var(--l-green)]"}>✦</span>
+              <span className="text-[var(--l-edge)]">✦</span>
             </span>
           ))}
         </div>
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1080px] px-4 pt-14 text-center sm:px-6 sm:pt-16 lg:px-0">
-        <p className={`text-5xl font-bold leading-none tracking-[-0.06em] sm:text-7xl lg:text-[88px] ${styles.display} ${styles.metallic}`}>
+        <p className={`text-5xl font-bold leading-none tracking-[-0.06em] sm:text-7xl lg:text-[88px] ${styles.display}`}>
           {t("landing.footer.title")}
         </p>
         <div className="mt-11 flex flex-wrap justify-center gap-3.5">
@@ -188,7 +182,7 @@ export default function LandingFooter() {
           © {new Date().getFullYear()} SEFGH · {t("landing.footer.rights")}
         </span>
         <span className={`${styles.pill} order-1 cursor-default py-2 pl-3.5 pr-[18px] md:order-2`}>
-          <Scout width={44} body={SCOUT_PURPLE} title="" className="text-[#9198a1]" />
+          <Scout width={44} body={SCOUT_PURPLE} title="" className="text-[var(--l-quiet)]" />
           <span className={`text-xs uppercase tracking-[0.12em] ${styles.mono}`}>
             {t("landing.footer.dugUpBy")} <b className="text-[var(--l-ink)]">Scout</b>
           </span>

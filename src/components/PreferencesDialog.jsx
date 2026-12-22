@@ -10,13 +10,12 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
   XIcon,
+  CheckIcon,
   PlusIcon,
   DotsSixVerticalIcon,
   CircleNotchIcon,
@@ -181,12 +180,13 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl w-[95vw] sm:w-auto h-[85vh] sm:h-[75vh] p-0 gap-0 overflow-hidden">
+      {/* Only dark pages open this, and its portal sits outside their .dark. */}
+      <DialogContent className="dark flex h-[85vh] w-[95vw] max-w-4xl flex-col gap-0 overflow-hidden rounded-[var(--matte-r-card)] p-0 sm:h-[75vh]">
         {/* Header */}
         <div className="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4 border-b">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base sm:text-lg font-semibold flex items-center gap-2">
-              <FunnelIcon className="w-4 sm:w-5 h-4 sm:h-5 text-primary" />
+              <FunnelIcon className="h-4 w-4 text-muted-foreground sm:h-5 sm:w-5" aria-hidden="true" />
               Personalize Your Feed
             </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm">
@@ -197,19 +197,19 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
           {/* Steps - inline - hidden on mobile */}
           <div className="hidden sm:flex items-center gap-6 mt-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs font-medium flex items-center justify-center">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-matte-selected text-xs font-medium text-matte-text">
                 1
               </span>
               <span>Select topics</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs font-medium flex items-center justify-center">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-matte-selected text-xs font-medium text-matte-text">
                 2
               </span>
               <span>Reorder priority</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs font-medium flex items-center justify-center">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-matte-selected text-xs font-medium text-matte-text">
                 3
               </span>
               <span>Save changes</span>
@@ -221,7 +221,7 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
         <div className="flex flex-col sm:flex-row flex-1 min-h-0 overflow-hidden">
           {/* Left Panel - Available Topics */}
           <div className="flex-1 flex flex-col min-w-0 border-b sm:border-b-0 sm:border-r max-h-[45%] sm:max-h-none">
-            <div className="px-3 sm:px-4 py-2 sm:py-3 border-b bg-muted/30">
+            <div className="px-3 sm:px-4 py-2 sm:py-3 border-b">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs sm:text-sm font-medium">
                   Available Topics
@@ -241,23 +241,24 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
                     size="sm"
                     onClick={() => setShowAddCategory(true)}
                     disabled={!user}
-                    className="w-full border-dashed"
+                    className="w-full"
                   >
                     <PlusIcon className="w-4 h-4 mr-2" />
                     Add Custom Category
                     {!user && (
-                      <span className="ml-2 text-xs opacity-60">
+                      <span className="ml-2 text-xs text-quiet">
                         (Login required)
                       </span>
                     )}
                   </Button>
                 ) : (
-                  <div className="p-3 rounded-lg border bg-muted/50 space-y-3">
+                  <div className="space-y-3 rounded-lg border bg-matte-surface p-3">
                     <div className="flex items-center gap-2">
                       <select
                         value={newCategoryIcon}
                         onChange={(e) => setNewCategoryIcon(e.target.value)}
-                        className="w-11 h-9 bg-background border rounded text-lg text-center cursor-pointer"
+                        aria-label="Icon"
+                        className="ui-field h-9 w-12 cursor-pointer text-center text-lg [&>option]:bg-matte-raised"
                       >
                         {EMOJI_OPTIONS.map((emoji) => (
                           <option key={emoji} value={emoji}>
@@ -275,7 +276,8 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
                       <select
                         value={newCategoryType}
                         onChange={(e) => setNewCategoryType(e.target.value)}
-                        className="h-9 bg-background border rounded px-2 text-sm"
+                        aria-label="Type"
+                        className="ui-field h-9 px-2 text-sm [&>option]:bg-matte-raised"
                       >
                         <option value="custom">Custom</option>
                         <option value="programming">Programming</option>
@@ -339,23 +341,18 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
                           {tags.map((tag) => (
                             <button
                               key={tag.id}
+                              type="button"
                               onClick={() => handleTagClick(tag)}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm transition-all ${
-                                isTagSelected(tag.name)
-                                  ? "bg-primary text-primary-foreground shadow-sm"
-                                  : "bg-muted hover:bg-muted/80 text-foreground"
-                              }`}
+                              aria-pressed={isTagSelected(tag.name)}
+                              className={`ui-chip h-8 px-2.5 ${isTagSelected(tag.name) ? "ui-chip-on" : ""}`}
                             >
-                              <span>{tag.icon}</span>
+                              {isTagSelected(tag.name) && (
+                                <CheckIcon className="h-3 w-3 text-matte-sage" weight="bold" aria-hidden="true" />
+                              )}
+                              <span className="opacity-80 grayscale">{tag.icon}</span>
                               <span>{tag.name}</span>
                               {tag.usage_count > 0 && (
-                                <span
-                                  className={`text-xs ${
-                                    isTagSelected(tag.name)
-                                      ? "opacity-70"
-                                      : "text-muted-foreground"
-                                  }`}
-                                >
+                                <span className="text-xs text-matte-quiet">
                                   ({tag.usage_count})
                                 </span>
                               )}
@@ -371,16 +368,17 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
           </div>
 
           {/* Right Panel - Selected Topics */}
-          <div className="w-full sm:w-[280px] flex flex-col bg-muted/20 flex-1 sm:flex-initial">
-            <div className="px-3 sm:px-4 py-2 sm:py-3 border-b bg-muted/30">
+          <div className="w-full sm:w-[280px] flex flex-1 flex-col sm:flex-initial">
+            <div className="px-3 sm:px-4 py-2 sm:py-3 border-b">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs sm:text-sm font-medium">
                   Selected ({selectedTags.length}/20)
                 </h3>
                 {selectedTags.length > 0 && (
                   <button
+                    type="button"
                     onClick={() => setSelectedTags([])}
-                    className="text-xs text-destructive hover:underline"
+                    className="ui-link rounded text-xs"
                   >
                     Clear all
                   </button>
@@ -395,7 +393,7 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
                 <span
                   className={
                     filterMode === "OR"
-                      ? "text-primary font-medium"
+                      ? "font-medium text-foreground"
                       : "text-muted-foreground"
                   }
                 >
@@ -406,12 +404,13 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
                   onCheckedChange={(checked) =>
                     setFilterMode(checked ? "AND" : "OR")
                   }
+                  aria-label="Match all topics"
                   className="scale-75"
                 />
                 <span
                   className={
                     filterMode === "AND"
-                      ? "text-primary font-medium"
+                      ? "font-medium text-foreground"
                       : "text-muted-foreground"
                   }
                 >
@@ -425,7 +424,7 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
               <div className="p-3">
                 {selectedTags.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-8 text-center">
-                    <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-3">
+                    <div className="w-10 h-10 rounded-full bg-matte-hover flex items-center justify-center mb-3">
                       <PlusIcon className="w-5 h-5 text-muted-foreground" />
                     </div>
                     <p className="text-sm font-medium">No topics selected</p>
@@ -442,23 +441,25 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
                         onDragStart={(e) => handleDragStart(e, index)}
                         onDragOver={(e) => handleDragOver(e, index)}
                         onDragEnd={handleDragEnd}
-                        className={`flex items-center gap-2 px-2 py-1.5 rounded-md bg-background border cursor-move hover:border-primary/50 transition-colors group ${
+                        className={`group flex cursor-move items-center gap-2 rounded-md bg-matte-surface px-2 py-1 transition-colors duration-150 hover:bg-matte-hover ${
                           draggedIndex === index ? "opacity-50" : ""
                         }`}
                       >
-                        <DotsSixVerticalIcon className="w-3 h-3 text-muted-foreground/50 group-hover:text-muted-foreground shrink-0" />
-                        <span className="text-sm shrink-0">{tag.icon}</span>
+                        <DotsSixVerticalIcon className="w-3 h-3 text-quiet shrink-0" />
+                        <span className="shrink-0 text-sm opacity-80 grayscale">{tag.icon}</span>
                         <span className="text-sm flex-1 truncate">
                           {tag.name}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[11px] text-quiet">
                           #{index + 1}
                         </span>
                         <button
+                          type="button"
                           onClick={() => handleRemoveTag(tag.name)}
-                          className="w-4 h-4 flex items-center justify-center rounded hover:bg-destructive/10 shrink-0"
+                          aria-label={`Remove ${tag.name}`}
+                          className="ui-icon-btn h-7 w-7 rounded-[var(--matte-r-inner)] hover:bg-matte-selected"
                         >
-                          <XIcon className="w-3 h-3 text-muted-foreground hover:text-destructive" />
+                          <XIcon className="h-3 w-3" aria-hidden="true" />
                         </button>
                       </div>
                     ))}
@@ -471,7 +472,7 @@ export function PreferencesDialog({ open, onOpenChange, onSave }) {
 
         {/* Footer */}
         <div className="px-4 sm:px-6 py-3 sm:py-4 border-t flex items-center justify-between gap-2">
-          <p className="text-[10px] sm:text-xs text-muted-foreground hidden sm:block">
+          <p className="hidden text-xs text-quiet sm:block">
             {selectedTags.length === 0
               ? "Select at least one topic"
               : `${selectedTags.length} topic${

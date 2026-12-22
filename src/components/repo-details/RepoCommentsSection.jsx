@@ -5,7 +5,6 @@ import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { ChatIcon, ArrowFatUpIcon, ArrowFatDownIcon, ArrowBendUpLeftIcon, DotsThreeVerticalIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -17,6 +16,7 @@ import {
 import { cn } from '@/lib/utils'
 import { useSendNotification } from '@/hooks/useSendNotification'
 import { fetchWithSession } from '@/lib/supabase/session-fetch'
+import styles from '@/components/home/home.module.css'
 
 // Format date consistently for SSR
 const formatDate = (dateString) => {
@@ -66,10 +66,10 @@ function Comment({ comment, onReply, onVote, onDelete, depth = 0 }) {
   const netVotes = comment.upvotes - comment.downvotes
 
   return (
-    <div className={cn("space-y-2", depth > 0 && "ml-8 pl-4 border-l-2 border-border")}>
-      <Card className="p-4 bg-card/30">
+    <div className={cn(depth > 0 && "ml-2 border-l border-border pl-3 sm:ml-4 sm:pl-6")}>
+      <div className={depth > 0 ? "py-3" : "py-5"}>
         {/* Comment Header */}
-        <div className="flex items-start gap-3 mb-3">
+        <div className="mb-2 flex items-start gap-3">
           <Avatar className="h-8 w-8">
             <AvatarImage src={comment.user_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.user_id}`} />
             <AvatarFallback>
@@ -77,21 +77,21 @@ function Comment({ comment, onReply, onVote, onDelete, depth = 0 }) {
             </AvatarFallback>
           </Avatar>
           
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-medium text-sm">
+          <div className="min-w-0 flex-1">
+            <div className="mb-1 flex flex-wrap items-center gap-x-2">
+              <span className="text-sm font-semibold">
                 {comment.user_name || comment.user_email?.split('@')[0] || 'Anonymous User'}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-quiet">
                 {formatDate(comment.created_at)}
               </span>
               {comment.is_edited && (
-                <span className="text-xs text-muted-foreground italic">(edited)</span>
+                <span className="text-xs italic text-quiet">(edited)</span>
               )}
             </div>
             
             {/* Comment Text */}
-            <p className="text-sm leading-relaxed whitespace-pre-wrap">
+            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
               {comment.comment_text}
             </p>
           </div>
@@ -100,11 +100,11 @@ function Comment({ comment, onReply, onVote, onDelete, depth = 0 }) {
           {user && user.id === comment.user_id && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-6 w-6">
-                  <DotsThreeVerticalIcon className="h-4 w-4" />
-                </Button>
+                <button type="button" aria-label="Comment options" className="ui-icon-btn h-8 w-8">
+                  <DotsThreeVerticalIcon className="h-4 w-4" aria-hidden="true" />
+                </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent align="end" className="dark text-foreground">
                 <DropdownMenuItem onClick={() => onDelete(comment.id)}>
                   Delete
                 </DropdownMenuItem>
@@ -114,51 +114,47 @@ function Comment({ comment, onReply, onVote, onDelete, depth = 0 }) {
         </div>
 
         {/* Comment Actions */}
-        <div className="flex items-center gap-4 text-sm">
+        <div className="ml-9 flex items-center gap-2 text-sm">
           {/* Vote Buttons */}
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6"
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              aria-label="Upvote comment"
+              className="ui-icon-btn h-8 w-8"
               onClick={() => onVote(comment.id, 'upvote')}
             >
-              <ArrowFatUpIcon className="h-4 w-4" />
-            </Button>
-            <span className={cn(
-              "font-medium min-w-[30px] text-center",
-              netVotes > 0 && "text-orange-500",
-              netVotes < 0 && "text-blue-500"
-            )}>
+              <ArrowFatUpIcon className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <span className={cn("min-w-6 text-center text-[13px] font-medium tabular-nums", netVotes === 0 ? "text-quiet" : "text-foreground")}>
               {netVotes}
             </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6"
+            <button
+              type="button"
+              aria-label="Downvote comment"
+              className="ui-icon-btn h-8 w-8"
               onClick={() => onVote(comment.id, 'downvote')}
             >
-              <ArrowFatDownIcon className="h-4 w-4" />
-            </Button>
+              <ArrowFatDownIcon className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
 
           {/* Reply Button */}
           {user && depth < 5 && (
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setShowReplyForm(!showReplyForm)}
-              className="h-6 px-2"
+              aria-expanded={showReplyForm}
+              className="ui-btn ui-btn-sm ui-btn-quiet h-8 gap-1.5 px-2.5 font-medium"
             >
-              <ArrowBendUpLeftIcon className="h-3 w-3 mr-1" />
+              <ArrowBendUpLeftIcon className="h-3.5 w-3.5" aria-hidden="true" />
               Reply
-            </Button>
+            </button>
           )}
         </div>
 
         {/* Reply Form */}
         {showReplyForm && (
-          <div className="mt-3 space-y-2">
+          <div className="ml-11 mt-3 space-y-2.5">
             <Textarea
               placeholder="Write your reply..."
               value={replyText}
@@ -168,6 +164,7 @@ function Comment({ comment, onReply, onVote, onDelete, depth = 0 }) {
             <div className="flex gap-2">
               <Button
                 size="sm"
+                variant="secondary"
                 onClick={handleReplySubmit}
                 disabled={isSubmitting}
               >
@@ -183,11 +180,11 @@ function Comment({ comment, onReply, onVote, onDelete, depth = 0 }) {
             </div>
           </div>
         )}
-      </Card>
+      </div>
 
       {/* Nested Replies - Will implement recursive loading later */}
       {comment.replies && comment.replies.length > 0 && (
-        <div className="space-y-2">
+        <div className="pb-3">
           {comment.replies.map((reply) => (
             <Comment
               key={reply.id}
@@ -361,34 +358,36 @@ export function RepoCommentsSection({ repoFullName, initialComments }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold flex items-center gap-2">
-          <ChatIcon className="h-6 w-6" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className={`flex items-center gap-2 text-lg font-bold ${styles.display}`}>
+          <ChatIcon className="h-5 w-5 text-quiet" aria-hidden="true" />
           Comments ({comments.length})
         </h2>
         
         {/* Sort Options */}
-        <div className="flex gap-2">
-          <Button
-            variant={sortBy === 'newest' ? 'default' : 'ghost'}
-            size="sm"
+        <div className={styles.tabs} role="group" aria-label="Sort comments">
+          <button
+            type="button"
+            aria-pressed={sortBy === 'newest'}
+            className={cn(styles.tab, sortBy === 'newest' && styles.tabOn, styles.focusRing)}
             onClick={() => setSortBy('newest')}
           >
             Newest
-          </Button>
-          <Button
-            variant={sortBy === 'popular' ? 'default' : 'ghost'}
-            size="sm"
+          </button>
+          <button
+            type="button"
+            aria-pressed={sortBy === 'popular'}
+            className={cn(styles.tab, sortBy === 'popular' && styles.tabOn, styles.focusRing)}
             onClick={() => setSortBy('popular')}
           >
             Popular
-          </Button>
+          </button>
         </div>
       </div>
 
       {/* New Comment Form */}
       {user ? (
-        <Card className="p-4 bg-card/50">
+        <div>
           <Textarea
             placeholder="Share your thoughts about this repository..."
             value={newComment}
@@ -401,24 +400,22 @@ export function RepoCommentsSection({ repoFullName, initialComments }) {
           >
             {isSubmitting ? 'Posting...' : 'Post Comment'}
           </Button>
-        </Card>
+        </div>
       ) : (
-        <Card className="p-4 bg-card/50 text-center">
-          <p className="text-muted-foreground">
-            Please login to post a comment
-          </p>
-        </Card>
+        <p className="rounded-xl bg-secondary px-4 py-3 text-center text-sm text-muted-foreground">
+          Please login to post a comment
+        </p>
       )}
 
       {/* Comments List */}
-      <div className="space-y-4">
+      <div className="divide-y divide-border border-t border-border">
         {comments.length === 0 ? (
-          <Card className="p-8 bg-card/50 text-center">
-            <ChatIcon className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
-            <p className="text-muted-foreground">
+          <div className="px-4 py-10 text-center">
+            <ChatIcon className="mx-auto mb-3 h-7 w-7 text-quiet" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground">
               No comments yet. Be the first to share your thoughts!
             </p>
-          </Card>
+          </div>
         ) : (
           comments.map((comment) => (
             <Comment

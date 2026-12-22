@@ -1,9 +1,10 @@
 import LegalDocument from "@/components/legal-page/LegalDocument";
+import { CONTACT_EMAIL } from "@/lib/site/public-pages";
 
 export const metadata = {
   title: "Accessibility Statement | SEFGH",
   description: "SEFGH's commitment to accessibility.",
-  alternates: { canonical: "https://sefgh.org/accessibility" },
+  alternates: { canonical: "/accessibility" },
 };
 
 // LEGAL-001 (owner's pick D1): the policy text below is unchanged; only the
@@ -214,10 +215,10 @@ export default function AccessibilityPage() {
                 <li>
                   <strong className="text-foreground">Email:</strong>{" "}
                   <a
-                    href="mailto:accessibility@sefgh.org"
+                    href={`mailto:${CONTACT_EMAIL}`}
                     className="text-primary hover:underline"
                   >
-                    accessibility@sefgh.org
+                    {CONTACT_EMAIL}
                   </a>
                 </li>
                 <li>

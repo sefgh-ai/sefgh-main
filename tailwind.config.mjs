@@ -9,6 +9,7 @@ const config = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/hooks/**/*.{js,ts,jsx,tsx}",
     "./src/lib/**/*.{js,ts,jsx,tsx}",
+    "./src/contexts/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
@@ -19,6 +20,15 @@ const config = {
         mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
+        // MATTE-002: the matte palette, for dark-only pages and their menus.
+        // Theme-aware components use the shadcn names below.
+        matte: Object.fromEntries(
+          ["void", "chrome", "surface", "raised", "hover", "selected", "line", "edge", "ink", "text", "quiet",
+            "over", "green", "sage", "link", "lilac", "focus", "warn", "danger", "brick", "sage-tint", "link-tint",
+            "lilac-tint", "warn-tint", "danger-tint"].map((name) => [name, `var(--matte-${name})`])
+        ),
+        link: "hsl(var(--link))",
+        quiet: "hsl(var(--quiet))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -39,6 +49,8 @@ const config = {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
+          hover: "hsl(var(--primary-hover))",
+          press: "hsl(var(--primary-press))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -47,6 +59,8 @@ const config = {
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+          hover: "hsl(var(--destructive-hover))",
+          text: "hsl(var(--destructive-text))",
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",
@@ -75,6 +89,17 @@ const config = {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      // A deep green or brick is a fill. As text it needs its lighter form.
+      textColor: {
+        primary: {
+          DEFAULT: "hsl(var(--primary-text))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive-text))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+      },
       /*
        * Derived from --radius so the token actually controls something. The
        * previous scale hard-overrode every step (rounded-md was 12px, not 6px),
@@ -91,34 +116,9 @@ const config = {
         "3xl": "calc(var(--radius) + 14px)",
         full: "9999px",
       },
+      // One neutral shadow, for layers that float. No glows (MATTE-002).
       boxShadow: {
-        "glow-sm": "0 0 10px rgba(59, 130, 246, 0.3)",
-        glow: "0 0 20px rgba(59, 130, 246, 0.4)",
-        "glow-lg": "0 0 30px rgba(59, 130, 246, 0.5)",
-        "glow-slate": "0 0 20px rgba(100, 116, 139, 0.4)",
-        "glow-grey": "0 0 20px rgba(148, 163, 184, 0.4)",
-        "glow-cyan": "0 0 20px rgba(6, 182, 212, 0.4)",
-        "glow-green": "0 0 20px rgba(34, 197, 94, 0.4)",
-        glass: "0 8px 32px 0 rgba(31, 38, 135, 0.37)",
-        "glass-lg": "0 12px 48px 0 rgba(31, 38, 135, 0.45)",
-        soft: "0 2px 8px rgba(0, 0, 0, 0.08)",
-        "soft-lg": "0 4px 16px rgba(0, 0, 0, 0.12)",
-        premium:
-          "0 10px 40px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.1)",
-        "premium-lg":
-          "0 20px 60px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15)",
-        "inner-glow": "inset 0 0 20px rgba(59, 130, 246, 0.2)",
-        "inner-glow-slate": "inset 0 0 20px rgba(100, 116, 139, 0.2)",
-      },
-      backdropBlur: {
-        xs: "2px",
-        sm: "4px",
-        DEFAULT: "8px",
-        md: "12px",
-        lg: "16px",
-        xl: "24px",
-        "2xl": "40px",
-        "3xl": "64px",
+        float: "var(--float-shadow)",
       },
       keyframes: {
         "accordion-down": {
@@ -137,46 +137,10 @@ const config = {
             height: "0",
           },
         },
-        "glow-pulse": {
-          "0%, 100%": {
-            boxShadow: "0 0 20px rgba(59, 130, 246, 0.4)",
-          },
-          "50%": {
-            boxShadow: "0 0 30px rgba(59, 130, 246, 0.6)",
-          },
-        },
-        shimmer: {
-          "0%": {
-            backgroundPosition: "-1000px 0",
-          },
-          "100%": {
-            backgroundPosition: "1000px 0",
-          },
-        },
-        float: {
-          "0%, 100%": {
-            transform: "translateY(0px)",
-          },
-          "50%": {
-            transform: "translateY(-10px)",
-          },
-        },
-        "spin-slow": {
-          "0%": {
-            transform: "rotate(0deg)",
-          },
-          "100%": {
-            transform: "rotate(360deg)",
-          },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "glow-pulse": "glow-pulse 2s ease-in-out infinite",
-        shimmer: "shimmer 3s linear infinite",
-        float: "float 3s ease-in-out infinite",
-        "spin-slow": "spin-slow 20s linear infinite",
       },
     },
   },

@@ -2,10 +2,10 @@
 // the Changelog, Blog and Research join the Company rail, the sitemap
 // preview is gone and /sitemap.xml is generated (R-278 to R-281).
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import { COMPANY_PAGES } from '../../src/lib/company/company-view.js';
-import { PUBLIC_PAGES, SITE_URL, sitemapEntries } from '../../src/lib/site/public-pages.js';
+import { CONTACT_EMAIL, PUBLIC_PAGES, SITE_URL, sitemapEntries } from '../../src/lib/site/public-pages.js';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -52,5 +52,48 @@ test('R-281: /sitemap.xml is generated from pages that exist', () => {
   assert.equal(new Set(urls).size, urls.length, 'no duplicates');
   assert.equal(urls[0], SITE_URL);
   assert.ok(urls.every((u) => u.startsWith(`${SITE_URL}`) && !u.endsWith('/')));
-  assert.match(read('public/robots.txt'), /Sitemap: https:\/\/sefgh\.org\/sitemap\.xml/);
+  assert.ok(read('public/robots.txt').includes(`Sitemap: ${SITE_URL}/sitemap.xml`), 'robots.txt names the sitemap at SITE_URL');
+});
+
+// SITE-URL-001 / R-291: the site's address is set once, in SITE_URL (used by
+// app/layout.js for metadataBase). sefgh.org does not resolve, so no page,
+// static file or structured-data block may name it as a web address, and
+// page canonicals stay relative so they follow metadataBase.
+test('R-291: the site address comes only from SITE_URL', () => {
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(new URL(dir, root))) {
+      const path = `${dir}/${name}`;
+      if (statSync(new URL(path, root)).isDirectory()) walk(path);
+      else if (/\.(m?jsx?|txt|xml|json)$/.test(name)) files.push(path);
+    }
+  };
+  walk('src'); walk('public');
+  const offenders = files.filter((path) => /https?:\/\/(www\.)?sefgh\.org/.test(shown(path)));
+  assert.deepEqual(offenders, [], 'no hard-coded https://sefgh.org');
+  const absolute = files.filter((path) => path.startsWith('src/app/') && /canonical:\s*["'`]https?:/.test(read(path)));
+  assert.deepEqual(absolute, [], 'canonicals are relative to metadataBase');
+  assert.match(read('src/app/layout.js'), /metadataBase: new URL\(SITE_URL\)/);
+  assert.ok(read('public/llms.txt').includes(SITE_URL));
+});
+
+// CONTACT-001 / R-291: sefgh.org cannot receive mail. Every contact address
+// on the site comes from CONTACT_EMAIL, and no page names sefgh.org at all.
+test('R-291: contact addresses come only from CONTACT_EMAIL', () => {
+  assert.match(CONTACT_EMAIL, /^[^@\s]+@[^@\s]+\.[a-z]+$/);
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(new URL(dir, root))) {
+      const path = `${dir}/${name}`;
+      if (statSync(new URL(path, root)).isDirectory()) walk(path);
+      else if (/\.(m?jsx?|txt|xml|json)$/.test(name)) files.push(path);
+    }
+  };
+  walk('src'); walk('public');
+  assert.deepEqual(files.filter((path) => /sefgh\.org/.test(shown(path))), [], 'no page names sefgh.org');
+  for (const slug of ['privacy', 'terms', 'cookie-policy', 'accessibility', 'code-of-conduct']) {
+    const src = read(`src/app/${slug}/page.js`);
+    assert.match(src, /import \{ CONTACT_EMAIL \} from "@\/lib\/site\/public-pages"/, slug);
+    assert.match(src, /href=\{`mailto:\$\{CONTACT_EMAIL\}`\}/, slug);
+  }
 });

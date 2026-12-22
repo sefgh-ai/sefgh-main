@@ -5,7 +5,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Research | SEFGH",
   description: "Research from the SEFGH team.",
-  alternates: { canonical: "https://sefgh.org/research" },
+  alternates: { canonical: "/research" },
 };
 
 // CONTENT-001 (owner's picks K2 Fold in and "Nothing yet"). The old page was

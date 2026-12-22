@@ -36,7 +36,7 @@ export default function ProfileCover({ user, name, bio, website, avatarUrl, init
               className="h-[88px] w-[88px] rounded-full border-4 border-[var(--l-surface)] object-cover sm:h-[104px] sm:w-[104px]"
             />
           ) : (
-            <span className="grid h-[88px] w-[88px] place-items-center rounded-full border-4 border-[var(--l-surface)] bg-gradient-to-br from-[#a371f7] to-[#6e40c9] text-3xl font-semibold text-[#0d1117] sm:h-[104px] sm:w-[104px]">
+            <span className="ui-avatar h-[88px] w-[88px] border-4 border-[var(--l-surface)] text-3xl sm:h-[104px] sm:w-[104px]">
               {initials}
             </span>
           )}
@@ -46,7 +46,7 @@ export default function ProfileCover({ user, name, bio, website, avatarUrl, init
               onClick={photo.choose}
               disabled={photo.uploading}
               aria-label="Change photo"
-              className={`absolute bottom-0.5 right-0 grid h-8 w-8 place-items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] bg-[var(--l-surface)] text-[var(--l-ink)] hover:border-[var(--l-muted)] ${styles.focusRing}`}
+              className="ui-icon-btn absolute bottom-0 right-0 h-9 w-9 border-2 border-[var(--l-surface)] bg-[var(--l-selected)] text-[var(--l-ink)]"
             >
               <CameraIcon className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -59,7 +59,7 @@ export default function ProfileCover({ user, name, bio, website, avatarUrl, init
           {bio ? <p className="mt-2 text-[15px] leading-relaxed text-[var(--l-muted)]">{bio}</p> : <p className="mt-2 text-sm text-[var(--l-muted)]">Add a short bio so people know what you build.</p>}
           <div className={`mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--l-muted)] ${styles.mono}`}>
             {href && (
-              <a href={href} target="_blank" rel="noopener noreferrer nofollow" className={`flex items-center gap-1.5 text-[var(--l-blue)] hover:underline ${styles.focusRing}`}>
+              <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="ui-link flex items-center gap-1.5 rounded">
                 <LinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 {websiteLabel(website)}
               </a>
@@ -75,16 +75,16 @@ export default function ProfileCover({ user, name, bio, website, avatarUrl, init
 
         {photo.preview ? (
           <div className="flex shrink-0 gap-2">
-            <button type="button" onClick={photo.cancel} disabled={photo.uploading} className={`inline-flex h-[38px] items-center gap-1.5 rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-3.5 text-sm hover:border-[var(--l-muted)] ${styles.focusRing}`}>
+            <button type="button" onClick={photo.cancel} disabled={photo.uploading} className="ui-btn ui-btn-secondary">
               <XIcon className="h-4 w-4" aria-hidden="true" /> Cancel
             </button>
-            <button type="button" onClick={photo.upload} disabled={photo.uploading} className={`inline-flex h-[38px] items-center gap-1.5 rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-3.5 text-sm font-semibold text-white hover:bg-[var(--l-accent-hover)] disabled:opacity-60 ${styles.focusRing}`}>
+            <button type="button" onClick={photo.upload} disabled={photo.uploading} aria-busy={photo.uploading} className="ui-btn ui-btn-primary">
               {photo.uploading ? <CircleNotchIcon className="h-4 w-4 animate-spin" aria-hidden="true" /> : <UploadSimpleIcon className="h-4 w-4" aria-hidden="true" />}
               {photo.uploading ? "Uploading…" : "Save photo"}
             </button>
           </div>
         ) : (
-          <button type="button" onClick={onEdit} className={`inline-flex h-[38px] shrink-0 items-center gap-2 self-start rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-4 text-sm text-[var(--l-ink)] hover:border-[var(--l-muted)] sm:self-auto ${styles.focusRing}`}>
+          <button type="button" onClick={onEdit} className="ui-btn ui-btn-secondary shrink-0 self-start sm:self-auto">
             <PencilSimpleIcon className="h-4 w-4" aria-hidden="true" /> Edit profile
           </button>
         )}

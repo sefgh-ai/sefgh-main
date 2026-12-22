@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomUUID, sign, verify } from 'node:crypto';
 import { execFile, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, unlinkSync, rmdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -260,27 +260,33 @@ test('child success without the required acceptance checks is refused', async ()
   assert.equal(r.passed, false);
 });
 
-test('Windows CLI refuses a shared local input file before reading operator configuration', { skip: process.platform !== 'win32' }, () => {
+// R-292: PowerShell and the CLI start slowly when the whole suite runs in
+// parallel on Windows, so each step gets 60 s; a missed limit used to surface
+// as ENOENT from the cleanup, hiding the real failure.
+const WINDOWS_STEP_MS = 60000;
+
+test('Windows CLI refuses a shared local input file before reading operator configuration', { skip: process.platform !== 'win32', timeout: 5 * WINDOWS_STEP_MS }, () => {
   const temporary = mkdtempSync(join(tmpdir(), 'sefgh-operator-acl-'));
   const parent = join(temporary, 'SEFGH'), directory = join(parent, 'migration-dev'), file = join(directory, 'test-emails.json');
   mkdirSync(directory, { recursive: true });
   const env = { ...process.env, LOCALAPPDATA: temporary };
   const ps = script => {
-    const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { env, encoding: 'utf8', timeout: 10000, windowsHide: true });
-    assert.equal(r.status, 0, 'fixture ACL setup failed');
+    const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { env, encoding: 'utf8', timeout: WINDOWS_STEP_MS, windowsHide: true });
+    assert.equal(r.status, 0, `fixture ACL setup failed: ${r.error?.code ?? r.stderr}`);
   };
   try {
     ps("$ErrorActionPreference='Stop';$p=Join-Path $env:LOCALAPPDATA 'SEFGH\\migration-dev';$sid=[Security.Principal.WindowsIdentity]::GetCurrent().User;$a=New-Object Security.AccessControl.DirectorySecurity;$a.SetOwner($sid);$a.SetAccessRuleProtection($true,$false);$a.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow')));Set-Acl -LiteralPath $p -AclObject $a");
     writeFileSync(file, JSON.stringify({ userA: 'a@fixture.invalid', userB: 'b@fixture.invalid' }));
     const cli = fileURLToPath(new URL('../keys-dev-operator.mjs', import.meta.url));
-    const allowed = spawnSync(process.execPath, [cli, '--status'], { env, encoding: 'utf8', timeout: 15000, windowsHide: true });
+    const allowed = spawnSync(process.execPath, [cli, '--status'], { env, encoding: 'utf8', timeout: WINDOWS_STEP_MS, windowsHide: true });
     assert.equal(allowed.status, 0); assert.equal(JSON.parse(allowed.stdout).emails_ready, true);
     ps("$ErrorActionPreference='Stop';$p=Join-Path $env:LOCALAPPDATA 'SEFGH\\migration-dev\\test-emails.json';$a=Get-Acl -LiteralPath $p;$everyone=New-Object Security.Principal.SecurityIdentifier('S-1-1-0');$a.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($everyone,'Read','Allow')));Set-Acl -LiteralPath $p -AclObject $a");
-    const refused = spawnSync(process.execPath, [cli, '--status'], { env, encoding: 'utf8', timeout: 15000, windowsHide: true });
+    const refused = spawnSync(process.execPath, [cli, '--status'], { env, encoding: 'utf8', timeout: WINDOWS_STEP_MS, windowsHide: true });
     assert.equal(refused.status, 1); assert.deepEqual(JSON.parse(refused.stderr), { status: 'refused', step: 'operator-acl' });
   } finally {
     // Only this generated, known fixture tree; no recursive deletion or secrets.
-    unlinkSync(file); rmdirSync(directory); rmdirSync(parent); rmdirSync(temporary);
+    // force: a step that failed before writing the file must not hide its error.
+    rmSync(file, { force: true }); rmdirSync(directory); rmdirSync(parent); rmdirSync(temporary);
   }
 });
 

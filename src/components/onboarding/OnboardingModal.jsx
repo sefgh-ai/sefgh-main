@@ -10,6 +10,7 @@ import { StepGitHub } from "./StepGitHub";
 import { StepPreferences } from "./StepPreferences";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { SefghGlyph } from "@/components/brand/SefghMark";
 import {
   useSendNotification,
   NotificationTemplates,
@@ -95,7 +96,7 @@ export function OnboardingModal({
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && handleSkip()}>
       <DialogContent
-        className="w-[95vw] max-w-2xl p-0 gap-0 bg-[#0d1117] border-[#30363d] overflow-hidden max-h-[90vh] sm:max-h-[85vh] flex flex-col"
+        className="dark flex max-h-[90vh] w-[95vw] max-w-2xl flex-col gap-0 overflow-hidden rounded-[var(--matte-r-card)] p-0 sm:max-h-[85vh]"
         onInteractOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
@@ -107,34 +108,31 @@ export function OnboardingModal({
         </VisuallyHidden>
 
         {/* Header with progress and skip */}
-        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[#21262d] flex-shrink-0">
-          <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[#238636]"></div>
-              <div className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[#238636]"></div>
-              <div className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[#238636]"></div>
-              <span className="text-xs sm:text-sm text-[#8b949e] ml-1.5 sm:ml-2">
-                SEFGH AI
-              </span>
-            </div>
+        <div className="shrink-0 border-b border-matte-line px-4 py-3 sm:px-6 sm:py-4">
+          {/* Room on the right for the dialog's own close button. */}
+          <div className="mb-3 flex items-center justify-between pr-8">
+            <span className="flex items-center gap-2 text-sm text-matte-text">
+              <SefghGlyph size={18} />
+              SEFGH AI
+            </span>
 
             <Button
               variant="ghost"
               size="sm"
               onClick={handleSkip}
-              className="text-[#8b949e] hover:text-foreground hover:bg-[#21262d] text-xs sm:text-sm h-8 px-2 sm:px-3"
+              className="text-matte-text"
             >
               Skip for now
             </Button>
           </div>
 
           {/* Progress bar */}
-          <div className="flex gap-1">
+          <div className="flex gap-1.5" aria-hidden="true">
             {Array.from({ length: totalSteps }).map((_, index) => (
               <div
                 key={index}
-                className={`h-1 flex-1 rounded-full transition-all ${
-                  index < currentStep ? "bg-[#238636]" : "bg-[#21262d]"
+                className={`h-1 flex-1 rounded-full transition-colors duration-150 ${
+                  index < currentStep ? "bg-matte-sage" : "bg-matte-selected"
                 }`}
               />
             ))}

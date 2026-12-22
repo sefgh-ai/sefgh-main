@@ -53,10 +53,10 @@ export default function DataControlsTab() {
                 <div className={s.confirm} role="alert">
                   <p className="text-[var(--l-ink)]">Delete all your search and chat history? This cannot be undone. Starred repositories are not affected.</p>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={clear} disabled={clearing} className={`${s.action} ${s.actionDanger}`}>
+                    <button type="button" onClick={clear} disabled={clearing} className="ui-btn ui-btn-sm ui-btn-danger">
                       {clearing ? "Clearing…" : "Clear history"}
                     </button>
-                    <button type="button" onClick={() => setConfirmingClear(false)} disabled={clearing} className={s.action}>
+                    <button type="button" onClick={() => setConfirmingClear(false)} disabled={clearing} className="ui-btn ui-btn-sm ui-btn-secondary">
                       Cancel
                     </button>
                   </div>
@@ -65,11 +65,11 @@ export default function DataControlsTab() {
             </>
           }
         >
-          <Link href="/history" className={s.action}>
+          <Link href="/history" className="ui-btn ui-btn-sm ui-btn-secondary">
             Open History
           </Link>
           {!confirmingClear && (
-            <button type="button" onClick={() => setConfirmingClear(true)} className={`${s.action} ${s.actionDanger}`}>
+            <button type="button" onClick={() => setConfirmingClear(true)} className="ui-btn ui-btn-sm ui-btn-secondary">
               <BroomIcon className="h-3.5 w-3.5" aria-hidden="true" />
               Clear
             </button>
@@ -97,7 +97,7 @@ export default function DataControlsTab() {
 
       <SettingGroup title="Your data">
         <SettingRow title="Export your data" text="A copy of your searches, starred repositories and settings. Not available in the app yet.">
-          <span className={`${s.badge} ${s.badgeMuted}`}>Not available yet</span>
+          <span className="ui-status">Not available yet</span>
         </SettingRow>
       </SettingGroup>
 
@@ -106,7 +106,7 @@ export default function DataControlsTab() {
           title="Delete your account"
           text="Permanently deletes your SEFGH account and everything in it. Not available in the app yet; nothing is deleted from here."
         >
-          <span className={`${s.badge} ${s.badgeMuted}`}>Not available yet</span>
+          <span className="ui-status">Not available yet</span>
         </SettingRow>
       </SettingGroup>
     </div>

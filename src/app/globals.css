@@ -4,6 +4,64 @@
 
 @layer base {
   /*
+   * The matte palette (MATTE-002). One set of hex values for the whole dark
+   * product: the shadcn tokens in .dark below repeat them as HSL channels, and
+   * the --l-* page tokens in landing.module.css alias them. They are constants,
+   * not theme values, so a menu portaled outside its page still finds them.
+   * scripts/contracts/matte-surfaces.test.mjs keeps the three in step.
+   */
+  :root {
+    /* Surfaces, darkest first. Depth is a tonal step, never a shadow. */
+    --matte-void: #030304; /* recessed: table heads, code, segmented tracks */
+    --matte-chrome: #080809; /* rail, top bar, bottom bar, page ground */
+    --matte-surface: #101011; /* cards, lists, tables, composer */
+    --matte-raised: #171719; /* menus, tooltips, dialogs */
+    --matte-hover: #1d1f20;
+    --matte-selected: #242726;
+    --matte-line: #292a2c; /* decorative one-pixel separators only */
+    --matte-edge: #676c71; /* outline that identifies a control, 3:1 */
+
+    /* Text */
+    --matte-ink: #f1f1f0;
+    --matte-text: #b4b5b8;
+    --matte-quiet: #93969b;
+    --matte-over: #dddbe6; /* secondary text directly over the shader */
+
+    /* Botanical green: one filled action per area; sage says active or done. */
+    --matte-green: #3e745a;
+    --matte-green-hover: #40795d;
+    --matte-green-press: #305b49;
+    --matte-on-green: #f7faf8;
+    --matte-sage: #82b69a;
+
+    --matte-link: #a5b7cb;
+    --matte-lilac: #cdc7e2; /* Scout and one emphasised heading word */
+    --matte-focus: #b9b1e5;
+    --matte-warn: #d3b488;
+    --matte-danger: #e3a09e;
+    --matte-brick: #96504d; /* destructive fill */
+    --matte-brick-hover: #a15955;
+
+    /* Opaque tints behind status text */
+    --matte-sage-tint: #15201a;
+    --matte-link-tint: #171c22;
+    --matte-lilac-tint: #1c1b26;
+    --matte-warn-tint: #221d16;
+    --matte-danger-tint: #251a1a;
+
+    /* Shape: nested parts step down one size. */
+    --matte-r-card: 16px;
+    --matte-r-action: 14px; /* 40px and taller filled actions */
+    --matte-r-control: 11px; /* fields, chips, 34-38px controls */
+    --matte-r-inner: 8px; /* tiles, menu rows, tags */
+
+    /* Motion: colour changes only. Nothing grows, lifts or bounces. */
+    --matte-fast: 140ms;
+    --matte-slow: 240ms;
+    --matte-ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /*
    * Zinc neutral ramp + a single blue accent.
    * Light is the complete definition; .dark overrides only what changes.
    * `color-scheme` is set per theme so native controls (scrollbars, form
@@ -45,11 +103,24 @@
     --info: 221 83% 53%;
     --info-foreground: 0 0% 100%;
 
+    /* Text forms. In light they equal the fills; in .dark a fill is too deep
+       to read as text, so text-primary and text-destructive use these. */
+    --primary-text: 221 83% 53%;
+    --primary-hover: 221 83% 48%;
+    --primary-press: 221 83% 42%;
+    --destructive-text: 0 72% 51%;
+    --destructive-hover: 0 72% 46%;
+    --link: 221 83% 53%;
+    --quiet: 240 4% 46%;
+
     --border: 240 6% 90%;
     --input: 240 6% 90%;
     --ring: 221 83% 53%;
 
-    --radius: 0.625rem;
+    --radius: 0.75rem;
+
+    /* Floating layers only: menus, dialogs, the repository toolbar. */
+    --float-shadow: 0 16px 36px -20px rgb(0 0 0 / 0.35);
 
     --sidebar-background: 240 5% 98%;
     --sidebar-foreground: 240 10% 4%;
@@ -69,60 +140,64 @@
   .dark {
     color-scheme: dark;
 
-    /* Lighter emerald, bright on the dark background. */
-    --brand-nose-from: #34d399;
-    --brand-nose-to: #10b981;
+    /* The glyph and Scout's nose, in the softer botanical green on screen.
+       The logo files in public/brand keep the brand emerald. */
+    --brand-nose-from: #92c7aa;
+    --brand-nose-to: #5c9a7c;
 
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
+    /* The matte palette as HSL channels. The hex beside each is its source. */
+    --background: 240 5.9% 3.3%; /* chrome #080809 */
+    --foreground: 60 3.4% 94.3%; /* ink #f1f1f0 */
 
-    --card: 240 6% 10%;
-    --card-foreground: 0 0% 98%;
+    --card: 240 3% 6.5%; /* surface #101011 */
+    --card-foreground: 60 3.4% 94.3%;
 
-    --popover: 240 6% 10%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 240 4.2% 9.4%; /* raised #171719 */
+    --popover-foreground: 60 3.4% 94.3%;
 
-    /* blue-500: brighter, so it holds up against a near-black ground */
-    --primary: 217 91% 60%;
-    /* White, not the near-navy shadcn default that used to sit here — that
-       was dark text on a blue fill and failed contrast. */
-    --primary-foreground: 0 0% 100%;
+    --primary: 151.1 30.3% 34.9%; /* green #3e745a */
+    --primary-foreground: 140 23.1% 97.5%; /* on-green #f7faf8 */
+    --primary-text: 147.7 26.3% 61.2%; /* sage #82b69a */
+    --primary-hover: 150.5 30.8% 36.3%; /* green-hover #40795d */
+    --primary-press: 154.9 30.9% 27.3%; /* green-press #305b49 */
 
-    --secondary: 240 4% 16%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 200 4.9% 12%; /* hover #1d1f20 */
+    --secondary-foreground: 60 3.4% 94.3%;
 
-    --muted: 240 4% 16%;
-    --muted-foreground: 240 4% 65%;
+    --muted: 200 4.9% 12%; /* hover #1d1f20 */
+    --muted-foreground: 225 2.7% 71.4%; /* text #b4b5b8 */
+    --quiet: 217.5 3.8% 59.2%; /* quiet #93969b */
 
-    /* Distinct from --muted so `accent` is actually visible; previously the
-       two were identical and hover states did nothing. */
-    --accent: 240 4% 20%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 160 4% 14.7%; /* selected #242726 */
+    --accent-foreground: 60 3.4% 94.3%;
 
-    /* red-500: reads at ~4.3:1 on the card/popover ground. The previous
-       value (0 62.8% 30.6%) rendered "Log out" at roughly 1.8:1. */
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 2.5 32.2% 44.5%; /* brick #96504d */
+    --destructive-foreground: 0 0% 98%;
+    --destructive-text: 1.7 55.2% 75.5%; /* danger #e3a09e */
+    --destructive-hover: 3.2 30.9% 48.2%; /* brick-hover #a15955 */
 
-    --success: 142 69% 58%;
-    --success-foreground: 240 10% 4%;
-    --warning: 38 92% 60%;
-    --warning-foreground: 240 10% 4%;
-    --info: 217 91% 60%;
-    --info-foreground: 0 0% 100%;
+    --success: 147.7 26.3% 61.2%; /* sage #82b69a */
+    --success-foreground: 240 14.3% 1.4%;
+    --warning: 35.2 46% 68%; /* warn #d3b488 */
+    --warning-foreground: 240 14.3% 1.4%;
+    --info: 211.6 26.8% 72.2%; /* link #a5b7cb */
+    --info-foreground: 240 14.3% 1.4%;
+    --link: 211.6 26.8% 72.2%; /* link #a5b7cb */
 
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
-    --ring: 217 91% 60%;
+    --border: 220 3.5% 16.7%; /* line #292a2c */
+    --input: 210 4.6% 42.4%; /* edge #676c71 */
+    --ring: 249.2 50% 79.6%; /* focus #b9b1e5 */
 
-    --sidebar-background: 240 8% 6%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 4% 14%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 240 4% 16%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-background: 240 5.9% 3.3%;
+    --sidebar-foreground: 60 3.4% 94.3%;
+    --sidebar-primary: 151.1 30.3% 34.9%;
+    --sidebar-primary-foreground: 140 23.1% 97.5%;
+    --sidebar-accent: 160 4% 14.7%;
+    --sidebar-accent-foreground: 60 3.4% 94.3%;
+    --sidebar-border: 220 3.5% 16.7%;
+    --sidebar-ring: 249.2 50% 79.6%;
+
+    --float-shadow: 0 18px 44px -18px rgb(0 0 0 / 0.8);
   }
 
   * {
@@ -132,6 +207,254 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* The floor for keyboard focus; components may draw their own. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  .dark ::selection {
+    background: #3a3650;
+    color: var(--matte-ink);
+  }
+}
+
+/*
+ * Matte components (MATTE-002). Shared by every dark page and by content
+ * portaled outside it. They sit in Tailwind's components layer, so a utility on
+ * the element (hidden, w-full, h-9) still wins. Shadcn primitives in
+ * src/components/ui carry the same rules through the HSL tokens.
+ */
+@layer components {
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: var(--matte-r-action);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color var(--matte-fast) var(--matte-ease),
+      color var(--matte-fast) var(--matte-ease);
+  }
+  .ui-btn-sm {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--matte-r-control);
+    font-size: 13px;
+  }
+  .ui-btn-primary {
+    background: var(--matte-green);
+    color: var(--matte-on-green);
+  }
+  .ui-btn-primary:hover {
+    background: var(--matte-green-hover);
+  }
+  .ui-btn-primary:active {
+    background: var(--matte-green-press);
+  }
+  /* One step above a hovered row, so it never disappears into one. */
+  .ui-btn-secondary {
+    background: var(--matte-selected);
+    color: var(--matte-ink);
+  }
+  .ui-btn-secondary:hover {
+    background: #2e3231;
+  }
+  .ui-btn-secondary:active {
+    background: var(--matte-hover);
+  }
+  .ui-btn-quiet {
+    color: var(--matte-text);
+  }
+  .ui-btn-quiet:hover {
+    background: var(--matte-hover);
+    color: var(--matte-ink);
+  }
+  .ui-btn-danger {
+    background: var(--matte-brick);
+    color: #fff;
+  }
+  .ui-btn-danger:hover {
+    background: var(--matte-brick-hover);
+  }
+  /* Disabled keeps readable text: a flat neutral, not a faded green. */
+  .ui-btn:disabled,
+  .ui-btn[aria-disabled="true"] {
+    background: var(--matte-hover);
+    color: var(--matte-quiet);
+    cursor: not-allowed;
+  }
+  /* Busy keeps its colour, so the action still reads as the one in progress. */
+  .ui-btn-primary[aria-busy="true"]:disabled {
+    background: var(--matte-green-press);
+    color: var(--matte-on-green);
+    cursor: progress;
+  }
+
+  .ui-icon-btn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--matte-r-control);
+    color: var(--matte-quiet);
+    transition:
+      background-color var(--matte-fast) var(--matte-ease),
+      color var(--matte-fast) var(--matte-ease);
+  }
+  .ui-icon-btn:hover,
+  .ui-icon-btn[data-state="open"],
+  .ui-icon-btn[aria-pressed="true"] {
+    background: var(--matte-hover);
+    color: var(--matte-ink);
+  }
+  .ui-icon-btn:disabled {
+    background: transparent;
+    color: var(--matte-edge);
+    cursor: not-allowed;
+  }
+
+  /* A standalone text field, or the label wrapping one with an icon. */
+  .ui-field {
+    height: 40px;
+    border: 1px solid var(--matte-edge);
+    border-radius: var(--matte-r-control);
+    background: var(--matte-void);
+    color: var(--matte-ink);
+    font-size: 14px;
+    transition: border-color var(--matte-fast) var(--matte-ease);
+  }
+  .ui-field:hover {
+    border-color: var(--matte-quiet);
+  }
+  .ui-field:focus,
+  .ui-field:focus-within {
+    border-color: var(--matte-focus);
+    outline: 1px solid var(--matte-focus);
+    outline-offset: 0;
+  }
+  .ui-field[aria-invalid="true"] {
+    border-color: var(--matte-danger);
+  }
+  .ui-field::placeholder,
+  .ui-field input::placeholder {
+    color: var(--matte-quiet);
+  }
+
+  /* A filter or toggle that shows its state by fill and edge, not by hue. */
+  .ui-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--matte-line);
+    border-radius: var(--matte-r-control);
+    background: var(--matte-surface);
+    color: var(--matte-text);
+    font-size: 13px;
+    white-space: nowrap;
+    transition:
+      background-color var(--matte-fast) var(--matte-ease),
+      border-color var(--matte-fast) var(--matte-ease),
+      color var(--matte-fast) var(--matte-ease);
+  }
+  .ui-chip:hover,
+  .ui-chip[data-state="open"] {
+    background: var(--matte-hover);
+    color: var(--matte-ink);
+  }
+  .ui-chip-on,
+  .ui-chip-on:hover {
+    border-color: var(--matte-edge);
+    background: var(--matte-selected);
+    color: var(--matte-ink);
+  }
+
+  /* Topics: a label, not a button, so no outline and no pill. */
+  .ui-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: var(--matte-hover);
+    color: var(--matte-text);
+    font-size: 11px;
+  }
+
+  /* Compact status: fully rounded, tinted, always with a word or an icon. */
+  .ui-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--matte-hover);
+    color: var(--matte-text);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ui-status[data-tone="good"] {
+    background: var(--matte-sage-tint);
+    color: var(--matte-sage);
+  }
+  .ui-status[data-tone="warn"] {
+    background: var(--matte-warn-tint);
+    color: var(--matte-warn);
+  }
+  .ui-status[data-tone="bad"] {
+    background: var(--matte-danger-tint);
+    color: var(--matte-danger);
+  }
+  .ui-status[data-tone="info"] {
+    background: var(--matte-link-tint);
+    color: var(--matte-link);
+  }
+
+  .ui-link {
+    color: var(--matte-link);
+    text-underline-offset: 3px;
+  }
+  .ui-link:hover {
+    color: var(--matte-ink);
+    text-decoration-line: underline;
+  }
+
+  /* A person without a photo: a quiet lilac disc with their initials. */
+  .ui-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #2a2735;
+    color: var(--matte-lilac);
+    font-weight: 600;
+  }
+
+  .ui-skeleton {
+    @apply animate-pulse;
+    border-radius: var(--matte-r-inner);
+    background: var(--matte-hover);
+  }
+
+  .ui-btn:focus-visible,
+  .ui-icon-btn:focus-visible,
+  .ui-chip:focus-visible,
+  .ui-link:focus-visible {
+    outline: 2px solid var(--matte-focus);
+    outline-offset: 2px;
   }
 }
 
@@ -151,22 +474,6 @@
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-
-  /* Matte surface (MATTE-001, owner 2026-11-15): no glassmorphism. The
-     legacy class name stays for the pages that use it; it is a solid,
-     opaque surface with no blur. */
-  .glass-premium {
-    @apply bg-card border border-border;
-  }
-
-  .shadow-glow-blue {
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3), 0 4px 16px rgba(59, 130, 246, 0.2);
-  }
-
-  .glow-border-cyan {
-    box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.5), 0 0 20px rgba(6, 182, 212, 0.3);
-  }
-
 }
 
 /* 🌊 Smooth Scrollbar - Chrome, Edge, Safari */
@@ -187,34 +494,14 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-accent;
+  @apply bg-input;
   background-clip: padding-box;
-}
-
-/* Thin scrollbar variant */
-.scrollbar-thin::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  @apply bg-border/50;
-  border-radius: 10px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  @apply bg-border;
 }
 
 /* Firefox scrollbar */
 * {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--border)) transparent;
-}
-
-.scrollbar-thin {
-  scrollbar-width: thin;
-  scrollbar-color: hsl(var(--border) / 0.5) transparent;
 }
 
 /*

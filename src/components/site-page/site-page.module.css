@@ -7,7 +7,7 @@
  */
 
 .doc {
-  color: #c9d1d9;
+  color: var(--l-muted);
   font-size: 15px;
   line-height: 1.75;
 }
@@ -37,7 +37,7 @@
 }
 .doc p,
 .doc li {
-  color: #c9d1d9;
+  color: var(--l-muted);
   font-size: 15px;
   line-height: 1.75;
 }
@@ -67,17 +67,27 @@
   text-decoration: none;
 }
 .doc a:hover {
+  color: var(--l-ink);
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.doc a:focus-visible,
+.rail a:focus-visible,
+.toc summary:focus-visible {
+  outline: 2px solid var(--l-focus);
+  outline-offset: 2px;
 }
 .doc section {
   margin: 0;
 }
-/* The old pages' callout boxes become matte Commit cards. */
-.doc :global([class*="border-border"][class*="rounded"]) {
+/* The old pages' callout boxes become matte cards. Accessibility has a blue one;
+   its markup is part of the pinned policy text, so it is restyled here. */
+.doc :global([class*="border-border"][class*="rounded"]),
+.doc :global([class*="border-blue"][class*="rounded"]) {
   margin: 16px 0;
   padding: 16px 18px;
   border: 1px solid var(--l-line);
-  border-radius: var(--l-radius-sm, 8px);
+  border-radius: var(--l-radius-sm);
   background: var(--l-surface);
 }
 .doc table {
@@ -107,17 +117,22 @@
   display: block;
   padding: 7px 12px;
   border-left: 2px solid var(--l-line);
+  border-radius: 0 var(--l-radius-xs) var(--l-radius-xs) 0;
   font-size: 13.5px;
   line-height: 1.35;
   color: var(--l-muted);
+  transition:
+    background-color var(--matte-fast) var(--matte-ease),
+    color var(--matte-fast) var(--matte-ease);
 }
 .rail a:hover {
+  border-left-color: var(--l-edge);
   color: var(--l-ink);
 }
 .rail a[aria-current="location"],
 .rail a[aria-current="page"] {
   border-left-color: var(--l-green);
-  background: rgba(63, 185, 80, 0.07);
+  background: var(--l-raised);
   color: var(--l-ink);
 }
 
@@ -146,7 +161,7 @@
   padding: 14px 16px;
   overflow-x: auto;
   border: 1px solid var(--l-line);
-  border-radius: var(--l-radius-sm, 8px);
+  border-radius: var(--l-radius-sm);
   background: var(--l-bg-deep);
   font-size: 13px;
   line-height: 1.6;
@@ -170,7 +185,7 @@
 }
 .doc dd {
   margin: 2px 0 0;
-  color: #c9d1d9;
+  color: var(--l-muted);
   font-size: 15px;
 }
 .tiles {
@@ -185,13 +200,14 @@
   gap: 6px;
   padding: 18px;
   border: 1px solid var(--l-line);
-  border-radius: var(--l-radius, 12px);
+  border-radius: var(--l-radius);
   background: var(--l-surface);
   color: var(--l-ink);
   text-decoration: none;
+  transition: background-color var(--matte-fast) var(--matte-ease);
 }
 .doc a.tile:hover {
-  border-color: var(--l-muted);
+  background: var(--l-raised);
   text-decoration: none;
 }
 .tile b {
@@ -207,7 +223,7 @@
 .checks {
   margin: 16px 0 20px;
   border: 1px solid var(--l-line);
-  border-radius: var(--l-radius-sm, 8px);
+  border-radius: var(--l-radius-sm);
   background: var(--l-surface);
 }
 .check {
@@ -230,18 +246,19 @@
   background: var(--l-green);
 }
 .down {
-  background: #f85149;
+  background: var(--matte-danger);
 }
 .unknown {
-  background: var(--l-muted);
+  background: var(--l-edge);
 }
 .notice {
   margin: 0 0 20px;
   padding: 14px 16px;
-  border: 1px solid var(--l-line);
-  border-left: 2px solid #d29922;
-  border-radius: var(--l-radius-sm, 8px);
-  background: var(--l-surface);
+  border-radius: var(--l-radius-sm);
+  background: var(--matte-warn-tint);
+}
+.notice p {
+  color: var(--matte-warn);
 }
 .notice p:last-child {
   margin-bottom: 0;

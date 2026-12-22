@@ -6,7 +6,7 @@ import styles from "@/components/site-page/site-page.module.css";
 export const metadata = {
   title: "Links | SEFGH",
   description: "Where to find SEFGH: accounts, resources and policies.",
-  alternates: { canonical: "https://sefgh.org/links" },
+  alternates: { canonical: "/links" },
 };
 
 const resources = [

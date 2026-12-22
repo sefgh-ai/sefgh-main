@@ -26,28 +26,28 @@ export default function HomeTopics({ selected, onSelect, userPreferences, onOpen
         type="button"
         onClick={() => onSelect(t.name)}
         aria-pressed={on}
-        className={`${styles.navItem} ${on ? styles.navActive : ""} ${styles.focusRing} shrink-0 justify-between whitespace-nowrap px-3 text-left lg:w-full`}
+        className={`${styles.navItem} ${styles.topic} ${on ? styles.navActive : ""} ${styles.focusRing} shrink-0 justify-between whitespace-nowrap px-3 text-left lg:w-full`}
       >
         <span className={`truncate ${styles.mono}`}># {t.name}</span>
-        {t.usage_count > 0 && <small className={`text-[11px] ${styles.mono}`}>{t.usage_count}</small>}
+        {t.usage_count > 0 && <small className={`text-[11px] text-[var(--l-quiet)] ${styles.mono}`}>{t.usage_count}</small>}
       </button>
     );
   };
 
   return (
-    <aside aria-label="Topics" className="min-w-0">
-      <p className={`${styles.eyebrow} mb-3`}>{userPreferences?.tags?.length > 0 ? "Your topics" : "Topics"}</p>
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
+    <aside aria-label="Topics" className={`${styles.card} relative min-w-0 p-3`}>
+      <p className={`${styles.eyebrow} mb-3 px-3 pt-2`}>{userPreferences?.tags?.length > 0 ? "Your topics" : "Topics"}</p>
+      <div className="no-scrollbar flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
         {loading && !(userPreferences?.tags?.length > 0)
           ? Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-9 w-28 shrink-0 animate-pulse rounded-[var(--l-radius-sm)] bg-[var(--l-surface)] lg:w-full" />
+              <div key={i} className="ui-skeleton h-[34px] w-28 shrink-0 lg:w-full" />
             ))
           : topics.map(item)}
       </div>
       <button
         type="button"
         onClick={onOpenPreferences}
-        className={`mt-3 rounded px-3 text-[13px] text-[var(--l-blue)] hover:underline ${styles.mono} ${styles.focusRing}`}
+        className={`ui-link mb-1.5 mt-3 rounded px-3 text-left text-[13px] ${styles.mono}`}
       >
         + edit preferences
       </button>

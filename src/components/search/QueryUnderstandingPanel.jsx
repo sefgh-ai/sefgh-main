@@ -246,14 +246,14 @@ export function QueryUnderstandingPanel({ query, className = "" }) {
 
   return (
     <div className={`mb-4 ${className}`}>
-      <div className="glass-premium rounded-xl border border-border overflow-hidden">
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
         {/* Header */}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
           className="w-full flex items-center justify-between px-4 py-3 hover:bg-accent transition-colors"
         >
           <div className="flex items-center gap-2 text-sm">
-            <BrainIcon className="h-4 w-4 text-blue-400" />
+            <BrainIcon className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">
               We understood your query as:
             </span>
@@ -272,36 +272,36 @@ export function QueryUnderstandingPanel({ query, className = "" }) {
           <div className="px-4 pb-4 pt-1">
             <div className="flex flex-wrap gap-3">
               {analysis.language && (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                  <CodeSimpleIcon className="h-3.5 w-3.5 text-blue-400" />
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary">
+                  <CodeSimpleIcon className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-xs text-muted-foreground">
                     Language:
                   </span>
-                  <span className="text-sm font-medium text-blue-400">
+                  <span className="text-sm font-medium text-muted-foreground">
                     {analysis.language}
                   </span>
                 </div>
               )}
 
               {analysis.useCase && (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                  <LightbulbIcon className="h-3.5 w-3.5 text-emerald-400" />
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary">
+                  <LightbulbIcon className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-xs text-muted-foreground">
                     Use case:
                   </span>
-                  <span className="text-sm font-medium text-emerald-400">
+                  <span className="text-sm font-medium text-muted-foreground">
                     {analysis.useCase}
                   </span>
                 </div>
               )}
 
               {analysis.pattern && (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-500/10 border border-purple-500/20">
-                  <StackIcon className="h-3.5 w-3.5 text-purple-400" />
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary">
+                  <StackIcon className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-xs text-muted-foreground">
                     Pattern:
                   </span>
-                  <span className="text-sm font-medium text-purple-400">
+                  <span className="text-sm font-medium text-muted-foreground">
                     {analysis.pattern}
                   </span>
                 </div>

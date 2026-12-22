@@ -124,7 +124,9 @@ func newHandler(logger *slog.Logger) http.Handler {
 	top.Handle("/api/v1/", keysMux(logger))
 	top.Handle("/api/ai/", aiMux(logger, verifier))
 	top.Handle("/api/activity", activityMux(logger, verifier))
-	top.Handle("/api/repo/starred", starredMux(logger, verifier, public))
+	starredRoutes := starredMux(logger, verifier, public)
+	top.Handle("/api/repo/starred", starredRoutes)
+	top.Handle("/api/repo/starred/count", starredRoutes)
 	top.Handle("/api/trending/topics", topicsMux(logger, public))
 	top.Handle("/api/github/public-repo/", publicRepoMux(public))
 	history := historyMux(logger, verifier)
@@ -316,6 +318,14 @@ func starredMux(logger *slog.Logger, verifier githubaccess.Verifier, public http
 		SupabaseKey: verifier.SupabaseKey,
 		GitHub:      &http.Client{Transport: public},
 		GitHubURL:   envOr("GITHUB_API_URL", starred.DefaultGitHubURL),
+		Logger:      logger,
+	})
+	// Home's count of the same rows (PERF-002): the database only, no GitHub.
+	mux.Handle("GET /api/repo/starred/count", &starred.CountHandler{
+		User:        verifier.User,
+		Database:    &http.Client{Timeout: supabaserest.Timeout},
+		SupabaseURL: verifier.SupabaseURL,
+		SupabaseKey: verifier.SupabaseKey,
 		Logger:      logger,
 	})
 	return mux

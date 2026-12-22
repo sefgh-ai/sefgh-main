@@ -36,12 +36,34 @@ test('/playground renders the redesign in the Home shell with the Commit fonts',
   }
 });
 
-test('the bridge points shadcn colours at Commit inside the Playground only', () => {
-  const css = read('src/components/playground-page/playground.module.css');
-  assert.match(css, /\.bridge \{[^}]*--card: 214 25% 11%;/);
-  assert.match(css, /\.bridge \{[^}]*--primary: 131 59% 33%;/);
-  assert.match(css, /\.bridge \{[^}]*--border: 212 12% 21%;/);
-  assert.match(read('src/components/playground-page/PlaygroundView.jsx'), /\$\{home\.root\} \$\{styles\.bridge\}/);
+// "H S% L%" to #rrggbb, for comparing shadcn channels with the palette's hex.
+function hslToHex(channels) {
+  const [h, s, l] = channels.split(/\s+/).map(parseFloat);
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const part = (n) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return [part(0), part(8), part(4)];
+}
+
+test('the Playground\'s shadcn colours equal its page tokens, with no bridge', () => {
+  // MATTE-002: .dark in globals.css holds the page palette, so the Playground
+  // needs only the `dark` class. Each shadcn colour is within one step of 255
+  // of the page token it sits beside.
+  const css = read('src/app/globals.css');
+  const dark = css.match(/\n {2}\.dark \{([\s\S]*?)\n {2}\}/)[1];
+  const page = read('src/components/landing/landing.module.css');
+  for (const [shadcn, token] of [['card', 'surface'], ['background', 'bg'], ['primary', 'accent'], ['border', 'line'], ['foreground', 'ink'], ['muted-foreground', 'muted'], ['ring', 'focus']]) {
+    const matte = page.match(new RegExp(`--l-${token}: var\\((--matte-[\\w-]+)\\);`))[1];
+    const hex = css.match(new RegExp(`${matte}: #([0-9a-f]{6});`, 'i'))[1];
+    const want = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const got = hslToHex(dark.match(new RegExp(`--${shadcn}: ([^;]+);`))[1]);
+    got.forEach((value, i) => assert.ok(Math.abs(value - want[i]) <= 1, `--${shadcn} ${got} is --l-${token} ${want}`));
+  }
+  const view = read('src/components/playground-page/PlaygroundView.jsx');
+  assert.match(view, /className=\{`dark [^`]*\$\{home\.root\}/);
+  assert.doesNotMatch(read('src/components/playground-page/playground.module.css'), /--(?:card|primary|border):/);
 });
 
 test('the section components keep their data code and lose stock palette colours', () => {

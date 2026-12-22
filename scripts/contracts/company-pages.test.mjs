@@ -72,14 +72,19 @@ test('R-274: Pricing keeps the owner\'s plans word for word', () => {
   assert.match(pricing, /Simple, Transparent Pricing/);
 });
 
-test('R-275: Brand shows SEFGH\'s own logos and the Commit colours', () => {
+test('R-275: Brand shows SEFGH\'s own logos and the matte colours', () => {
   for (const logo of BRAND_LOGOS) {
     assert.ok(existsSync(new URL(`public${logo.file}`, root)), logo.file);
     assert.match(logo.file, /^\/brand\//, 'no third-party marks');
   }
+  // MATTE-002: a page token is an alias (--l-bg: var(--matte-chrome)), and
+  // globals.css holds the hex. Follow the alias to the published value.
   const tokens = read('src/components/landing/landing.module.css');
+  const palette = read('src/app/globals.css');
   for (const c of BRAND_COLORS) {
-    assert.match(tokens, new RegExp(`${c.token}:\\s*${c.hex};`, 'i'), `${c.name} matches ${c.token}`);
+    const alias = tokens.match(new RegExp(`${c.token}:\\s*var\\((--matte-[\\w-]+)\\);`))?.[1];
+    assert.ok(alias, `${c.token} is an alias of the matte palette`);
+    assert.match(palette, new RegExp(`${alias}:\\s*${c.hex};`, 'i'), `${c.name} matches ${c.token} (${alias})`);
   }
   const fonts = read('src/lib/fonts/commit.js');
   for (const f of BRAND_FONTS) assert.ok(fonts.includes(f.name), f.name);

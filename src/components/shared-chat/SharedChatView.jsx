@@ -13,8 +13,8 @@ import chatStyles from "@/components/chat-page/chat.module.css";
 import home from "@/components/home/home.module.css";
 import { copyLink, shareDetails, shareLoadState, shareMessages, shareOnward, shareTitle, turnLabel } from "@/lib/shared-chat/shared-chat-view";
 
-const btn = `inline-flex h-9 items-center gap-2 rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-3 text-[13px] font-semibold hover:border-[var(--l-muted)] ${home.focusRing}`;
-const go = `inline-flex h-9 items-center gap-2 rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--l-accent-hover)] disabled:opacity-60 ${home.focusRing}`;
+const btn = "ui-btn ui-btn-secondary ui-btn-sm";
+const go = "ui-btn ui-btn-primary ui-btn-sm";
 
 /**
  * The shared-chat page (/s/[token], SHARED-001) on the owner's picks: V1
@@ -93,7 +93,7 @@ export default function SharedChatView({ token, fontClassName = "" }) {
           <SefghGlyph size={24} />
           <span className={`text-lg font-bold tracking-[-0.03em] ${home.display}`}>sefgh</span>
         </Link>
-        <span className={`hidden text-[13px] text-[var(--l-muted)] sm:inline ${home.mono}`}>/ shared conversation</span>
+        <span className={`hidden text-[13px] text-[var(--l-quiet)] sm:inline ${home.mono}`}>/ shared conversation</span>
         <span className="flex-1" />
         {ready && (
           <>
@@ -105,7 +105,7 @@ export default function SharedChatView({ token, fontClassName = "" }) {
               <ShareNetworkIcon className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Share</span>
             </button>
-            <button type="button" onClick={onContinue} disabled={forking} className={go}>
+            <button type="button" onClick={onContinue} disabled={forking} aria-busy={forking} className={go}>
               <ChatCircleIcon className="h-4 w-4" aria-hidden="true" />
               {forking ? "Copying…" : <><span className="hidden sm:inline">Continue in Scout</span><span className="sm:hidden">Continue</span></>}
             </button>
@@ -123,12 +123,12 @@ export default function SharedChatView({ token, fontClassName = "" }) {
           </Problem>
         )}
         {state === "private" && (
-          <Problem tone="#d29922" title="This link is private" text="You made this share private, so it only opens for you in Chat. Make it public from the conversation's Share menu to let others see it.">
+          <Problem tone="var(--matte-warn)" title="This link is private" text="You made this share private, so it only opens for you in Chat. Make it public from the conversation's Share menu to let others see it.">
             <Link href="/chat" className={go}>Open Chat</Link>
           </Problem>
         )}
         {state === "error" && (
-          <Problem tone="#f85149" title="Couldn't load this conversation" text="Something went wrong on our side. The link itself is fine; try again in a moment.">
+          <Problem tone="var(--matte-danger)" title="Couldn't load this conversation" text="Something went wrong on our side. The link itself is fine; try again in a moment.">
             <button type="button" onClick={load} className={go}>
               <ArrowClockwiseIcon className="h-4 w-4" aria-hidden="true" /> Retry
             </button>
@@ -138,31 +138,31 @@ export default function SharedChatView({ token, fontClassName = "" }) {
 
         {ready && (
           <>
-            <p className={`text-[11px] uppercase tracking-[0.06em] text-[var(--l-muted)] ${home.mono}`}>Shared conversation · {shareDetails(share)}</p>
+            <p className={`text-[11px] uppercase tracking-[0.06em] text-[var(--l-quiet)] ${home.mono}`}>Shared conversation · {shareDetails(share)}</p>
             <h1 className={`mt-3 text-[28px] font-bold leading-tight tracking-[-0.035em] sm:text-[32px] ${home.display}`}>{title}</h1>
             {share?.summary && <p className="mt-3 text-[15px] leading-relaxed text-[var(--l-muted)]">{share.summary}</p>}
             <p className="mt-3 text-sm leading-relaxed text-[var(--l-muted)]">
               A snapshot someone shared from SEFGH. Continue it to get your own copy in Chat; the person who shared it can revoke the link at any time.
             </p>
 
-            <div className="mt-9 flex flex-col gap-7">
+            <div className="mt-9 flex flex-col gap-8 border-t border-[var(--l-line)] pt-9">
               {messages.length === 0 && <p className="text-sm text-[var(--l-muted)]">This snapshot has no messages.</p>}
               {messages.map((m, i) => {
                 const asked = m.role === "user";
                 return (
-                  <article key={m.id || i} className={asked ? "" : "border-t border-[var(--l-line)] pt-6"} aria-label={turnLabel(m.role)}>
-                    <div className={`mb-2.5 flex items-center gap-2 text-xs text-[var(--l-muted)] ${home.mono}`}>
+                  <article key={m.id || i} aria-label={turnLabel(m.role)}>
+                    <div className={`mb-2.5 flex items-center gap-2 text-xs text-[var(--l-quiet)] ${home.mono}`}>
                       {asked ? (
-                        <span className="grid h-[22px] w-[22px] place-items-center rounded-md bg-[rgba(88,166,255,0.14)] text-[11px] font-bold text-[var(--l-blue)]" aria-hidden="true">?</span>
+                        <span className="grid h-[22px] w-[22px] place-items-center rounded-[var(--l-radius-xs)] bg-[var(--l-selected)] text-[11px] font-bold text-[var(--l-muted)]" aria-hidden="true">?</span>
                       ) : (
                         <Scout width={30} body={SCOUT_PURPLE} title="" />
                       )}
-                      <span className="font-semibold">{turnLabel(m.role)}</span>
+                      <span className="font-semibold text-[var(--l-muted)]">{turnLabel(m.role)}</span>
                     </div>
                     {asked ? (
-                      <p className="whitespace-pre-wrap text-[17px] font-medium leading-relaxed">{m.content}</p>
+                      <p className={`${chatStyles.asked} text-[15px] leading-relaxed`}>{m.content}</p>
                     ) : (
-                      <Answer content={m.content} onOpenRepo={(repo) => repo?.full_name && router.push(`/repo/${repo.full_name}`)} />
+                      <Answer content={m.content} />
                     )}
                   </article>
                 );
@@ -174,7 +174,7 @@ export default function SharedChatView({ token, fontClassName = "" }) {
                 <p className={`text-lg font-bold tracking-[-0.03em] ${home.display}`}>Pick up where this left off</p>
                 <p className="mt-1 text-sm text-[var(--l-muted)]">Continue makes your own copy in Chat, so you can ask Scout follow-ups.</p>
               </div>
-              <button type="button" onClick={onContinue} disabled={forking} className={go}>
+              <button type="button" onClick={onContinue} disabled={forking} aria-busy={forking} className={btn}>
                 <ChatCircleIcon className="h-4 w-4" aria-hidden="true" />
                 {forking ? "Copying…" : "Continue in Scout"}
               </button>
@@ -199,12 +199,12 @@ function Problem({ tone, title, text, children }) {
 
 function Skeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading the shared conversation" className="animate-pulse motion-reduce:animate-none">
-      <div className="h-3 w-48 rounded bg-[var(--l-line)]" />
-      <div className="mt-4 h-8 w-3/4 rounded-md bg-[var(--l-line)]" />
-      <div className="mt-10 h-3 w-full rounded bg-[var(--l-line)] opacity-60" />
-      <div className="mt-3 h-3 w-5/6 rounded bg-[var(--l-line)] opacity-60" />
-      <div className="mt-3 h-3 w-2/3 rounded bg-[var(--l-line)] opacity-60" />
+    <div aria-busy="true" aria-label="Loading the shared conversation" >
+      <div className="ui-skeleton h-3 w-48" />
+      <div className="ui-skeleton mt-4 h-8 w-3/4" />
+      <div className="ui-skeleton mt-10 h-3 w-full" />
+      <div className="ui-skeleton mt-3 h-3 w-5/6" />
+      <div className="ui-skeleton mt-3 h-3 w-2/3" />
     </div>
   );
 }

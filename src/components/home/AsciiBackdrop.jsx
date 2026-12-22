@@ -60,28 +60,12 @@ function useAsciiCanvas(ref, measure, gain) {
   }, [ref, measure, gain]);
 }
 
-const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
 const parentBox = (canvas) => {
   const box = canvas.parentElement?.getBoundingClientRect();
   return { width: box?.width ?? 0, height: box?.height ?? 0 };
 };
 
-/**
- * The app's ASCII gradient background (MATTE-001). A fixed canvas behind the
- * page, drawn once and again only when the window is resized, so it costs
- * nothing while scrolling. The rail and top bar sit above it on the same
- * solid ground, and cards stay opaque.
- */
-export default function AsciiBackdrop() {
-  const ref = useRef(null);
-  useAsciiCanvas(ref, viewport, 1);
-  return <canvas ref={ref} aria-hidden="true" className={`pointer-events-none fixed inset-0 z-0 h-screen w-screen ${styles.mono}`} />;
-}
-
-/**
- * The same gradient filling its positioned parent, for a band such as the
- * Profile cover (PROFILE-001). `gain` makes it denser than the page.
- */
+/** A local ASCII illustration for the profile cover only. */
 export function AsciiPanel({ gain = 1.25, className = "" }) {
   const ref = useRef(null);
   useAsciiCanvas(ref, parentBox, gain);
