@@ -5,12 +5,13 @@
 // Lightest to densest. A space leaves the cell as plain background.
 export const ASCII_RAMP = " .·:-=+*#";
 
-// The Commit mesh: blue top-left, purple top-right, green along the bottom.
+// Dusk blue top-left, violet top-right, botanical green along the bottom: the
+// Commit mesh in the matte palette's softer hues (MATTE-002).
 // x and y are 0..1 across the area; strength is the glow at the centre.
 const GLOWS = [
-  { x: 0.15, y: 0.2, rx: 0.7, ry: 0.75, rgb: [56, 139, 253], strength: 1 },
-  { x: 0.9, y: 0.35, rx: 0.6, ry: 0.7, rgb: [163, 113, 247], strength: 0.95 },
-  { x: 0.5, y: 1.0, rx: 0.7, ry: 0.55, rgb: [63, 185, 80], strength: 0.75 },
+  { x: 0.15, y: 0.2, rx: 0.7, ry: 0.75, rgb: [124, 143, 178], strength: 1 },
+  { x: 0.9, y: 0.35, rx: 0.6, ry: 0.7, rgb: [146, 134, 196], strength: 0.95 },
+  { x: 0.5, y: 1.0, rx: 0.7, ry: 0.55, rgb: [106, 154, 129], strength: 0.75 },
 ];
 
 /**

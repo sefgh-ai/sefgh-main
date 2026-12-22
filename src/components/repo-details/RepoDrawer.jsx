@@ -2,19 +2,18 @@
 
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { CodeExplorer } from '@/components/CodeExplorer'
-import { Button } from '@/components/ui/button'
 
 export function RepoDrawer({ open, onOpenChange, repository }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent 
         side="right" 
-        className="w-full sm:max-w-2xl lg:max-w-4xl p-0 border-l border-border"
+        className="dark w-full border-l border-border p-0 text-foreground sm:max-w-2xl lg:max-w-4xl"
       >
-        <div className="h-full flex flex-col bg-card">
+        <div className="flex h-full flex-col bg-card">
           {/* Header */}
-          <SheetHeader className="px-6 py-4 border-b border-border flex-shrink-0">
-            <SheetTitle className="text-xl font-bold">
+          <SheetHeader className="flex-shrink-0 border-b border-border bg-background py-3.5 pl-5 pr-14 text-left">
+            <SheetTitle className="text-[15px] font-semibold">
               Repository Canvas
             </SheetTitle>
           </SheetHeader>

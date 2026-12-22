@@ -8,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { buttonVariants } from "@/components/ui/button";
 
 /**
  * Reusable confirmation dialog component
@@ -40,7 +41,7 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelText}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} className={variant === "destructive" ? "bg-destructive hover:bg-destructive/90" : ""}>
+          <AlertDialogAction onClick={onConfirm} className={variant === "destructive" ? buttonVariants({ variant: "destructive" }) : ""}>
             {confirmText}
           </AlertDialogAction>
         </AlertDialogFooter>

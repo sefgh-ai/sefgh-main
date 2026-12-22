@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
 import { useDevicePrefs } from "@/lib/settings/device-prefs";
-import { SettingGroup, SettingRow, settingStyles as s } from "@/components/settings-page/SettingRows";
+import { SettingGroup, SettingRow } from "@/components/settings-page/SettingRows";
 
 /**
  * Personalize (SETTINGS-002, F1 rows). R-251: the old "Save preferences"
@@ -43,8 +43,7 @@ const DEFAULTS = {
   resultsPerPage: "20",
 };
 
-const selectClass =
-  "h-[34px] rounded-[var(--l-radius-sm)] border border-[var(--l-line)] bg-[var(--l-bg-deep)] px-3 text-[13px] text-[var(--l-ink)] outline-none focus:border-[var(--l-blue)]";
+const selectClass = "ui-field h-9 px-3 text-[13px] [&>option]:bg-matte-raised";
 
 export default function PersonalizeTab() {
   const { theme, setTheme } = useTheme();
@@ -71,9 +70,9 @@ export default function PersonalizeTab() {
                 type="button"
                 onClick={() => setTheme(t.id)}
                 aria-pressed={theme === t.id}
-                className={`${s.action} ${theme === t.id ? "border-[rgba(63,185,80,0.55)] bg-[rgba(63,185,80,0.1)]" : ""}`}
+                className={`ui-chip ${theme === t.id ? "ui-chip-on" : ""}`}
               >
-                {theme === t.id && <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" />}
+                {theme === t.id && <CheckIcon className="h-3.5 w-3.5 text-[var(--l-green)]" weight="bold" aria-hidden="true" />}
                 {t.label}
               </button>
             ))}
@@ -106,9 +105,9 @@ export default function PersonalizeTab() {
                     type="button"
                     onClick={() => toggleLanguage(lang)}
                     aria-pressed={on}
-                    className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs ${on ? "border-[rgba(63,185,80,0.55)] bg-[rgba(63,185,80,0.1)] text-[var(--l-ink)]" : "border-[var(--l-line)] text-[var(--l-muted)]"}`}
+                    className={`ui-chip h-[30px] px-2.5 text-xs ${on ? "ui-chip-on" : ""}`}
                   >
-                    {on && <CheckIcon className="h-3 w-3" aria-hidden="true" />}
+                    {on && <CheckIcon className="h-3 w-3 text-[var(--l-green)]" weight="bold" aria-hidden="true" />}
                     {lang}
                   </button>
                 );

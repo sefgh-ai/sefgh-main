@@ -12,6 +12,11 @@ import { toast } from 'sonner'
 import { useSendNotification, NotificationTemplates } from '@/hooks/useSendNotification'
 import { fetchWithSession } from '@/lib/supabase/session-fetch'
 
+// Visibility is a choice, not the action, so it shows its state by fill and
+// edge. Create share link is the one green button here.
+const CHOICE = 'border-border bg-transparent text-muted-foreground'
+const CHOICE_ON = 'border-input bg-accent text-accent-foreground hover:bg-accent'
+
 export default function ShareDialog({ open, onOpenChange, conversation, snapshot, onAfterShare }) {
   const [title, setTitle] = useState(conversation?.title || '')
   const [summary, setSummary] = useState('')
@@ -102,10 +107,10 @@ export default function ShareDialog({ open, onOpenChange, conversation, snapshot
 
         {/* Visibility */}
         <div className="flex items-center gap-2">
-          <Button variant={isPublic ? 'default' : 'outline'} size="sm" onClick={() => setIsPublic(true)}>
+          <Button variant="outline" size="sm" aria-pressed={isPublic} className={isPublic ? CHOICE_ON : CHOICE} onClick={() => setIsPublic(true)}>
             <GlobeIcon className="h-4 w-4 mr-2" /> Public
           </Button>
-          <Button variant={!isPublic ? 'default' : 'outline'} size="sm" onClick={() => setIsPublic(false)}>
+          <Button variant="outline" size="sm" aria-pressed={!isPublic} className={!isPublic ? CHOICE_ON : CHOICE} onClick={() => setIsPublic(false)}>
             <LockIcon className="h-4 w-4 mr-2" /> Private
           </Button>
           <Badge variant="secondary" className="ml-auto">
@@ -115,14 +120,14 @@ export default function ShareDialog({ open, onOpenChange, conversation, snapshot
 
         {/* Title */}
         <div className="space-y-1">
-          <label className="text-sm font-medium">Title</label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Conversation title" />
+          <label htmlFor="share-title" className="text-sm font-medium">Title</label>
+          <Input id="share-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Conversation title" />
         </div>
 
         {/* Summary */}
         <div className="space-y-1">
-          <label className="text-sm font-medium">Summary</label>
-          <Textarea value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Short description to help others understand the chat" rows={3} />
+          <label htmlFor="share-summary" className="text-sm font-medium">Summary</label>
+          <Textarea id="share-summary" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Short description to help others understand the chat" rows={3} />
         </div>
 
         {/* Create / Link */}
@@ -134,12 +139,12 @@ export default function ShareDialog({ open, onOpenChange, conversation, snapshot
         ) : (
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Input readOnly value={shareUrl} />
-              <Button variant="outline" onClick={copyLink}>
-                {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+              <Input readOnly aria-label="Share link" value={shareUrl} />
+              <Button variant="outline" onClick={copyLink} aria-label={copied ? 'Copied' : 'Copy link'}>
+                {copied ? <CheckIcon className="h-4 w-4 text-success" aria-hidden="true" /> : <CopyIcon className="h-4 w-4" aria-hidden="true" />}
               </Button>
-              <Button variant="ghost" className="text-destructive" onClick={deleteShare}>
-                <TrashIcon className="h-4 w-4" />
+              <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={deleteShare} aria-label="Delete share link">
+                <TrashIcon className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -154,7 +159,7 @@ export default function ShareDialog({ open, onOpenChange, conversation, snapshot
                 <FacebookLogoIcon className="h-4 w-4 mr-2" /> Facebook
               </Button>
             </div>
-            <div className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
+            <div className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
               Public links can be reshared. Share responsiblyOpens in a new window, deleteOpens in a new window at any time. If sharing with third parties, their policies apply.
             </div>
           </div>

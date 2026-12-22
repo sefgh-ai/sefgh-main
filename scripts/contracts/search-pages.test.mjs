@@ -51,3 +51,11 @@ test('both the page buttons and "load more" use it', () => {
   assert.doesNotMatch(results, /Math\.ceil\(totalCount \//);
   assert.match(read('src/hooks/search/useGitHubSearch.js'), /const hasMore = currentPage < lastSearchPage\(totalCount, 30\);/);
 });
+
+test('the suggestion panel never covers results and Escape keeps the query (R-303, R-304)', () => {
+  const bar = read('src/components/search-page/SearchBar.jsx');
+  assert.match(bar, /if \(stage !== "empty"\) \{\s*setOpen\(false\);/);
+  assert.match(bar, /if \(panelVisible\) e\.preventDefault\(\);\s*setOpen\(false\);/);
+  assert.match(bar, /Boolean\(user\)\)/, 'aria-expanded must be true or false, not a user object');
+  assert.match(read('src/components/search-page/SearchView.jsx'), /hasResults=\{hasResults\}/);
+});

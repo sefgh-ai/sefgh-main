@@ -14,12 +14,12 @@ import SearchResultsViews, { ViewSwitch } from "./SearchResultsViews";
 import styles from "@/components/home/home.module.css";
 
 const EXAMPLES = [
-  ["Web", "a full-stack Next.js boilerplate with auth", "#58a6ff"],
-  ["AI & ML", "a local LLM runner with a REST API", "#a371f7"],
-  ["Graphics", "a 3D rendering engine in Rust", "#3fb950"],
-  ["Data", "a real-time data visualization library", "#ffa657"],
-  ["Mobile", "a lightweight mobile OS in Swift", "#f778ba"],
-  ["Games", "a game engine built with C++ and Lua", "#58a6ff"],
+  ["Web", "a full-stack Next.js boilerplate with auth"],
+  ["AI & ML", "a local LLM runner with a REST API"],
+  ["Graphics", "a 3D rendering engine in Rust"],
+  ["Data", "a real-time data visualization library"],
+  ["Mobile", "a lightweight mobile OS in Swift"],
+  ["Games", "a game engine built with C++ and Lua"],
 ];
 
 // Platform numbers, from the same platform_stats table the old banner read.
@@ -88,10 +88,10 @@ export default function SearchView({ fontClassName = "" }) {
       <HomeShell user={user} showSearch={false} title="Search">
         <div className="mx-auto w-full max-w-[1100px] px-4 pb-28 pt-7 sm:px-8 md:pb-12">
           {!hasResults && !s.loading && (
-            <>
+            <div className={`${styles.over} mb-6 w-fit`}>
               <p className={styles.eyebrow}>Search</p>
-              <h1 className={`mb-5 mt-2.5 text-[28px] font-bold tracking-[-0.035em] sm:text-4xl ${styles.display}`}>Find a repository</h1>
-            </>
+              <h1 className={`mt-2.5 text-[28px] font-bold tracking-[-0.035em] sm:text-4xl ${styles.display}`}>Find a repository</h1>
+            </div>
           )}
 
           <SearchBar
@@ -101,11 +101,10 @@ export default function SearchView({ fontClassName = "" }) {
             loading={s.loading}
             mode={s.mode}
             setMode={s.setMode}
+            hasResults={hasResults}
             autoFocus={!hasResults}
-          />
-
-          {(hasResults || s.loading || searched) && (
-            <div className="mt-4 flex flex-col gap-3.5">
+          >
+            {(hasResults || s.loading || searched) && (
               <SearchFilterChips
                 language={s.language}
                 setLanguage={byUser(s.setLanguage)}
@@ -120,28 +119,30 @@ export default function SearchView({ fontClassName = "" }) {
                   s.handleClearFilters();
                 }}
               />
-              {hasResults && <UnderstoodAs query={s.searchQuery} />}
-            </div>
-          )}
+            )}
+          </SearchBar>
 
           {hasResults || s.loading ? (
-            <>
-              <div className="mb-3 mt-4 flex items-center gap-3">
-                <p className={`text-[13px] text-[var(--l-muted)] ${styles.mono}`} aria-live="polite">
-                  {s.loading ? (
-                    "Searching…"
-                  ) : (
-                    <>
-                      <b className="font-semibold text-[var(--l-ink)]">{formatNumber(s.totalCount)}</b> repositories
-                      {s.searchTime ? ` · ${s.searchTime}s` : ""}
-                    </>
-                  )}
-                </p>
-                <span className="ml-auto">
-                  <ViewSwitch view={view} onChange={setStoredView} />
-                </span>
-              </div>
+            <div className="mt-4">
               <SearchResultsViews
+                toolbar={
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-2.5 pl-[18px] pr-2.5">
+                    <p className={`text-[13px] text-[var(--l-muted)] ${styles.mono}`} aria-live="polite">
+                      {s.loading ? (
+                        "Searching…"
+                      ) : (
+                        <>
+                          <b className="font-semibold text-[var(--l-ink)]">{formatNumber(s.totalCount)}</b> repositories
+                          {s.searchTime ? <span className="hidden sm:inline">{` · ${s.searchTime}s`}</span> : null}
+                        </>
+                      )}
+                    </p>
+                    <span className="order-last ml-auto sm:order-none sm:ml-auto lg:order-last">
+                      <ViewSwitch view={view} onChange={setStoredView} />
+                    </span>
+                    {hasResults && !s.loading && <UnderstoodAs query={s.searchQuery} />}
+                  </div>
+                }
                 view={view}
                 repos={s.searchResults}
                 loading={s.loading}
@@ -150,15 +151,15 @@ export default function SearchView({ fontClassName = "" }) {
                 currentPage={s.currentPage}
                 onPageChange={s.handlePageChange}
               />
-            </>
+            </div>
           ) : searched ? (
-            <div className="py-16 text-center">
+            <div className={`${styles.card} mt-4 px-6 py-16 text-center`}>
               <p className={`text-base font-bold ${styles.display}`}>No repositories found</p>
               <p className="mt-1.5 text-sm text-[var(--l-muted)]">Try other words, or clear the filters.</p>
             </div>
           ) : (
             <>
-              <div className="mb-8 mt-6 flex gap-9">
+              <div className={`${styles.over} mb-8 mt-7 flex w-fit gap-9`}>
                 {[
                   ["repos_indexed", "repos indexed"],
                   ["total_searches", "searches run"],
@@ -171,9 +172,11 @@ export default function SearchView({ fontClassName = "" }) {
                   </div>
                 ))}
               </div>
-              <p className={`${styles.eyebrow} mb-3`}>Try a search</p>
-              <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {EXAMPLES.map(([topic, q, color]) => (
+              <div className={`${styles.over} mb-3 w-fit`}>
+                <p className={styles.eyebrow}>Try a search</p>
+              </div>
+              <ul className="grid relative gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {EXAMPLES.map(([topic, q]) => (
                   <li key={q}>
                     <button
                       type="button"
@@ -183,11 +186,11 @@ export default function SearchView({ fontClassName = "" }) {
                       }}
                       className={`${styles.card} ${styles.row} h-full w-full p-[18px] text-left ${styles.focusRing}`}
                     >
-                      <span className={`mb-2.5 block text-xs ${styles.mono}`} style={{ color }}>
+                      <span className={`mb-2.5 block text-xs text-[var(--l-quiet)] ${styles.mono}`}>
                         # {topic}
                       </span>
                       <span className={`text-[15px] leading-snug ${styles.mono}`}>
-                        <span className="text-[var(--l-green)]">❯</span> {q}
+                        <span className="text-[var(--l-quiet)]">❯</span> {q}
                       </span>
                     </button>
                   </li>

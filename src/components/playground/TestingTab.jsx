@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { createClient } from '@/lib/supabase/client';
 import { PaperPlaneRightIcon, CopyIcon, CheckCircleIcon } from '@phosphor-icons/react';
@@ -212,13 +211,13 @@ export default function TestingTab({ userId }) {
   ];
   const hasBody = method !== 'GET' && method !== 'HEAD';
   const ok = response && response.status >= 200 && response.status < 300;
-  const pane = 'rounded-[10px] border border-border bg-[#010409] p-4 font-mono text-[13px] leading-relaxed overflow-auto';
+  const pane = 'overflow-auto rounded-md border border-border bg-matte-void p-4 font-mono text-[13px] leading-relaxed';
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row">
         <Select value={method} onValueChange={setMethod}>
-          <SelectTrigger className="font-mono font-semibold text-[#3fb950] sm:w-[110px]" aria-label="Method">
+          <SelectTrigger className="font-mono font-semibold sm:w-[110px]" aria-label="Method">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -235,7 +234,7 @@ export default function TestingTab({ userId }) {
           value={endpoint}
           onChange={(e) => setEndpoint(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && endpoint && !loading && sendRequest()}
-          className="flex-1 font-mono"
+          className="h-10 flex-1 font-mono"
         />
         {apiKeys.length > 0 && (
           <Select value={selectedKey} onValueChange={setSelectedKey}>
@@ -251,8 +250,8 @@ export default function TestingTab({ userId }) {
             </SelectContent>
           </Select>
         )}
-        <Button onClick={sendRequest} disabled={loading || !endpoint}>
-          <PaperPlaneRightIcon className="h-4 w-4 mr-2" aria-hidden="true" />
+        <Button onClick={sendRequest} disabled={loading || !endpoint} aria-busy={loading} className="h-10 rounded-[14px] px-5">
+          <PaperPlaneRightIcon className="h-4 w-4" aria-hidden="true" />
           {loading ? 'Sending...' : 'Send'}
         </Button>
       </div>
@@ -293,7 +292,7 @@ export default function TestingTab({ userId }) {
 
             <Tabs defaultValue="curl">
               <div className="flex items-center gap-3">
-                <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-muted-foreground">Code</span>
+                <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-quiet">Code</span>
                 <TabsList className="ml-auto">
                   {snippets.map(([value, label]) => (
                     <TabsTrigger key={value} value={value}>{label}</TabsTrigger>
@@ -313,7 +312,7 @@ export default function TestingTab({ userId }) {
                       aria-label={`Copy ${label} code`}
                       onClick={() => copyCode(make())}
                     >
-                      {copiedCode ? <CheckCircleIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+                      {copiedCode ? <CheckCircleIcon className="h-4 w-4 text-success" /> : <CopyIcon className="h-4 w-4" />}
                     </Button>
                   </div>
                 </TabsContent>
@@ -325,12 +324,12 @@ export default function TestingTab({ userId }) {
         <Card>
           <CardContent className="p-4">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-muted-foreground">Response</span>
+              <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-quiet">Response</span>
               {response && (
                 <span className="ml-auto flex items-center gap-3">
-                  <Badge variant={ok ? 'default' : 'destructive'}>
+                  <span className="ui-status" data-tone={ok ? 'good' : 'bad'}>
                     {response.status} {response.statusText}
-                  </Badge>
+                  </span>
                   <span className="font-mono text-xs text-muted-foreground">{response.time} ms</span>
                   {response.size && (
                     <span className="font-mono text-xs text-muted-foreground">{(response.size / 1024).toFixed(2)} KB</span>
@@ -350,7 +349,7 @@ export default function TestingTab({ userId }) {
                 </TabsList>
                 <TabsContent value="body" className="mt-3">
                   {response.error ? (
-                    <div className="rounded-[10px] bg-destructive/10 p-4 text-destructive" role="alert">
+                    <div className="rounded-md bg-destructive/10 p-4 text-destructive" role="alert">
                       <p className="mb-2 font-semibold">Error:</p>
                       <p>{response.error}</p>
                     </div>

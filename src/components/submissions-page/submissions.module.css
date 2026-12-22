@@ -16,22 +16,12 @@
   color: var(--l-ink);
 }
 
+/* On top of the shared ui-field, which draws the box and its states. */
 .input {
   width: 100%;
-  min-height: 38px;
+  height: auto;
+  min-height: 40px;
   padding: 8px 12px;
-  border: 1px solid var(--l-line);
-  border-radius: var(--l-radius-sm);
-  background: var(--l-bg-deep);
-  color: var(--l-ink);
-  font-size: 14px;
-  outline: none;
-}
-.input:focus {
-  border-color: var(--l-blue);
-}
-.input::placeholder {
-  color: var(--l-muted);
 }
 
 .area {
@@ -42,5 +32,5 @@
 .count {
   margin-top: 6px;
   font-size: 12px;
-  color: var(--l-muted);
+  color: var(--l-quiet);
 }

@@ -13,14 +13,12 @@
 .mono {
   font-family: var(--font-landing-mono), ui-monospace, monospace;
 }
-.gradientText {
-  background: linear-gradient(100deg, #c0caff, #e3d6ff 54%, #ffd6f3);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* One emphasised word in a heading: a flat, faint lilac beside soft white. */
+.accentText {
+  color: var(--l-purple);
 }
 .focusRing:focus-visible {
-  outline: 2px solid var(--l-blue);
+  outline: 2px solid var(--l-focus);
   outline-offset: 2px;
 }
 
@@ -30,13 +28,63 @@
   border-radius: var(--l-radius);
 }
 
-/* Sidebar / rail */
+/*
+ * Copy that sits directly on the Grain Glow shader. It takes lighter greys
+ * than copy on a card, and a soft dark pool behind it that fades to nothing,
+ * so the brightest cloud never washes the words out and no edge is drawn.
+ * This element must not become a stacking context: the pool's z-index then
+ * belongs to the frame (flow.module.css), just above the shader and below
+ * every card, button and field, whichever side of the copy they are on.
+ */
+.over {
+  --l-muted: var(--matte-over);
+  --l-quiet: var(--matte-over);
+  position: relative;
+}
+.over::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 20px;
+  /* The pool has the text block's own shape, so the ends of long lines keep
+     their contrast when the pale cloud drifts under them. The soft edge is a
+     shadow: it is painted once, and it never widens the page. */
+  background: rgb(8 8 12 / 0.6);
+  box-shadow: 0 0 32px 30px rgb(8 8 12 / 0.6);
+}
+
+/*
+ * Search's one group: the query, its mode, the action and the filters share a
+ * surface. The edge is the field's boundary, and turns to the focus colour
+ * while the query has focus.
+ */
+.searchBox {
+  border: 1px solid var(--l-edge);
+  border-radius: 18px;
+  background: var(--l-surface);
+  transition: border-color var(--matte-fast) var(--matte-ease);
+}
+.searchBox:has(input[type="search"]:focus) {
+  border-color: var(--l-focus);
+  outline: 1px solid var(--l-focus);
+}
+
+/* The app frame: rail and top bar are one near-black piece (MATTE-001). */
 .side {
-  /* Same ground as the top bar and the page (MATTE-001): one background
-     colour across the app frame, split only by the border line. */
   background: var(--l-bg);
-  border-right: 1px solid var(--l-line);
-  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width var(--matte-slow) var(--matte-ease);
+}
+/* Where the rail meets the bar, the content area turns the corner. */
+.corner {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--l-bg) 16px);
 }
 .navItem {
   display: flex;
@@ -46,99 +94,133 @@
   border-radius: var(--l-radius-sm);
   color: var(--l-muted);
   font-size: 14px;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background-color var(--matte-fast) var(--matte-ease),
+    color var(--matte-fast) var(--matte-ease);
 }
 .navItem:hover {
   color: var(--l-ink);
-  background: rgba(230, 237, 243, 0.04);
+  background: var(--l-raised);
 }
-.navActive {
-  background: rgba(56, 139, 253, 0.1);
+/* The current page: a raised tone and a sage icon, no bar down the side. */
+.navActive,
+.navActive:hover {
+  background: var(--l-selected);
   color: var(--l-ink);
-  box-shadow: inset 2px 0 0 var(--l-green);
+}
+.navActive svg {
+  color: var(--l-green);
 }
 
-/* Segmented controls: time tabs and the Continue / Sharpen switch */
+.topic {
+  height: 34px;
+  font-size: 13px;
+}
+
+/* Segmented controls: time tabs, view switch, the Continue / Sharpen switch */
 .tabs {
   display: inline-flex;
-  gap: 4px;
-  padding: 4px;
+  gap: 2px;
+  padding: 3px;
   border: 1px solid var(--l-line);
-  border-radius: var(--l-radius-sm);
+  border-radius: 12px;
   background: var(--l-bg-deep);
 }
 .tab {
-  padding: 7px 14px;
-  border-radius: 5px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
   font: 500 13px/1 var(--font-landing-mono), ui-monospace, monospace;
-  color: var(--l-muted);
+  color: var(--l-quiet);
+  transition:
+    background-color var(--matte-fast) var(--matte-ease),
+    color var(--matte-fast) var(--matte-ease);
+}
+.tab:hover {
+  color: var(--l-ink);
 }
 .tabOn {
-  background: var(--l-surface);
+  background: var(--l-selected);
   color: var(--l-ink);
-  box-shadow: 0 0 0 1px var(--l-line);
 }
 .seg {
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border: 1px solid var(--l-line);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--l-bg-deep);
 }
 .segBtn {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 24px;
-  border-radius: 999px;
-  color: var(--l-muted);
+  width: 32px;
+  height: 26px;
+  border-radius: 7px;
+  color: var(--l-quiet);
+  transition:
+    background-color var(--matte-fast) var(--matte-ease),
+    color var(--matte-fast) var(--matte-ease);
+}
+.segBtn:hover {
+  color: var(--l-ink);
 }
 .segOn {
-  background: var(--l-surface);
-  color: var(--l-green);
-  box-shadow: 0 0 0 1px var(--l-line);
+  background: var(--l-selected);
+  color: var(--l-ink);
 }
 
 .eyebrow {
   font: 500 11px/1 var(--font-landing-mono), ui-monospace, monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--l-green);
+  color: var(--l-quiet);
 }
 
-.bar {
+/* Progress: one flat sage fill in a recessed track. */
+.meter {
   height: 6px;
   border-radius: 999px;
-  background: #161b22;
+  background: var(--l-selected);
   overflow: hidden;
 }
-.bar > i {
+.meter > i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #26a641, #39d353);
+  border-radius: inherit;
+  background: var(--l-green);
 }
 
 .hot {
   font: 600 10px/1 var(--font-landing-mono), ui-monospace, monospace;
-  color: #ffa657;
-  border: 1px solid rgba(255, 166, 87, 0.35);
-  border-radius: 999px;
-  padding: 3px 7px;
+  color: var(--matte-warn);
+  background: var(--matte-warn-tint);
+  border-radius: 6px;
+  padding: 4px 6px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
+/* An opaque hover: a see-through one let the shader leak into the row. */
 .row {
-  transition: background 0.15s ease;
+  background: var(--l-surface);
+  transition: background-color var(--matte-fast) var(--matte-ease);
 }
 .row:hover {
-  background: rgba(230, 237, 243, 0.03);
+  background: var(--l-hover);
+}
+/* Inside a clipped table the ring must sit inside the row. */
+.rowFocus:focus-visible,
+.cover:focus-visible::after {
+  outline: 2px solid var(--l-focus);
+  outline-offset: -3px;
+  border-radius: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .side,
   .navItem,
+  .tab,
+  .segBtn,
   .row {
     transition: none;
   }

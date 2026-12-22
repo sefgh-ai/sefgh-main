@@ -78,7 +78,7 @@ export function MobileBottomNav({ user }) {
   );
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background border-t border-border safe-area-bottom">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background border-t border-border safe-area-bottom" aria-label="Main">
       <div className="flex items-center justify-around h-16 px-2">
         {primaryItems.map((item) => {
           const isActive = pathname === item.href;
@@ -86,17 +86,20 @@ export function MobileBottomNav({ user }) {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center flex-1 h-full gap-1 transition-colors",
+                "flex flex-col items-center justify-center flex-1 h-full gap-1 rounded-lg transition-colors duration-150",
                 isActive
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "text-foreground"
+                  : "text-quiet hover:text-foreground"
               )}
             >
               <item.icon
+                weight={isActive ? "fill" : "regular"}
                 className={cn("h-5 w-5", isActive && "text-primary")}
+                aria-hidden="true"
               />
-              <span className="text-[10px] font-medium">{item.label}</span>
+              <span className="text-[11px] font-medium">{item.label}</span>
             </Link>
           );
         })}
@@ -106,10 +109,10 @@ export function MobileBottomNav({ user }) {
           <DropdownMenuTrigger asChild>
             <button
               className={cn(
-                "flex flex-col items-center justify-center flex-1 h-full gap-1 transition-colors",
+                "flex flex-col items-center justify-center flex-1 h-full gap-1 rounded-lg transition-colors duration-150",
                 isActiveInSecondary || open
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "text-foreground"
+                  : "text-quiet hover:text-foreground"
               )}
             >
               {open ? (
@@ -117,7 +120,7 @@ export function MobileBottomNav({ user }) {
               ) : (
                 <DotsThreeIcon className="h-5 w-5" />
               )}
-              <span className="text-[10px] font-medium">More</span>
+              <span className="text-[11px] font-medium">More</span>
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -132,7 +135,7 @@ export function MobileBottomNav({ user }) {
                 <DropdownMenuLabel className="p-0">
                   <Link
                     href="/profile"
-                    className="flex items-center gap-3 p-3 hover:bg-muted rounded-t-md transition-colors"
+                    className="flex items-center gap-3 p-3 rounded-md hover:bg-accent transition-colors"
                     onClick={() => setOpen(false)}
                   >
                     <Avatar className="h-10 w-10">
@@ -177,7 +180,7 @@ export function MobileBottomNav({ user }) {
                   href={item.href}
                   className={cn(
                     "flex items-center gap-3 cursor-pointer",
-                    pathname === item.href && "text-primary"
+                    pathname === item.href && "font-medium text-primary"
                   )}
                   onClick={() => setOpen(false)}
                 >

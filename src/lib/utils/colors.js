@@ -1,3 +1,5 @@
+import { LANG_COLORS } from "@/lib/lang-colors";
+
 /**
  * Get color classes for notification types
  * @param {string} type - Notification type: "success", "warning", "error", "info"
@@ -5,10 +7,10 @@
  */
 export function getNotificationTypeColor(type) {
   const colors = {
-    success: "text-green-500 bg-green-500/10 border-green-500/20",
-    warning: "text-yellow-500 bg-yellow-500/10 border-yellow-500/20",
-    error: "text-red-500 bg-red-500/10 border-red-500/20",
-    info: "text-blue-500 bg-blue-500/10 border-blue-500/20",
+    success: "text-success bg-success/10 border-success/20",
+    warning: "text-warning bg-warning/10 border-warning/20",
+    error: "text-destructive bg-destructive/10 border-destructive/20",
+    info: "text-info bg-info/10 border-info/20",
   };
   return colors[type] || colors.info;
 }
@@ -28,30 +30,15 @@ export function getNotificationTypeIcon(type) {
   return icons[type] || icons.info;
 }
 
+const BY_LANGUAGE = new Map(Object.entries(LANG_COLORS).map(([name, color]) => [name.toLowerCase(), color]));
+
 /**
  * Get color for programming language
- * @param {string} language - Programming language name
- * @returns {string} Hex color code
+ * @param {string} language - Programming language name, in any case
+ * @returns {string} CSS color
  */
 export function getLanguageColor(language) {
-  const colors = {
-    javascript: "#f1e05a",
-    typescript: "#2b7489",
-    python: "#3572A5",
-    java: "#b07219",
-    go: "#00ADD8",
-    rust: "#dea584",
-    ruby: "#701516",
-    php: "#4F5D95",
-    "c++": "#f34b7d",
-    "c#": "#178600",
-    swift: "#ffac45",
-    kotlin: "#A97BFF",
-    dart: "#00B4AB",
-    scala: "#c22d40",
-    html: "#e34c26",
-  };
-  return colors[language?.toLowerCase()] || "#8b949e";
+  return BY_LANGUAGE.get(language?.toLowerCase()) || "var(--matte-quiet)";
 }
 
 /**
@@ -63,7 +50,7 @@ export function getLanguageColor(language) {
  * @returns {Object} Heat indicator with color and label
  */
 export function getHeatIndicator(heatLevel) {
-  if (heatLevel >= 3) return { color: "text-orange-500", label: "🔥 Hot" };
-  if (heatLevel === 2) return { color: "text-yellow-500", label: "📈 Trending" };
-  return { color: "text-green-500", label: "⬆️ Rising" };
+  if (heatLevel >= 3) return { color: "text-destructive", label: "🔥 Hot" };
+  if (heatLevel === 2) return { color: "text-warning", label: "📈 Trending" };
+  return { color: "text-success", label: "⬆️ Rising" };
 }

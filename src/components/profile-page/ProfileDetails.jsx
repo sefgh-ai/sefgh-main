@@ -4,7 +4,7 @@ import { forwardRef } from "react";
 import { CircleNotchIcon } from "@phosphor-icons/react";
 import styles from "@/components/home/home.module.css";
 
-const field = `h-10 w-full rounded-[var(--l-radius-sm)] border border-[var(--l-line)] bg-[var(--l-bg-deep)] px-3 text-sm text-[var(--l-ink)] outline-none placeholder:text-[var(--l-muted)] focus:border-[var(--l-blue)] focus:shadow-[0_0_0_3px_rgba(31,111,235,0.3)]`;
+const field = "ui-field w-full px-3";
 
 function Row({ id, label, hint, children }) {
   return (
@@ -13,7 +13,7 @@ function Row({ id, label, hint, children }) {
         <label htmlFor={id} className="text-sm font-semibold">
           {label}
         </label>
-        <p className={`mt-1 text-xs leading-snug text-[var(--l-muted)] ${styles.mono}`}>{hint}</p>
+        <p className={`mt-1 text-xs leading-snug text-[var(--l-quiet)] ${styles.mono}`}>{hint}</p>
       </div>
       <div className="min-w-0">{children}</div>
     </div>
@@ -51,7 +51,7 @@ const ProfileDetails = forwardRef(function ProfileDetails({ form, onChange, chan
             maxLength={500}
             placeholder="What do you build?"
           />
-          <p className={`mt-1.5 text-right text-xs text-[var(--l-muted)] ${styles.mono}`} aria-live="polite">
+          <p className={`mt-1.5 text-right text-xs text-[var(--l-quiet)] ${styles.mono}`} aria-live="polite">
             {form.bio.length} / 500
           </p>
         </Row>
@@ -59,17 +59,17 @@ const ProfileDetails = forwardRef(function ProfileDetails({ form, onChange, chan
           <input id="profile-website" type="url" inputMode="url" className={field} value={form.website} onChange={(e) => onChange("website", e.target.value)} placeholder="https://example.com" autoComplete="url" />
         </Row>
         <Row id="profile-email" label="Email" hint="Used to sign in. It can't be changed here.">
-          <input id="profile-email" className={`${field} cursor-not-allowed bg-[var(--l-surface)] text-[var(--l-muted)]`} value={form.email} readOnly aria-readonly="true" />
+          <input id="profile-email" className={`${field} cursor-not-allowed border-[var(--l-line)] bg-[var(--l-surface)] text-[var(--l-muted)] hover:border-[var(--l-line)]`} value={form.email} readOnly aria-readonly="true" />
         </Row>
       </div>
 
       {changed && (
         <div className="flex flex-wrap items-center gap-3 border-t border-[var(--l-line)] bg-[var(--l-bg-deep)] px-5 py-3.5 sm:px-7" role="status">
-          <span className={`text-xs text-[#d29922] ${styles.mono}`}>● Unsaved changes</span>
-          <button type="button" onClick={onDiscard} disabled={saving} className={`ml-auto inline-flex h-9 items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-3.5 text-[13px] hover:border-[var(--l-muted)] ${styles.focusRing}`}>
+          <span className={`text-xs text-matte-warn ${styles.mono}`}>● Unsaved changes</span>
+          <button type="button" onClick={onDiscard} disabled={saving} className="ui-btn ui-btn-sm ui-btn-secondary ml-auto">
             Discard
           </button>
-          <button type="submit" disabled={saving} className={`inline-flex h-9 items-center gap-1.5 rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--l-accent-hover)] disabled:opacity-60 ${styles.focusRing}`}>
+          <button type="submit" disabled={saving} aria-busy={saving} className="ui-btn ui-btn-sm ui-btn-primary">
             {saving && <CircleNotchIcon className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {saving ? "Saving…" : "Save changes"}
           </button>

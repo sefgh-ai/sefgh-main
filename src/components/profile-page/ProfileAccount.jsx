@@ -41,20 +41,20 @@ export default function ProfileAccount({ user }) {
       </h2>
       <dl>
         <Row label="Account ID">
-          <span className={`inline-flex items-center gap-2 text-[13px] ${styles.mono}`}>
+          <span className={`inline-flex items-center gap-1 text-[13px] ${styles.mono}`}>
             {user?.id?.slice(0, 8)}…
-            <button type="button" onClick={copyId} aria-label="Copy account ID" className={`text-[var(--l-muted)] hover:text-[var(--l-ink)] ${styles.focusRing}`}>
+            <button type="button" onClick={copyId} aria-label="Copy account ID" className={`grid h-7 w-7 place-items-center rounded-[var(--l-radius-xs)] text-[var(--l-quiet)] transition-colors hover:bg-[var(--l-hover)] hover:text-[var(--l-ink)] ${styles.focusRing}`}>
               {copied ? <CheckIcon className="h-3.5 w-3.5 text-[var(--l-green)]" aria-hidden="true" /> : <CopyIcon className="h-3.5 w-3.5" aria-hidden="true" />}
             </button>
           </span>
         </Row>
         <Row label="Email">
           {user?.email_confirmed_at ? (
-            <span className={`inline-flex items-center gap-1.5 rounded-full bg-[rgba(63,185,80,0.12)] px-2.5 py-1 text-xs text-[var(--l-green)] ${styles.mono}`}>
+            <span className="ui-status" data-tone="good">
               <CheckIcon className="h-3 w-3" weight="bold" aria-hidden="true" /> Verified
             </span>
           ) : (
-            <span className={`text-xs text-[#d29922] ${styles.mono}`}>Not verified</span>
+            <span className="ui-status" data-tone="warn">Not verified</span>
           )}
         </Row>
         {method && <Row label="Signed in with">{method}</Row>}

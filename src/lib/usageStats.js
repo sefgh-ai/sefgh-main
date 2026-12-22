@@ -3,6 +3,7 @@
  * Used to compute statistics, streaks, and grid structure for contributions visualization
  */
 
+import { HEAT } from '@/lib/heat'
 import { formatNumber as formatIndian } from '@/lib/utils/formatters'
 
 /**
@@ -249,30 +250,31 @@ export function formatDateRange(startDate, endDate) {
 }
 
 /**
- * Get color for a given count based on GitHub's contribution color scale
+ * Get color for a given count: five steps of the matte palette's botanical
+ * green. Hex, because the chart parses the value into a number.
  * @param {number} count - Activity count for the day
  * @param {number} maxCount - Maximum count in the dataset
  * @returns {string} Hex color code
  */
 export function getContributionColor(count, maxCount) {
   if (count === 0) {
-    return '#161b22' // No activity (dark gray)
+    return HEAT[0] // No activity
   }
   
   if (maxCount === 0) {
-    return '#161b22'
+    return HEAT[0]
   }
   
   const percentage = (count / maxCount) * 100
   
   if (percentage <= 25) {
-    return '#0e4429' // Light green
+    return HEAT[1]
   } else if (percentage <= 50) {
-    return '#006d32' // Medium green
+    return HEAT[2]
   } else if (percentage <= 75) {
-    return '#26a641' // Bright green
+    return HEAT[3]
   } else {
-    return '#39d353' // Intense green
+    return HEAT[4]
   }
 }
 

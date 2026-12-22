@@ -24,9 +24,9 @@ export function GitHubSearchDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[80vh] glass-premium border-border">
+      <DialogContent className="max-w-4xl max-h-[80vh]">
         <DialogHeader>
-          <DialogTitle className="text-blue-900 dark:text-blue-100">
+          <DialogTitle>
             Search GitHub Repositories
           </DialogTitle>
           <DialogDescription>
@@ -38,7 +38,7 @@ export function GitHubSearchDialog({
           {/* Search Input */}
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-quiet" aria-hidden="true" />
               <Input
                 placeholder="Search repositories..."
                 value={githubSearchQuery}
@@ -50,7 +50,6 @@ export function GitHubSearchDialog({
             <Button
               onClick={handleGithubSearch}
               disabled={searchingGithub}
-              className="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 shadow-glow-blue"
             >
               {searchingGithub ? (
                 <>
@@ -73,7 +72,7 @@ export function GitHubSearchDialog({
                 {[...Array(4)].map((_, i) => (
                   <div
                     key={i}
-                    className="p-5 rounded-xl border bg-card animate-pulse"
+                    className="animate-pulse rounded-xl border border-border bg-card p-5"
                   >
                     <div className="h-6 bg-muted rounded mb-3 w-3/4"></div>
                     <div className="h-4 bg-muted rounded mb-2"></div>
@@ -96,13 +95,13 @@ export function GitHubSearchDialog({
               </div>
             ) : githubSearchQuery && !searchingGithub ? (
               <div className="text-center py-12 text-muted-foreground">
-                <GithubLogoIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <GithubLogoIcon className="mx-auto mb-3 h-9 w-9 text-quiet" aria-hidden="true" />
                 <p>No repositories found</p>
                 <p className="text-sm mt-1">Try a different search query</p>
               </div>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
-                <GithubLogoIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <GithubLogoIcon className="mx-auto mb-3 h-9 w-9 text-quiet" aria-hidden="true" />
                 <p>Search for GitHub repositories</p>
                 <p className="text-sm mt-1">Enter a query above to get started</p>
               </div>

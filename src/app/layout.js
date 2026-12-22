@@ -18,7 +18,7 @@ import "./globals.css";
 
 
 export const viewport = {
-  themeColor: "#2563eb",
+  themeColor: "#080809",
   width: "device-width",
   initialScale: 1,
 };
@@ -73,7 +73,7 @@ export const metadata = {
   },
   applicationName: "SEFGH",
   other: {
-    "msapplication-TileColor": "#2563eb",
+    "msapplication-TileColor": "#080809",
   },
 };
 
@@ -256,28 +256,30 @@ export default function RootLayout({ children }) {
                     closeButton
                     expand={false}
                     duration={4000}
+                    // Every page that raises a toast is dark, so toasts are too.
+                    // Sonner reads its surface from these variables; its own
+                    // styles outrank plain utilities, hence the `!` below.
+                    theme="dark"
+                    className="dark"
+                    style={{
+                      "--normal-bg": "var(--matte-raised)",
+                      "--normal-border": "var(--matte-line)",
+                      "--normal-text": "var(--matte-ink)",
+                      "--border-radius": "14px",
+                    }}
                     toastOptions={{
                       classNames: {
-                        toast:
-                          "group toast group-[.toaster]:bg-popover group-[.toaster]:text-popover-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-                        description: "group-[.toast]:text-muted-foreground",
-                        // Primary fill with its paired foreground, so the label
-                        // stays legible in both themes.
-                        actionButton:
-                          "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-                        cancelButton:
-                          "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
+                        toast: "!shadow-float",
+                        description: "!text-matte-text",
+                        actionButton: "!rounded-lg !bg-primary !text-primary-foreground",
+                        cancelButton: "!rounded-lg !bg-secondary !text-secondary-foreground",
                         closeButton:
-                          "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground group-[.toast]:border-border",
-                        success:
-                          "group toast-success group-[.toaster]:border-success/30 [&_[data-icon]]:text-success",
-                        error:
-                          "group toast-error group-[.toaster]:border-destructive/30 [&_[data-icon]]:text-destructive",
-                        warning:
-                          "group toast-warning group-[.toaster]:border-warning/30 [&_[data-icon]]:text-warning",
-                        info:
-                          "group toast-info group-[.toaster]:border-info/30 [&_[data-icon]]:text-info",
-                        loading: "group toast-loading",
+                          "!border-border !bg-secondary !text-muted-foreground hover:!bg-accent hover:!text-foreground",
+                        // The icon carries the type; the surface stays neutral.
+                        success: "[&_[data-icon]]:text-success",
+                        error: "[&_[data-icon]]:text-destructive",
+                        warning: "[&_[data-icon]]:text-warning",
+                        info: "[&_[data-icon]]:text-info",
                       },
                     }}
                   />

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   CaretDownIcon,
+  CheckIcon,
   CircleNotchIcon,
   ClockIcon,
   MagicWandIcon,
@@ -21,7 +22,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
-import SpinBorder from "@/components/landing/SpinBorder";
 import styles from "@/components/home/home.module.css";
 
 export const MODES = [
@@ -37,8 +37,9 @@ export const MODES = [
  * the user's recent searches. A small switch in the panel turns AI
  * suggestions off; that choice is remembered in this browser. History stays.
  * "/" focuses the bar, arrow keys move through the panel, Esc closes it.
+ * `children` (the filters) share the bar's surface, under a hairline.
  */
-export default function SearchBar({ query, setQuery, onSearch, loading, mode, setMode, autoFocus = false }) {
+export default function SearchBar({ query, setQuery, onSearch, loading, hasResults = false, mode, setMode, autoFocus = false, children }) {
   const { user } = useAuth();
   const [suggestOff, setSuggestOff] = useStoredChoice("sefgh.searchSuggestions");
   const suggestionsOn = suggestOff !== "off";
@@ -51,6 +52,19 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
   const [enhancing, setEnhancing] = useState(false);
   const wrapper = useRef(null);
   const input = useRef(null);
+
+  // Results on their way, or restored, close the panel however they came: the
+  // box, a filter or a shared /search?q= link, whose autofocus had left it
+  // open over them.
+  const stage = loading ? "loading" : hasResults ? "results" : "empty";
+  const [seenStage, setSeenStage] = useState(stage);
+  if (stage !== seenStage) {
+    setSeenStage(stage);
+    if (stage !== "empty") {
+      setOpen(false);
+      setActive(-1);
+    }
+  }
 
   // "/" focuses the bar unless the user is typing somewhere else.
   useEffect(() => {
@@ -157,6 +171,9 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
 
   const onKeyDown = (e) => {
     if (e.key === "Escape") {
+      // In a search field the browser also clears the text on Escape, and that
+      // change reopened the panel. The first Escape only closes it.
+      if (panelVisible) e.preventDefault();
       setOpen(false);
       setActive(-1);
       return;
@@ -175,11 +192,11 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
   };
 
   const currentMode = MODES.find((m) => m.value === mode) || MODES[0];
-  const panelVisible = open && (items.length > 0 || suggestionsOn === false || user);
+  const panelVisible = open && (items.length > 0 || suggestionsOn === false || Boolean(user));
 
   return (
-    <div ref={wrapper} className="relative">
-      <SpinBorder radius={12}>
+    <div ref={wrapper} className={`${styles.searchBox} relative z-20`}>
+      <div className="relative">
         <form
           role="search"
           onSubmit={(e) => {
@@ -188,9 +205,9 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
             setActive(-1);
             onSearch(query);
           }}
-          className="relative flex h-14 items-center gap-2.5 rounded-[var(--l-radius)] bg-[var(--l-surface)] pl-4 pr-2 sm:pl-5"
+          className="flex h-14 items-center gap-1.5 pl-4 pr-2 sm:gap-2 sm:pl-5"
         >
-          <MagnifyingGlassIcon className="h-5 w-5 shrink-0 text-[var(--l-muted)]" aria-hidden="true" />
+          <MagnifyingGlassIcon className="mr-1 h-5 w-5 shrink-0 text-[var(--l-quiet)]" aria-hidden="true" />
           <input
             ref={input}
             type="search"
@@ -211,7 +228,7 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
             aria-label="Describe the project you're looking for"
             placeholder="Describe the project you're looking for…"
             disabled={loading}
-            className={`h-full min-w-0 flex-1 bg-transparent text-[15px] text-[var(--l-ink)] outline-none placeholder:text-[var(--l-muted)] disabled:opacity-60 ${styles.mono}`}
+            className={`h-full min-w-0 flex-1 bg-transparent text-[15px] [&::-webkit-search-cancel-button]:hidden text-[var(--l-ink)] outline-none placeholder:text-[var(--l-quiet)] disabled:text-[var(--l-muted)] ${styles.mono}`}
           />
           {query && (
             <button
@@ -221,7 +238,7 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
                 input.current?.focus();
               }}
               aria-label="Clear"
-              className={`grid h-8 w-8 shrink-0 place-items-center rounded-md text-[var(--l-muted)] hover:text-[var(--l-ink)] ${styles.focusRing}`}
+              className="ui-icon-btn"
             >
               <XIcon className="h-4 w-4" />
             </button>
@@ -232,23 +249,27 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
             disabled={enhancing || loading}
             aria-label="Enhance query with AI"
             title="Enhance query with AI"
-            className={`hidden h-8 w-8 shrink-0 place-items-center rounded-md text-[var(--l-muted)] hover:text-[var(--l-purple)] disabled:opacity-50 sm:grid ${styles.focusRing}`}
+            className="ui-icon-btn hidden sm:grid"
           >
             {enhancing ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <MagicWandIcon className="h-4 w-4" />}
           </button>
           <DropdownMenu>
             <DropdownMenuTrigger
-              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--l-radius-sm)] border border-[var(--l-line)] bg-[var(--l-bg-deep)] px-2.5 text-xs text-[var(--l-ink)] hover:border-[var(--l-muted)] ${styles.mono} ${styles.focusRing}`}
+              className={`ui-chip shrink-0 border-transparent bg-[var(--l-hover)] px-2.5 text-xs hover:bg-[var(--l-selected)] ${styles.mono}`}
               aria-label={`Search mode: ${currentMode.label}`}
             >
-              <SparkleIcon className="h-3.5 w-3.5 text-[var(--l-green)]" aria-hidden="true" />
+              <SparkleIcon className="h-3.5 w-3.5 text-[var(--l-purple)]" aria-hidden="true" />
               <span className="hidden sm:inline">{currentMode.label}</span>
-              <CaretDownIcon className="h-3 w-3 text-[var(--l-muted)]" aria-hidden="true" />
+              <CaretDownIcon className="h-3 w-3 text-[var(--l-quiet)]" aria-hidden="true" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="dark">
               {MODES.map((m) => (
-                <DropdownMenuItem key={m.value} onSelect={() => setMode(m.value)} className="flex justify-between gap-6">
-                  <span className={m.value === mode ? "font-semibold" : ""}>{m.label}</span>
+                <DropdownMenuItem key={m.value} onSelect={() => setMode(m.value)} className="flex min-w-[176px] justify-between gap-6">
+                  <span className="flex items-center gap-2">
+                    <CheckIcon className={`text-primary ${m.value === mode ? "" : "invisible"}`} aria-hidden="true" />
+                    <span className={m.value === mode ? "font-medium" : ""}>{m.label}</span>
+                    {m.value === mode && <span className="sr-only">(selected)</span>}
+                  </span>
                   <span className="text-xs text-muted-foreground">{m.note}</span>
                 </DropdownMenuItem>
               ))}
@@ -257,19 +278,19 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
           <button
             type="submit"
             disabled={loading}
-            className={`inline-flex h-[38px] shrink-0 items-center gap-1.5 rounded-[var(--l-radius-sm)] border border-white/10 bg-[var(--l-accent)] px-3.5 text-sm font-semibold text-white hover:bg-[var(--l-accent-hover)] disabled:opacity-60 ${styles.focusRing}`}
+            aria-busy={loading}
+            className="ui-btn ui-btn-primary shrink-0"
           >
             {loading && <CircleNotchIcon className="h-4 w-4 animate-spin" aria-hidden="true" />}
             Search
           </button>
         </form>
-      </SpinBorder>
 
       {panelVisible && (
         <div
           id="search-panel"
           role="listbox"
-          className={`absolute inset-x-0 top-full z-40 mt-2 p-2 shadow-[0_24px_60px_-20px_#000] ${styles.card}`}
+          className={`absolute inset-x-0 top-full z-40 mt-2 rounded-[14px] border border-[var(--l-line)] bg-[var(--l-raised)] p-2 shadow-float`}
         >
           <div className="flex items-center px-2.5 py-2">
             <span className={styles.eyebrow}>AI suggestions</span>
@@ -280,7 +301,7 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
                 checked={suggestionsOn}
                 onCheckedChange={(on) => setSuggestOff(on ? "on" : "off")}
                 aria-label="AI suggestions"
-                className="h-4 w-7 data-[state=checked]:bg-[var(--l-accent)] [&>span]:h-3 [&>span]:w-3 [&>span]:data-[state=checked]:translate-x-3"
+                className="h-4 w-7 [&>span]:h-3 [&>span]:w-3 [&>span]:data-[state=checked]:translate-x-3"
               />
             </label>
           </div>
@@ -294,7 +315,7 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
           {items.map((it, i) => (
             <div key={`${it.kind}-${it.text}`}>
               {it.kind === "history" && (i === 0 || items[i - 1].kind !== "history") && (
-                <p className={`px-2.5 pb-1.5 pt-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-muted)] ${styles.mono}`}>Recent</p>
+                <p className={`px-2.5 pb-1.5 pt-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-quiet)] ${styles.mono}`}>Recent</p>
               )}
               <button
                 id={`search-opt-${i}`}
@@ -303,7 +324,7 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
                 aria-selected={active === i}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => run(it.text)}
-                className={`flex w-full items-center gap-2.5 rounded-[var(--l-radius-sm)] px-2.5 py-2.5 text-left text-sm ${styles.mono} ${active === i ? "bg-[rgba(56,139,253,0.1)] text-[var(--l-ink)]" : it.kind === "history" ? "text-[var(--l-muted)]" : ""}`}
+                className={`flex w-full items-center gap-2.5 rounded-[var(--l-radius-xs)] px-2.5 py-2.5 text-left text-sm ${styles.mono} ${active === i ? "bg-[var(--l-selected)] text-[var(--l-ink)]" : it.kind === "history" ? "text-[var(--l-muted)]" : ""}`}
               >
                 {it.kind === "ai" ? <SparkleIcon className="h-3.5 w-3.5 shrink-0 text-[var(--l-purple)]" aria-hidden="true" /> : <ClockIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                 <span className="truncate">{it.text}</span>
@@ -313,6 +334,8 @@ export default function SearchBar({ query, setQuery, onSearch, loading, mode, se
           ))}
         </div>
       )}
+      </div>
+      {children && <div className="border-t border-[var(--l-line)] p-2.5">{children}</div>}
     </div>
   );
 }

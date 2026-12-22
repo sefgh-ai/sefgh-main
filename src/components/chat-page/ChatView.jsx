@@ -23,6 +23,7 @@ import ChatComposer from "./ChatComposer";
 import FlowFrame from "@/components/home/FlowFrame";
 import ChatPanel from "./ChatPanel";
 import home from "@/components/home/home.module.css";
+import styles from "./chat.module.css";
 
 /**
  * AI Chat (/chat, CHAT-001) on the owner's picks: the desktop-app sidebar
@@ -201,10 +202,10 @@ export default function ChatView({ fontClassName = "" }) {
         </Sheet>
       )}
 
-      <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--l-line)] px-4">
+      <main className={`${styles.main} flex min-w-0 flex-1 flex-col`}>
+        <header className="flex h-14 shrink-0 items-center gap-2.5 border-b border-[var(--l-line)] bg-[var(--l-bg)] px-4">
           {isMobile && (
-            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open chats" className={`grid h-9 w-9 place-items-center rounded-[var(--l-radius-sm)] text-[var(--l-muted)] ${home.focusRing}`}>
+            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open chats" className="ui-icon-btn">
               <ListIcon className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
@@ -214,7 +215,7 @@ export default function ChatView({ fontClassName = "" }) {
               <button
                 type="button"
                 onClick={() => setShareOpen(true)}
-                className={`ml-auto inline-flex h-8 items-center gap-1.5 rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-3 text-[13px] hover:border-[var(--l-muted)] ${home.focusRing}`}
+                className="ui-btn ui-btn-secondary ui-btn-sm ml-auto shrink-0"
               >
                 <ShareNetworkIcon className="h-4 w-4" aria-hidden="true" /> Share
               </button>
@@ -224,17 +225,20 @@ export default function ChatView({ fontClassName = "" }) {
         </header>
 
         {!isReady || loading ? (
-          <div className="mx-auto w-full max-w-[760px] px-4 pt-16" aria-busy="true">
-            <div className={`${home.card} h-40 animate-pulse`} />
+          <div className={`${styles.column} min-h-0 flex-1 pt-10`} aria-busy="true">
+            <div className="ui-skeleton h-11 w-3/5" />
+            <div className="ui-skeleton mt-10 h-4 w-full" />
+            <div className="ui-skeleton mt-3 h-4 w-11/12" />
+            <div className="ui-skeleton mt-3 h-4 w-2/3" />
           </div>
         ) : empty ? (
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-10">
             <ChatWelcome composer={composer} onStarter={(s) => chat.setInput(s)} />
           </div>
         ) : (
           <>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-8 sm:px-8">
-              <div className="mx-auto w-full max-w-[760px]">
+            <div className={`${styles.scroller} min-h-0 flex-1 overflow-y-auto`}>
+              <div className={`${styles.column} min-h-full pt-8`}>
                 <ChatMessages
                   messages={chat.messages}
                   isSending={chat.isSending}
@@ -254,10 +258,10 @@ export default function ChatView({ fontClassName = "" }) {
                 />
               </div>
             </div>
-            <div className="shrink-0 px-4 pb-4 pt-2 sm:px-8">
-              <div className="mx-auto w-full max-w-[760px]">
+            <div className={styles.dock}>
+              <div className={`${styles.column} pb-4 pt-2`}>
                 {composer}
-                <p className={`mt-2 text-center text-[11px] text-[var(--l-muted)] ${home.mono}`}>Scout can be wrong. Check a repository before you depend on it.</p>
+                <p className={`mt-2 text-center text-[11px] text-[var(--l-quiet)] ${home.mono}`}>Scout can be wrong. Check a repository before you depend on it.</p>
               </div>
             </div>
           </>

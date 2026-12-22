@@ -77,21 +77,22 @@ export const BRAND_LOGOS = [
 ];
 
 /**
- * The Commit colours, the same values as the landing page's tokens
- * (src/components/landing/landing.module.css); the contract test checks that
- * they stay in step.
+ * The matte palette (MATTE-002). Each page token is an alias in
+ * src/components/landing/landing.module.css of a value in src/app/globals.css;
+ * the contract test follows the alias and checks that the hex stays in step.
  */
 export const BRAND_COLORS = [
-  { name: "Background", token: "--l-bg", hex: "#0d1117", use: "Page background" },
-  { name: "Deep background", token: "--l-bg-deep", hex: "#010409", use: "Code, table heads, inset areas" },
-  { name: "Surface", token: "--l-surface", hex: "#151b23", use: "Cards and menus" },
-  { name: "Line", token: "--l-line", hex: "#30363d", use: "Borders and dividers" },
-  { name: "Ink", token: "--l-ink", hex: "#e6edf3", use: "Headings and main text" },
-  { name: "Muted", token: "--l-muted", hex: "#9198a1", use: "Secondary text" },
-  { name: "Action green", token: "--l-accent", hex: "#238636", use: "Primary buttons" },
-  { name: "Green", token: "--l-green", hex: "#3fb950", use: "The mark, current items, success" },
-  { name: "Blue", token: "--l-blue", hex: "#58a6ff", use: "Links" },
-  { name: "Purple", token: "--l-purple", hex: "#a371f7", use: "Occasional highlights" },
+  { name: "Background", token: "--l-bg", hex: "#080809", use: "Page background, top bar and side rail" },
+  { name: "Deepest black", token: "--l-bg-deep", hex: "#030304", use: "Code, table heads, inset areas" },
+  { name: "Surface", token: "--l-surface", hex: "#101011", use: "Cards, lists and tables" },
+  { name: "Raised surface", token: "--l-raised", hex: "#171719", use: "Menus, tooltips and dialogs" },
+  { name: "Line", token: "--l-line", hex: "#292a2c", use: "Dividers and card edges" },
+  { name: "Ink", token: "--l-ink", hex: "#f1f1f0", use: "Headings and main text" },
+  { name: "Text", token: "--l-muted", hex: "#b4b5b8", use: "Secondary text" },
+  { name: "Botanical green", token: "--l-accent", hex: "#3e745a", use: "Primary buttons" },
+  { name: "Sage", token: "--l-green", hex: "#82b69a", use: "Current items and success" },
+  { name: "Quiet blue", token: "--l-blue", hex: "#a5b7cb", use: "Links" },
+  { name: "Lilac", token: "--l-purple", hex: "#cdc7e2", use: "Occasional emphasis" },
 ];
 
 /** The Commit fonts (src/lib/fonts/commit). */

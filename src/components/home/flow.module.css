@@ -1,6 +1,5 @@
 .frame {
   isolation: isolate;
-  --l-muted: #c6c6d9;
 }
 
 .backdrop {

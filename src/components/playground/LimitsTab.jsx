@@ -11,6 +11,28 @@ import { FloppyDiskIcon } from '@phosphor-icons/react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 
+// Sage in range, amber from 70%, red from 90%. The figures say the same thing,
+// so the colour is never the only signal.
+function UsageMeter({ label, current, limit, percentage }) {
+  const [fill, text] =
+    percentage >= 90 ? ['bg-destructive-text', 'text-destructive']
+      : percentage >= 70 ? ['bg-warning', 'text-warning']
+      : ['bg-success', 'text-foreground'];
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium">{label}</span>
+        <span className={`text-sm font-semibold tabular-nums ${text}`}>
+          {current} / {limit}
+        </span>
+      </div>
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-accent">
+        <div className={`h-full rounded-full transition-[width] duration-150 ${fill}`} style={{ width: `${percentage}%` }} />
+      </div>
+    </div>
+  );
+}
+
 export default function LimitsTab({ userId }) {
   const [limits, setLimits] = useState({
     rate_limit_per_minute: 60,
@@ -134,14 +156,8 @@ export default function LimitsTab({ userId }) {
     return Math.min((current / limit) * 100, 100);
   };
 
-  const getUsageColor = (percentage) => {
-    if (percentage >= 90) return 'text-[#f85149]';
-    if (percentage >= 70) return 'text-[#d29922]';
-    return 'text-[#3fb950]';
-  };
-
   if (loading) {
-    return <div className="text-center py-8">Loading limits...</div>;
+    return <div className="py-8 text-center text-sm text-muted-foreground">Loading limits...</div>;
   }
 
   return (
@@ -149,82 +165,27 @@ export default function LimitsTab({ userId }) {
       {/* Current Usage Overview */}
       <Card>
         <CardHeader>
-          <CardTitle>Current Usage</CardTitle>
+          <CardTitle className="text-lg">Current Usage</CardTitle>
           <CardDescription>Real-time API usage against your limits</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-              <Label>Per Minute</Label>
-              <span className={`font-semibold ${getUsageColor(getUsagePercentage(currentUsage.minute, limits.rate_limit_per_minute))}`}>
-                {currentUsage.minute} / {limits.rate_limit_per_minute}
-              </span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div
-                className={`h-2 rounded-full transition-all ${
-                  getUsagePercentage(currentUsage.minute, limits.rate_limit_per_minute) >= 90
-                    ? 'bg-[#f85149]'
-                    : getUsagePercentage(currentUsage.minute, limits.rate_limit_per_minute) >= 70
-                    ? 'bg-[#d29922]'
-                    : 'bg-[#3fb950]'
-                }`}
-                style={{ width: `${getUsagePercentage(currentUsage.minute, limits.rate_limit_per_minute)}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-              <Label>Per Hour</Label>
-              <span className={`font-semibold ${getUsageColor(getUsagePercentage(currentUsage.hour, limits.rate_limit_per_hour))}`}>
-                {currentUsage.hour} / {limits.rate_limit_per_hour}
-              </span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div
-                className={`h-2 rounded-full transition-all ${
-                  getUsagePercentage(currentUsage.hour, limits.rate_limit_per_hour) >= 90
-                    ? 'bg-[#f85149]'
-                    : getUsagePercentage(currentUsage.hour, limits.rate_limit_per_hour) >= 70
-                    ? 'bg-[#d29922]'
-                    : 'bg-[#3fb950]'
-                }`}
-                style={{ width: `${getUsagePercentage(currentUsage.hour, limits.rate_limit_per_hour)}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-              <Label>Per Day</Label>
-              <span className={`font-semibold ${getUsageColor(getUsagePercentage(currentUsage.day, limits.rate_limit_per_day))}`}>
-                {currentUsage.day} / {limits.rate_limit_per_day}
-              </span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div
-                className={`h-2 rounded-full transition-all ${
-                  getUsagePercentage(currentUsage.day, limits.rate_limit_per_day) >= 90
-                    ? 'bg-[#f85149]'
-                    : getUsagePercentage(currentUsage.day, limits.rate_limit_per_day) >= 70
-                    ? 'bg-[#d29922]'
-                    : 'bg-[#3fb950]'
-                }`}
-                style={{ width: `${getUsagePercentage(currentUsage.day, limits.rate_limit_per_day)}%` }}
-              />
-            </div>
-          </div>
+        <CardContent className="space-y-4 pt-6">
+          {[
+            ['Per Minute', currentUsage.minute, limits.rate_limit_per_minute],
+            ['Per Hour', currentUsage.hour, limits.rate_limit_per_hour],
+            ['Per Day', currentUsage.day, limits.rate_limit_per_day],
+          ].map(([label, current, limit]) => (
+            <UsageMeter key={label} label={label} current={current} limit={limit} percentage={getUsagePercentage(current, limit)} />
+          ))}
         </CardContent>
       </Card>
 
       {/* Rate Limits Configuration */}
       <Card>
         <CardHeader>
-          <CardTitle>Rate Limits</CardTitle>
+          <CardTitle className="text-lg">Rate Limits</CardTitle>
           <CardDescription>Configure API request limits</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-6">
           <div className="grid gap-4 md:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="perMinute">Requests per Minute</Label>
@@ -271,44 +232,47 @@ export default function LimitsTab({ userId }) {
       {/* Security Settings */}
       <Card>
         <CardHeader>
-          <CardTitle>Security Settings</CardTitle>
+          <CardTitle className="text-lg">Security Settings</CardTitle>
           <CardDescription>Configure API security options</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex items-center justify-between">
+        <CardContent className="space-y-6 pt-6">
+          <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <Label>Enable Rate Limiting</Label>
+              <Label htmlFor="limit-rate">Enable Rate Limiting</Label>
               <p className="text-sm text-muted-foreground">
                 Enforce rate limits on API requests
               </p>
             </div>
             <Switch
+              id="limit-rate"
               checked={limits.enable_rate_limiting}
               onCheckedChange={(checked) => setLimits({ ...limits, enable_rate_limiting: checked })}
             />
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <Label>Enable CORS</Label>
+              <Label htmlFor="limit-cors">Enable CORS</Label>
               <p className="text-sm text-muted-foreground">
                 Allow cross-origin requests
               </p>
             </div>
             <Switch
+              id="limit-cors"
               checked={limits.enable_cors}
               onCheckedChange={(checked) => setLimits({ ...limits, enable_cors: checked })}
             />
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <Label>IP Whitelist</Label>
+              <Label htmlFor="limit-ip">IP Whitelist</Label>
               <p className="text-sm text-muted-foreground">
                 Restrict API access to specific IP addresses
               </p>
             </div>
             <Switch
+              id="limit-ip"
               checked={limits.enable_ip_whitelist}
               onCheckedChange={(checked) => setLimits({ ...limits, enable_ip_whitelist: checked })}
             />
@@ -318,12 +282,13 @@ export default function LimitsTab({ userId }) {
             <div className="space-y-4 pt-4 border-t">
               <div className="flex gap-2">
                 <Input
+                  aria-label="IP address"
                   placeholder="Enter IP address (e.g., 192.168.1.1)"
                   value={newIp}
                   onChange={(e) => setNewIp(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && addIpAddress()}
                 />
-                <Button onClick={addIpAddress}>Add</Button>
+                <Button variant="secondary" onClick={addIpAddress}>Add</Button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {ipWhitelist.map((ip) => (
@@ -331,7 +296,8 @@ export default function LimitsTab({ userId }) {
                     {ip}
                     <button
                       onClick={() => removeIpAddress(ip)}
-                      className="ml-2 text-muted-foreground hover:text-foreground"
+                      aria-label={`Remove ${ip}`}
+                      className="-mr-1.5 ml-1 grid h-6 w-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     >
                       ×
                     </button>
@@ -347,8 +313,8 @@ export default function LimitsTab({ userId }) {
       </Card>
 
       <div className="flex justify-end">
-        <Button onClick={saveLimits} disabled={saving} size="lg">
-          <FloppyDiskIcon className="h-4 w-4 mr-2" />
+        <Button onClick={saveLimits} disabled={saving} aria-busy={saving} size="lg">
+          <FloppyDiskIcon className="h-4 w-4" aria-hidden="true" />
           {saving ? 'Saving...' : 'Save Configuration'}
         </Button>
       </div>

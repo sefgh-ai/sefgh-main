@@ -138,12 +138,12 @@ export default function UpdatePasswordPage() {
             </div>
 
             {error && (
-              <p role="alert" className="text-sm text-destructive-foreground bg-destructive/90 rounded-md px-3 py-2">
+              <p role="alert" className="text-sm rounded-md bg-destructive/10 px-3 py-2 text-destructive">
                 {error}
               </p>
             )}
 
-            <Button type="submit" className="w-full" disabled={saving}>
+            <Button type="submit" className="w-full" disabled={saving} aria-busy={saving}>
               {saving ? "Saving…" : "Update password"}
             </Button>
           </form>

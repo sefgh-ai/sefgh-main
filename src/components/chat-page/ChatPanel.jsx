@@ -12,7 +12,7 @@ import styles from "./chat.module.css";
  */
 export default function ChatPanel({ open, code, codeKey, language, onCodeChange, onClose }) {
   return (
-    <aside className={`${styles.panel} ${open ? `${styles.panelOpen} border-l border-[var(--l-line)]` : ""} bg-[var(--l-surface)]`} aria-label="Canvas" aria-hidden={!open} inert={!open}>
+    <aside className={`${styles.panel} ${open ? `${styles.panelOpen} border-l border-[var(--l-line)]` : ""} bg-[var(--l-bg)]`} aria-label="Canvas" aria-hidden={!open} inert={!open}>
       <div className={`${styles.panelInner} flex flex-col`}>
         <div className="min-h-0 flex-1">
           {code !== null && <Canvas key={codeKey} content={code} onChange={onCodeChange} onClose={onClose} initialLanguage={language} />}

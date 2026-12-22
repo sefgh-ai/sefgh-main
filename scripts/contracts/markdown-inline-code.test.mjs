@@ -9,7 +9,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { isInlineCode } from '../../src/lib/markdown/inline-code.js';
+import rehypeHighlight from 'rehype-highlight';
+import { isInlineCode, textOf } from '../../src/lib/markdown/inline-code.js';
 
 function kinds(markdown) {
   const seen = [];
@@ -26,6 +27,19 @@ test('inline spans are inline; fenced and indented blocks are blocks', () => {
   assert.deepEqual(kinds('```go\nfunc main() {}\n```'), ['block']);
   assert.deepEqual(kinds('Text\n\n    indented code\n'), ['block']);
   assert.deepEqual(kinds('A `b` and `c`.\n\n```sh\nrun\n```'), ['inline', 'inline', 'block']);
+});
+
+test('R-302: Copy and Open in Canvas get the code, not the highlighter\'s elements', () => {
+  const code = 'const a = 1;\nreturn <Board id="x" />;\n';
+  let source, children;
+  renderToStaticMarkup(createElement(ReactMarkdown, {
+    rehypePlugins: [rehypeHighlight],
+    components: { code: (props) => { source = textOf(props.node); children = props.children; return null; } },
+  }, '```jsx\n' + code + '```'));
+  assert.match(String(children), /\[object Object\]/, 'highlighted children cannot be stringified');
+  assert.equal(source, code);
+  const src = readFileSync(new URL('../../src/components/MarkdownRenderer.jsx', import.meta.url), 'utf8');
+  assert.match(src, /source=\{textOf\(node\)\}/);
 });
 
 test('an explicit inline prop still wins, and MarkdownRenderer uses the rule', () => {

@@ -7,12 +7,9 @@ import { useStoredChoice } from "@/hooks/home/useStoredChoice";
 import { fetchWithSession } from "@/lib/supabase/session-fetch";
 import { computeUsageStats, formatDate as formatDay, groupByWeeks, normalizeUsageDays, usageDaysFromActivity } from "@/lib/usageStats";
 import { formatNumber } from "@/lib/utils/formatters";
+import { HEAT } from "@/lib/heat";
 import { activityLevel } from "@/lib/profile/profile-view";
 import styles from "@/components/home/home.module.css";
-
-// Level 0 is lighter than GitHub's #161b22, which vanished on the card
-// surface (#151b23) and hid the shape of the year.
-const LEVELS = ["#232a34", "#0e4429", "#006d32", "#26a641", "#39d353"];
 
 // The signed-in user's activity for the last 12 months, from GET /api/activity
 // (as UsageContributionsCard reads it; that card goes with the old UI).
@@ -36,9 +33,9 @@ function useActivity() {
 
 function Stat({ value, label, accent = false }) {
   return (
-    <div className="rounded-[var(--l-radius-sm)] border border-[var(--l-line)] bg-[var(--l-bg-deep)] px-4 py-3.5">
+    <div className="rounded-[var(--l-radius-sm)] bg-[var(--l-bg-deep)] px-4 py-3.5">
       <b className={`block text-xl font-bold tracking-[-0.03em] sm:text-[26px] ${styles.display} ${accent ? "text-[var(--l-green)]" : ""}`}>{value}</b>
-      <span className={`mt-2 block text-xs text-[var(--l-muted)] ${styles.mono}`}>{label}</span>
+      <span className={`mt-2 block text-xs text-[var(--l-quiet)] ${styles.mono}`}>{label}</span>
     </div>
   );
 }
@@ -83,7 +80,7 @@ export default function ProfileActivity() {
     <section className={`${styles.card} p-5 sm:p-6`} aria-labelledby="profile-activity">
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <h2 id="profile-activity" className={`text-base font-bold sm:text-lg ${styles.display}`}>
-          <span className="text-[var(--l-green)]">{formatNumber(stats.totalCount)}</span> {stats.totalCount === 1 ? "search" : "searches"} in the last 12 months
+          {formatNumber(stats.totalCount)} {stats.totalCount === 1 ? "search" : "searches"} in the last 12 months
         </h2>
         <div className={`${styles.tabs} ml-auto`} role="tablist" aria-label="Chart view">
           {["2d", "3d"].map((v) => (
@@ -119,7 +116,7 @@ export default function ProfileActivity() {
                   key={`${w}-${d}`}
                   title={day.date ? `${day.count} on ${formatDay(day.date instanceof Date ? day.date : new Date(day.date))}` : undefined}
                   className="block h-[11px] w-[11px] rounded-[2px]"
-                  style={{ background: LEVELS[activityLevel(day.count, maxCount)] }}
+                  style={{ background: HEAT[activityLevel(day.count, maxCount)] }}
                 />
               ))
             )}
@@ -129,12 +126,12 @@ export default function ProfileActivity() {
 
       <div className={`mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--l-muted)] ${styles.mono}`}>
         <span className="flex items-center gap-1.5">
-          <FlameIcon className="h-3.5 w-3.5 text-[var(--l-green)]" aria-hidden="true" />
+          <FlameIcon className="h-3.5 w-3.5" aria-hidden="true" />
           {plural(stats.activeDays, "active day", "active days")} of {stats.totalDays}
         </span>
         <span className="flex items-center gap-1" aria-hidden="true">
           Less
-          {LEVELS.map((c) => (
+          {HEAT.map((c) => (
             <i key={c} className="inline-block h-[11px] w-[11px] rounded-[2px]" style={{ background: c }} />
           ))}
           More

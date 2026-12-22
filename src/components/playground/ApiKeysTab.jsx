@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { createClient } from '@/lib/supabase/client';
 import { CopyIcon, PlusIcon, TrashIcon, EyeIcon, EyeSlashIcon, CheckCircleIcon, KeyIcon } from '@phosphor-icons/react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -126,33 +125,33 @@ export default function ApiKeysTab({ userId }) {
   };
 
   if (loading) {
-    return <div className="text-center py-8">Loading API keys...</div>;
+    return <div className="py-8 text-center text-sm text-muted-foreground">Loading API keys...</div>;
   }
 
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Your API Keys</CardTitle>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1.5">
+              <CardTitle className="text-lg">Your API Keys</CardTitle>
               <CardDescription>
                 Manage your API keys to authenticate requests
               </CardDescription>
             </div>
             {!showCreateForm && (
               <Button onClick={() => setShowCreateForm(true)}>
-                <PlusIcon className="h-4 w-4 mr-2" />
+                <PlusIcon className="h-4 w-4" aria-hidden="true" />
                 Create New Key
               </Button>
             )}
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           {showCreateForm && (
-            <Card className="mb-6 border-2 border-primary/20">
-              <CardHeader>
-                <CardTitle className="text-lg">Create New API Key</CardTitle>
+            <Card className="mb-6 bg-background">
+              <CardHeader className="border-b-0 pb-4">
+                <CardTitle className="text-base">Create New API Key</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
@@ -180,31 +179,33 @@ export default function ApiKeysTab({ userId }) {
             </Card>
           )}
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {apiKeys.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
-                <KeyIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <KeyIcon className="mx-auto mb-4 h-8 w-8 text-quiet" aria-hidden="true" />
                 <p>No API keys yet. Create your first key to get started.</p>
               </div>
             ) : (
               apiKeys.map((key) => (
-                <Card key={key.id} className="border-l-4 border-l-primary/50">
-                  <CardContent className="pt-6">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <h3 className="font-semibold">{key.name}</h3>
-                          <Badge variant={key.is_active ? 'default' : 'secondary'}>
+                <Card key={key.id} className="rounded-lg bg-background">
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex flex-wrap items-center gap-2">
+                          <h3 className="min-w-0 break-words font-semibold">{key.name}</h3>
+                          <span className="ui-status" data-tone={key.is_active ? 'good' : undefined}>
                             {key.is_active ? 'Active' : 'Inactive'}
-                          </Badge>
+                          </span>
                         </div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <code className="text-sm bg-muted px-3 py-1 rounded font-mono">
+                        <div className="mb-2 flex items-center gap-1">
+                          <code className="mr-1 min-w-0 break-all rounded-md bg-muted px-3 py-1 font-mono text-sm">
                             {visibleKeys[key.id] ? key.key : maskKey(key.key)}
                           </code>
                           <Button
                             variant="ghost"
                             size="sm"
+                            className="shrink-0"
+                            aria-label={visibleKeys[key.id] ? `Hide ${key.name}` : `Show ${key.name}`}
                             onClick={() => toggleKeyVisibility(key.id)}
                           >
                             {visibleKeys[key.id] ? (
@@ -216,22 +217,24 @@ export default function ApiKeysTab({ userId }) {
                           <Button
                             variant="ghost"
                             size="sm"
+                            className="shrink-0"
+                            aria-label={copiedKey === key.id ? `Copied ${key.name}` : `Copy ${key.name}`}
                             onClick={() => copyToClipboard(key.key, key.id)}
                           >
                             {copiedKey === key.id ? (
-                              <CheckCircleIcon className="h-4 w-4 text-[#3fb950]" />
+                              <CheckCircleIcon className="h-4 w-4 text-success" />
                             ) : (
                               <CopyIcon className="h-4 w-4" />
                             )}
                           </Button>
                         </div>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-quiet">
                           Created {new Date(key.created_at).toLocaleDateString("en-IN")}
                         </p>
                       </div>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="sm" className="text-destructive">
+                          <Button variant="ghost" size="sm" className="shrink-0 text-destructive hover:bg-destructive/10" aria-label={`Delete ${key.name}`}>
                             <TrashIcon className="h-4 w-4" />
                           </Button>
                         </AlertDialogTrigger>
@@ -245,7 +248,7 @@ export default function ApiKeysTab({ userId }) {
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => deleteApiKey(key.id)}>
+                            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive-hover" onClick={() => deleteApiKey(key.id)}>
                               Delete
                             </AlertDialogAction>
                           </AlertDialogFooter>

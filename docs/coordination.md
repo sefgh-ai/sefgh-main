@@ -109,6 +109,28 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 - **Active writer:** none
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
 
+## Handoff: MATTE-002 premium matte UI (Claude Code, 2026-12-22)
+
+Status: Implementation complete. On 2026-12-22 the owner approved committing it and opening a pull request into `redesign/integration`. **Merging and deploying are not approved**; that includes the Git Agent. No independent code review ran. Never target `main`.
+
+Checkout `D:/SEFGH/sefgh-ui-flow`, branch `codex/flow-repo-navigation`, base `d0f06f1` (`origin/main`). Two commits: Codex's FLOW-001 and FLOW-002 as they were handed over, then MATTE-002. The branch starts from `main`, which is 26 commits ahead of `redesign/integration`, so the pull request also brings those in, as the integration rules expect. Pushing any branch other than `redesign/integration` makes Vercel build previews; production is not affected.
+
+**What changed.** One matte palette and control set for every page: `docs/design-system.md` has the values and rules. Tokens and `ui-*` classes in `src/app/globals.css`, aliases in `landing.module.css`, `tailwind.config.mjs`, `src/components/ui/*`, then every page under `src/components`. The Grain Glow shader (`GrainGlow.jsx`, `flow.module.css`) is unchanged. Text on the shader uses `.over`. New shared files: `RepoTile.jsx`, `OnboardingParts.jsx`, `syntax.css`, `src/lib/heat.js`, `src/lib/lang-colors.js`. Removed as unused: `landing/SpinBorder.jsx`, `landing/useMagnetic.js`. No API, contract fixture, database or Go change.
+
+**Behaviour changes, all small.** Search shows filters in the search panel, hides the query time on phones, and closes its suggestions over results (R-303, R-304). Copy and Open in Canvas pass real code (R-302). Trending's age and refresh are one control. `/submissions` no longer shows the floating navigation. Two 404 links corrected. Bugs R-302 to R-312 are in `docs/bug-register.md`; R-307 needs an owner decision, R-308 to R-311 are open.
+
+**Checks (Claude Code, this machine, final source).** `git diff --check` 0; `npm run lint` 0; `npm run test:contracts` 867/867; `npm run build` passes. Browser, local production build, Chrome: 86 page states, 163 captures at 1440, 1280, 768 and 390 with no failed page and no sideways page scroll; computed contrast failures 72 before, 0 after; text on the live shader at least 6.4:1 at three widths; 11 of 11 interaction checks (new-tab navigation with query, filter, results and scroll kept; no automatic preview or canvas; clipboard and canvas; menus and Escape; focus ring on the first 30 stops of six pages; reduced motion; 360, 390 and 768 widths). A first run of the captures timed out on 15 pages while three browser suites ran at once; those pages passed when run alone. The last edits (404 links, chart tooltip) were followed by lint, contracts and build, and the tooltip was checked in a browser; the full capture set was not repeated for them.
+
+**New tests.** `css-module-classes.test.mjs` (a CSS-module class that does not exist), palette, contrast and alias checks in `matte-surfaces.test.mjs`, one case each in `markdown-inline-code.test.mjs` and `search-pages.test.mjs`. Colour and class assertions updated in `company-pages`, `playground-page`, `settings-page` and `matte-surfaces`.
+
+**Data used.** A local stand-in for Supabase with an invented user, the real Go binary for public GETs, recorded public GitHub responses. No production account, no production data read or written.
+
+**Not verified.** A real signed-in account; real Scout answers; physical phones; Safari and Firefox; screen readers; the video list with two or more videos; frame rate on low-power devices. READMEs with raw HTML still show tags (R-234). The Light theme setting still affects only pages that are not redesigned; light tokens were kept complete but not reviewed page by page.
+
+**Evidence.** `D:/SEFGH/matte-002-review` (outside the repository): five comparison images, `6-recording.mp4`, every 1440 and 390 capture.
+
+**State left.** `.next` is a fresh build with the public Supabase settings and Go at `127.0.0.1:18787`. No QA server is running. Writer released: yes. Next: owner reviews the pull request; then, only on approval, merge it with a merge commit (`--no-ff`, never squash) into `redesign/integration`.
+
 ## Handoff: FLOW-002 Grain Glow (Codex, 2026-12-22)
 
 Status: Local implementation complete. Writer released by Codex. Owner review pending.

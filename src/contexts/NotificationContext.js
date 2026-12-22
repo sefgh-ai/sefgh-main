@@ -25,10 +25,10 @@ const notificationIcons = {
 
 // Color mapping for notification types
 const notificationColors = {
-  success: "text-emerald-500",
-  warning: "text-yellow-500",
-  error: "text-red-500",
-  info: "text-blue-500",
+  success: "text-success",
+  warning: "text-warning",
+  error: "text-destructive",
+  info: "text-info",
 };
 
 export function NotificationProvider({ children }) {
@@ -72,7 +72,7 @@ export function NotificationProvider({ children }) {
   // Show toast notification for new notifications
   const showNotificationToast = useCallback((notification) => {
     const Icon = notificationIcons[notification.type] || BellIcon;
-    const colorClass = notificationColors[notification.type] || "text-blue-500";
+    const colorClass = notificationColors[notification.type] || "text-info";
 
     toast(notification.title, {
       description: notification.message,

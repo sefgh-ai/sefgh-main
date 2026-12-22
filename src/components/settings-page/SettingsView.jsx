@@ -67,7 +67,7 @@ export default function SettingsView({ fontClassName = "" }) {
   if (!isLoading && !isAuthenticated) return null;
 
   return (
-    <div className={`dark min-h-screen shrink-0 ${home.root} ${consoleStyles.bridge} ${fontClassName}`}>
+    <div className={`dark min-h-screen shrink-0 ${home.root} ${fontClassName}`}>
       <HomeShell user={user} showSearch={false} title="Settings">
         {isLoading ? (
           <div className="mx-auto w-full max-w-[1240px] px-4 pt-7 sm:px-8" aria-busy="true">
@@ -79,7 +79,7 @@ export default function SettingsView({ fontClassName = "" }) {
               aria-label="Settings sections"
               className={`${consoleStyles.sectionNav} hidden border-r border-[var(--l-line)] bg-[var(--l-bg)] px-3.5 py-6 lg:block`}
             >
-              <p className={`px-2.5 pb-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-muted)] ${home.mono}`}>Settings</p>
+              <p className={`px-2.5 pb-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-quiet)] ${home.mono}`}>Settings</p>
               <ul className="flex flex-col gap-0.5">
                 {SETTINGS_SECTIONS.map((s) => {
                   const Icon = ICONS[s.id];
@@ -100,7 +100,7 @@ export default function SettingsView({ fontClassName = "" }) {
               </ul>
             </nav>
 
-            <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-8 md:pb-12 lg:px-10 lg:pt-8">
+            <main className="min-w-0 flex-1 overflow-x-clip px-4 pb-28 pt-5 sm:px-8 md:pb-12 lg:px-10 lg:pt-8">
               {/* The wrapper does the hiding: .sectionStrip sets its own display. */}
               <div className="mb-5 lg:hidden">
                 <nav aria-label="Settings sections" className={consoleStyles.sectionStrip}>
@@ -112,7 +112,7 @@ export default function SettingsView({ fontClassName = "" }) {
                         type="button"
                         onClick={() => open(s.id)}
                         aria-current={s.id === active ? "page" : undefined}
-                        className={`${consoleStyles.chip} ${s.id === active ? consoleStyles.chipOn : ""} ${home.focusRing}`}
+                        className={`ui-chip shrink-0 ${s.id === active ? "ui-chip-on" : ""}`}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                         {s.label}
@@ -122,7 +122,7 @@ export default function SettingsView({ fontClassName = "" }) {
                 </nav>
               </div>
               <div className="max-w-[860px]">
-                <header className="mb-6">
+                <header className={`mb-6 w-fit ${home.over}`}>
                   <h1 className={`text-[28px] font-bold leading-tight tracking-[-0.035em] ${home.display}`}>{section.label}</h1>
                   <p className="mt-2 text-sm text-[var(--l-muted)]">{section.blurb}</p>
                 </header>

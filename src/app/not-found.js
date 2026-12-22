@@ -11,19 +11,20 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { Scout } from "@/components/brand/SefghMark";
+import { SCOUT_PURPLE } from "@/components/landing/palette";
 
 const demoLinks = [
   {
     title: "Documentation",
     subtitle: "Dive in to learn all about our project",
     icon: BookOpenIcon,
-    href: "/about",
+    href: "/docs",
   },
   {
     title: "Our blog",
     subtitle: "Read the latest post on our blog",
     icon: BookIcon,
-    href: "/trending",
+    href: "/blog",
   },
   {
     title: "Chat to us",
@@ -42,7 +43,7 @@ export default function NotFoundPage() {
             {/* 404 Hero Section */}
             <div className="relative py-12 flex flex-col items-center">
               {/* Scout, the mole who digs things up, came back empty-handed. */}
-              <Scout width={180} className="text-muted-foreground mb-4" />
+              <Scout width={180} body={SCOUT_PURPLE} className="text-muted-foreground mb-4" />
               <h1 className="text-center text-foreground text-8xl sm:text-9xl font-bold font-mono tracking-[-0.04em]">
                 404
               </h1>
@@ -60,24 +61,18 @@ export default function NotFoundPage() {
 
               {/* Action Buttons */}
               <div className="flex gap-3 flex-col sm:flex-row justify-center items-center my-4">
-                <Link href="/" passHref>
-                  <Button
-                    variant="outline"
-                    className="w-full sm:w-auto"
-                  >
-                    <ArrowLeftIcon className="mr-2 h-4 w-4" />
+                <Button asChild variant="outline" className="w-full sm:w-auto">
+                  <Link href="/">
+                    <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
                     Go back
-                  </Button>
-                </Link>
-                <Link href="/" passHref>
-                  <Button
-                    variant="default"
-                    className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white"
-                  >
-                    <HouseIcon className="mr-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild className="w-full sm:w-auto">
+                  <Link href="/">
+                    <HouseIcon className="h-4 w-4" aria-hidden="true" />
                     Go to Home
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
 
@@ -91,16 +86,16 @@ export default function NotFoundPage() {
                   <Link
                     href={link.href}
                     key={link.title}
-                    className="group relative p-3 border border-border rounded-lg hover:border-green-500 transition-all hover:shadow-lg bg-card"
+                    className="group relative rounded-xl border border-border bg-card p-4 transition-colors hover:bg-secondary"
                   >
                     <div className="flex flex-col items-center text-center gap-2">
-                      <div className="p-2 rounded-lg bg-green-100 dark:bg-green-950/30 text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform">
+                      <div className="rounded-md bg-secondary p-2 text-muted-foreground group-hover:text-foreground">
                         <link.icon className="size-5" />
                       </div>
                       <div className="flex flex-col gap-0.5">
                         <div className="text-sm font-semibold text-foreground flex items-center justify-center gap-2">
                           {link.title}
-                          <ArrowRightIcon className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          <ArrowRightIcon className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
                         </div>
                         <div className="text-xs text-muted-foreground">
                           {link.subtitle}

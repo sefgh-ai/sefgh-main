@@ -23,14 +23,70 @@ test('no backdrop blur or backdrop-filter in the app', () => {
   assert.deepEqual(offenders, []);
 });
 
-test('legacy glass classes are solid surfaces', () => {
-  const css = read('src/app/globals.css');
-  // glass and glass-dark went in OLD-UI-002: nothing used them.
-  for (const name of ['glass-premium']) {
-    const rule = css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1];
-    assert.ok(rule, `.${name} exists`);
-    assert.doesNotMatch(rule, /backdrop|\/\d+/, `.${name} is opaque and unblurred`);
+test('the legacy glass and glow classes are gone', () => {
+  // glass and glass-dark went in OLD-UI-002, the rest in MATTE-002.
+  const files = sources(new URL('src', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+  const offenders = files.filter((file) => /glass-premium|shadow-glow|glow-border|glow-pulse|hover:scale-/.test(readFileSync(file, 'utf8')));
+  assert.deepEqual(offenders, []);
+});
+
+// ---- MATTE-002: one palette, repeated as HSL channels for shadcn.
+const css = read('src/app/globals.css').replace(/\r\n/g, '\n');
+const matte = Object.fromEntries([...css.matchAll(/--matte-([\w-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2].toLowerCase()]));
+const darkBlock = css.match(/\n  \.dark \{([\s\S]*?)\n  \}/)[1];
+
+function channels(hsl) {
+  const [h, s, l] = hsl.match(/[\d.]+/g).map(Number);
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  return [0, 8, 4].map((n) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  });
+}
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+function contrast(a, b) {
+  const lum = (hex) => {
+    const [r, g, bl] = rgb(hex).map((v) => v / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test('the shadcn dark tokens equal the matte palette', () => {
+  const pairs = {
+    background: 'chrome', foreground: 'ink', card: 'surface', popover: 'raised', primary: 'green',
+    'primary-foreground': 'on-green', 'primary-text': 'sage', 'primary-hover': 'green-hover', 'primary-press': 'green-press',
+    secondary: 'hover', muted: 'hover', 'muted-foreground': 'text', quiet: 'quiet', accent: 'selected',
+    destructive: 'brick', 'destructive-hover': 'brick-hover', 'destructive-text': 'danger', success: 'sage',
+    warning: 'warn', info: 'link', link: 'link', border: 'line', input: 'edge', ring: 'focus',
+  };
+  for (const [token, name] of Object.entries(pairs)) {
+    const value = darkBlock.match(new RegExp(`\\n    --${token}: ([^;]+);`))?.[1];
+    assert.ok(value && matte[name], `--${token} and --matte-${name} exist`);
+    // One decimal of HSL can round a channel by one step.
+    channels(value).forEach((v, i) => assert.ok(Math.abs(v - rgb(matte[name])[i]) <= 1, `--${token} is --matte-${name}`));
   }
+});
+
+test('the palette keeps WCAG contrast', () => {
+  const text = [
+    ...['surface', 'raised', 'hover', 'selected', 'chrome', 'void'].flatMap((bg) => [['ink', bg], ['text', bg], ['quiet', bg], ['link', bg], ['sage', bg]]),
+    ['on-green', 'green'], ['on-green', 'green-hover'], ['on-green', 'green-press'],
+    ['sage', 'sage-tint'], ['link', 'link-tint'], ['warn', 'warn-tint'], ['danger', 'danger-tint'], ['lilac', 'lilac-tint'],
+  ];
+  for (const [fg, bg] of text) assert.ok(contrast(matte[fg], matte[bg]) >= 4.5, `${fg} on ${bg}: ${contrast(matte[fg], matte[bg]).toFixed(2)}`);
+  // What identifies a control: its fill, its edge, its focus ring.
+  for (const bg of ['surface', 'raised', 'chrome']) {
+    for (const mark of ['green', 'edge', 'focus']) assert.ok(contrast(matte[mark], matte[bg]) >= 3, `${mark} on ${bg}`);
+  }
+});
+
+test('page tokens are aliases of the palette, never their own colours', () => {
+  const rootRule = read('src/components/landing/landing.module.css').match(/\.root \{([^}]*)\}/)[1];
+  const tokens = [...rootRule.matchAll(/--l-[\w-]+:\s*([^;]+);/g)].map((m) => m[1]);
+  assert.ok(tokens.length > 15);
+  for (const value of tokens) assert.match(value, /^var\(--matte-[\w-]+\)$/);
 });
 
 test('rail, top bar and page share one background colour', () => {
@@ -55,8 +111,12 @@ test('the grain shader follows repository focus and honours reduced motion', asy
   const shell = read('src/components/home/HomeShell.jsx');
   const css = read('src/components/home/flow.module.css');
   const { TONES, repoTone } = await import('../../src/lib/repo-tone.js');
-  assert.equal(TONES[repoTone('mermaid-js/mermaid')], '#ffa657');
-  assert.equal(TONES[repoTone('tone-row/flowchart-fun')], '#f778ba');
+  // The mapping is stable, so a repository keeps its tone; the colours are
+  // near-black tiles whose monogram stays readable (MATTE-002).
+  assert.equal(repoTone('mermaid-js/mermaid'), 'amber');
+  assert.equal(repoTone('tone-row/flowchart-fun'), 'rose');
+  assert.deepEqual(Object.keys(TONES), ['violet', 'blue', 'green', 'amber', 'rose']);
+  for (const { fill, ink } of Object.values(TONES)) assert.ok(contrast(fill, ink) >= 7);
   for (const tone of Object.keys(TONES)) {
     assert.ok(css.includes(`[data-tone="${tone}"]`));
     assert.ok(css.includes(`[data-repository-tone="${tone}"]`));

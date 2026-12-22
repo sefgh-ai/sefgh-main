@@ -26,8 +26,8 @@ import home from "@/components/home/home.module.css";
 import styles from "./chat.module.css";
 
 // Menus render in a portal outside the page root, where the --l-* tokens are
-// not defined, so they take the Commit colours directly.
-const menuClass = "dark border-[#30363d] bg-[#151b23] text-[#e6edf3]";
+// not defined, so they use the matte palette from globals.css.
+const menuClass = "dark border-matte-line bg-matte-raised text-matte-ink shadow-float";
 const soon = (name) => () => toast.info(name, { description: "Coming soon" });
 
 /**
@@ -64,10 +64,10 @@ export default function ChatComposer({
     if (value.trim() && !sending) onSend();
   };
 
-  const item = "gap-2.5 py-2 text-[14px] focus:bg-[#0d1117] focus:text-[#e6edf3]";
+  const item = "gap-2.5 rounded-lg py-2 text-[14px] text-matte-text focus:bg-matte-hover focus:text-matte-ink";
 
   return (
-    <div className="rounded-[14px] border border-[var(--l-line)] bg-[var(--l-surface)] px-3.5 pb-2.5 pt-3 focus-within:border-[var(--l-muted)]">
+    <div className="rounded-[var(--l-radius)] border border-[var(--l-edge)] bg-[var(--l-surface)] px-3 pb-2.5 pt-3.5 transition-colors duration-150 has-[textarea:focus]:border-[var(--l-focus)]">
       <textarea
         ref={box}
         rows={1}
@@ -83,17 +83,17 @@ export default function ChatComposer({
         placeholder={placeholder}
         aria-label="Message Scout"
         disabled={sending}
-        className="block max-h-[220px] w-full resize-none bg-transparent px-0.5 text-[15px] leading-relaxed text-[var(--l-ink)] outline-none placeholder:text-[var(--l-muted)]"
+        className="block max-h-[220px] w-full resize-none bg-transparent px-1.5 text-[15px] leading-relaxed text-[var(--l-ink)] outline-none placeholder:text-[var(--l-quiet)] disabled:text-[var(--l-quiet)]"
       />
-      <div className="mt-2.5 flex items-center gap-2">
+      <div className="mt-3 flex items-center gap-1.5">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               aria-label="More actions"
-              className={`grid h-8 w-8 place-items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] text-[var(--l-ink)] hover:border-[var(--l-muted)] ${home.focusRing}`}
+              className="ui-icon-btn"
             >
-              <PlusIcon className="h-4 w-4" aria-hidden="true" />
+              <PlusIcon className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" sideOffset={10} className={`${styles.menu} w-64 ${menuClass}`}>
@@ -106,7 +106,7 @@ export default function ChatComposer({
             <DropdownMenuItem className={item} onClick={soon("Enhance my prompt")}>
               <MagicWandIcon className="h-4 w-4" /> Enhance my prompt
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-[#30363d]" />
+            <DropdownMenuSeparator className="bg-matte-line" />
             <DropdownMenuItem className={item} onClick={soon("Quick answer")}>
               <LightningIcon className="h-4 w-4" /> Quick answer
             </DropdownMenuItem>
@@ -119,7 +119,7 @@ export default function ChatComposer({
             <DropdownMenuItem className={item} onClick={soon("Web search")}>
               <GlobeIcon className="h-4 w-4" /> Web search
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-[#30363d]" />
+            <DropdownMenuSeparator className="bg-matte-line" />
             <DropdownMenuItem className={item} onClick={onToggleCanvas}>
               {canvasOpen ? <XIcon className="h-4 w-4" /> : <CodeIcon className="h-4 w-4" />}
               {canvasOpen ? "Close canvas" : "Open canvas"}
@@ -133,9 +133,9 @@ export default function ChatComposer({
           disabled={sending}
           aria-label={recording ? "Stop voice input" : "Voice input"}
           aria-pressed={recording}
-          className={`grid h-8 w-8 place-items-center rounded-[var(--l-radius-sm)] ${recording ? "text-[#f85149]" : "text-[var(--l-muted)] hover:text-[var(--l-ink)]"} ${home.focusRing}`}
+          className={`ui-icon-btn ${recording ? "!bg-matte-danger-tint !text-matte-danger" : ""}`}
         >
-          {recording ? <MicrophoneSlashIcon className="h-4 w-4" aria-hidden="true" /> : <MicrophoneIcon className="h-4 w-4" aria-hidden="true" />}
+          {recording ? <MicrophoneSlashIcon className="h-[18px] w-[18px]" aria-hidden="true" /> : <MicrophoneIcon className="h-[18px] w-[18px]" aria-hidden="true" />}
         </button>
 
         <DropdownMenu>
@@ -143,18 +143,18 @@ export default function ChatComposer({
             <button
               type="button"
               aria-label={`Model: ${model}`}
-              className={`ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--l-line)] bg-[var(--l-bg-deep)] px-3 text-xs text-[var(--l-muted)] hover:text-[var(--l-ink)] ${home.mono} ${home.focusRing}`}
+              className={`ui-chip ml-auto h-9 text-xs ${home.mono}`}
             >
               {model}
               <CaretDownIcon className="h-3 w-3" aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="end" className={`${styles.menu} w-48 ${menuClass}`}>
-            <DropdownMenuLabel className={`text-[11px] uppercase tracking-[0.06em] text-[#9198a1] ${home.mono}`}>Model</DropdownMenuLabel>
+            <DropdownMenuLabel className={`text-[11px] font-medium uppercase tracking-[0.06em] text-matte-quiet ${home.mono}`}>Model</DropdownMenuLabel>
             {CHAT_MODELS.map((m) => (
-              <DropdownMenuItem key={m} className={item} onClick={() => onModel(m)}>
+              <DropdownMenuItem key={m} className={`${item} ${m === model ? "text-matte-ink" : ""}`} onClick={() => onModel(m)}>
                 <span className="flex-1">{m}</span>
-                {m === model && <CheckIcon className="h-4 w-4 text-[#3fb950]" />}
+                {m === model && <CheckIcon className="h-4 w-4 text-matte-sage" aria-hidden="true" />}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
@@ -165,7 +165,8 @@ export default function ChatComposer({
           onClick={send}
           disabled={!value.trim() || sending}
           aria-label="Send"
-          className={`grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--l-accent)] text-white hover:bg-[var(--l-accent-hover)] disabled:opacity-40 ${home.focusRing}`}
+          aria-busy={sending}
+          className="ui-btn ui-btn-primary h-9 w-9 rounded-[11px] px-0"
         >
           {sending ? <CircleNotchIcon className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowUpIcon className="h-4 w-4" weight="bold" aria-hidden="true" />}
         </button>

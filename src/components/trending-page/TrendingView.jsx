@@ -28,6 +28,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { LANG_COLORS } from "@/lib/lang-colors";
 import styles from "@/components/home/home.module.css";
 
 const PERIODS = [
@@ -37,7 +38,8 @@ const PERIODS = [
 ];
 const FALLBACK_LANGUAGES = ["any", "javascript", "python", "java", "typescript", "go", "rust", "c++", "c#", "php", "ruby", "swift", "kotlin"];
 const cap = (s) => (s === "any" ? "Any" : s.charAt(0).toUpperCase() + s.slice(1));
-const TOPIC_COLORS = ["#a371f7", "#58a6ff", "#3fb950", "#ffa657"];
+// The feed carries GitHub's full-strength colours; show the matte ones.
+const langDot = (language) => ({ background: LANG_COLORS[language] || "var(--l-quiet)" });
 
 // The programming-language list, as the old page loaded it.
 function useProgrammingLanguages() {
@@ -80,16 +82,12 @@ function Chip({ label, value, options, onChange }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={`inline-flex h-[34px] items-center gap-1.5 rounded-[var(--l-radius-sm)] border px-3 text-[13px] ${styles.mono} ${styles.focusRing} ${
-          active
-            ? "border-[rgba(88,166,255,0.5)] bg-[rgba(56,139,253,0.1)] text-[var(--l-ink)]"
-            : "border-[var(--l-line)] bg-[var(--l-surface)] text-[var(--l-muted)] hover:text-[var(--l-ink)]"
-        }`}
+        className={`ui-chip ${active ? "ui-chip-on" : ""} ${styles.mono}`}
       >
         {label}: {current?.label}
         <CaretDownIcon className="h-3 w-3" aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="dark max-h-72 overflow-y-auto">
+      <DropdownMenuContent align="start" className="dark max-h-72 overflow-y-auto text-foreground">
         <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
           {options.map((o) => (
             <DropdownMenuRadioItem key={o.value} value={o.value}>
@@ -115,16 +113,16 @@ function EditorsChoice({ items }) {
       aria-expanded={open}
       aria-label={open ? "Collapse Editors' Choice" : "Expand Editors' Choice"}
       title={open ? "Collapse" : "Expand"}
-      className={`grid h-8 w-8 shrink-0 place-items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] text-[var(--l-muted)] hover:text-[var(--l-ink)] ${styles.focusRing}`}
+      className="ui-icon-btn h-8 w-8 bg-[var(--l-surface)] hover:bg-[var(--l-hover)]"
     >
       {open ? <CaretUpIcon className="h-4 w-4" /> : <CaretDownIcon className="h-4 w-4" />}
     </button>
   );
   const href = (r) => `/repo/${r.author}/${r.name}`;
   const meta = (r) => (
-    <span className={`flex items-center gap-3 text-xs text-[var(--l-muted)] ${styles.mono}`}>
+    <span className={`flex shrink-0 items-center gap-3 text-xs tabular-nums text-[var(--l-muted)] ${styles.mono}`}>
       <span className="flex items-center gap-1.5">
-        <span className="h-2 w-2 rounded-full" style={{ background: r.languageColor }} aria-hidden="true" />
+        <span className="h-2 w-2 rounded-full" style={langDot(r.language)} aria-hidden="true" />
         {r.language}
       </span>
       <span className="flex items-center gap-1"><StarIcon className="h-3 w-3" aria-hidden="true" />{formatCompactNumber(r.stars)}</span>
@@ -134,18 +132,18 @@ function EditorsChoice({ items }) {
   return (
     <section aria-labelledby="editors-choice" className="mb-3.5">
       <div className={`flex items-center gap-3 ${open ? "mb-2.5" : ""}`}>
-        <h2 id="editors-choice" className={`flex shrink-0 items-center gap-2 ${styles.eyebrow}`}>
+        <h2 id="editors-choice" className={`flex shrink-0 items-center gap-2 ${styles.eyebrow} ${styles.over}`}>
           <MedalIcon className="h-3.5 w-3.5" aria-hidden="true" /> Editors&apos; Choice
         </h2>
         {open ? (
           <span className="ml-auto">{toggle}</span>
         ) : (
           <>
-            <ul className="flex min-w-0 flex-1 gap-2.5 overflow-x-auto [scrollbar-width:none]">
+            <ul className="relative flex min-w-0 flex-1 gap-2.5 overflow-x-auto [scrollbar-width:none]">
               {items.map((r) => (
                 <li key={r.id} className="shrink-0">
-                  <RepoLink href={href(r)} className={`${styles.card} flex items-center gap-2 px-3 py-2 text-[13px] text-[var(--l-blue)] hover:border-[var(--l-muted)] ${styles.mono} ${styles.focusRing}`}>
-                    <span className="h-2 w-2 rounded-full" style={{ background: r.languageColor }} aria-hidden="true" />
+                  <RepoLink href={href(r)} className={`ui-chip text-[var(--l-ink)] ${styles.mono}`}>
+                    <span className="h-2 w-2 rounded-full" style={langDot(r.language)} aria-hidden="true" />
                     {r.author}/{r.name}
                   </RepoLink>
                 </li>
@@ -156,32 +154,32 @@ function EditorsChoice({ items }) {
         )}
       </div>
       {open && (
-        <div className="grid gap-3 md:grid-cols-[1.6fr_1fr]">
+        <div className="relative grid gap-3 md:grid-cols-[1.6fr_1fr]">
           <div className={`${styles.card} relative overflow-hidden px-5 py-4`}>
             <div className="relative pr-0 sm:pr-24">
               <div className="flex flex-wrap items-baseline gap-3">
-                <RepoLink href={href(first)} className={`text-lg font-bold text-[var(--l-blue)] hover:underline ${styles.display} ${styles.focusRing}`}>
+                <RepoLink href={href(first)} className={`text-lg font-bold underline-offset-4 hover:underline ${styles.display} ${styles.focusRing}`}>
                   {first.author}/{first.name}
                 </RepoLink>
                 {meta(first)}
               </div>
               {first.highlight && (
-                <p className="my-2 border-l-2 border-[var(--l-green)] pl-2.5 text-[13px] text-[var(--l-ink)]">“{first.highlight}”</p>
+                <p className="my-2.5 border-l-2 border-[var(--l-line)] pl-2.5 text-[13px] text-[var(--l-muted)]">“{first.highlight}”</p>
               )}
               <RepoLink
                 href={href(first)}
-                className={`mt-1 inline-flex h-[34px] items-center rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--l-accent-hover)] ${styles.focusRing}`}
+                className="ui-btn ui-btn-sm ui-btn-primary mt-1"
               >
                 View repository
               </RepoLink>
             </div>
-            <Scout width={64} body={SCOUT_PURPLE} title="" className="pointer-events-none absolute bottom-3.5 right-5 hidden text-[#9198a1] sm:block" />
+            <Scout width={64} body={SCOUT_PURPLE} title="" className="pointer-events-none absolute bottom-3.5 right-5 hidden text-[var(--l-quiet)] sm:block" />
           </div>
           <ul className="flex flex-col gap-3">
             {rest.slice(0, 2).map((r) => (
               <li key={r.id} className="flex-1">
-                <RepoLink href={href(r)} className={`${styles.card} flex h-full items-center gap-2.5 px-3.5 py-3 hover:border-[var(--l-muted)] ${styles.focusRing}`}>
-                  <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold text-[var(--l-blue)] ${styles.mono}`}>{r.author}/{r.name}</span>
+                <RepoLink href={href(r)} className={`${styles.card} ${styles.row} flex h-full items-center gap-2.5 px-4 py-3 ${styles.focusRing}`}>
+                  <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold ${styles.mono}`}>{r.author}/{r.name}</span>
                   {meta(r)}
                 </RepoLink>
               </li>
@@ -193,44 +191,44 @@ function EditorsChoice({ items }) {
   );
 }
 
-const GRID = "md:grid-cols-[40px_minmax(0,2.4fr)_minmax(0,1fr)_80px_80px_minmax(0,1.4fr)]";
+const GRID = "md:grid-cols-[32px_minmax(0,2.4fr)_minmax(0,1fr)_72px_72px_minmax(0,1.3fr)]";
 
 /** R2: the leaderboard, with a bar for stars gained per day. */
 function Leaderboard({ repos }) {
   const max = Math.max(1, ...repos.map((r) => r.starsPerDay || 0));
   return (
     <div className={`${styles.card} overflow-hidden`} role="table" aria-label="Trending repositories">
-      <div role="row" className={`hidden gap-3.5 border-b border-[var(--l-line)] bg-[var(--l-bg-deep)] px-[18px] py-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-muted)] md:grid ${GRID} ${styles.mono}`}>
+      <div role="row" className={`hidden gap-3.5 border-b border-[var(--l-line)] bg-[var(--l-bg-deep)] px-[18px] py-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-quiet)] md:grid ${GRID} ${styles.mono}`}>
         <span role="columnheader">#</span>
         <span role="columnheader">Repository</span>
         <span role="columnheader">Language</span>
-        <span role="columnheader">Stars</span>
-        <span role="columnheader">Forks</span>
-        <span role="columnheader">Stars / day</span>
+        <span role="columnheader" className="text-right">Stars</span>
+        <span role="columnheader" className="text-right">Forks</span>
+        <span role="columnheader" className="text-right">Stars / day</span>
       </div>
       {repos.map((r, i) => (
         <RepoLink
           key={r.id ?? `${r.author}/${r.name}`}
           href={`/repo/${r.author}/${r.name}`}
           role="row"
-          className={`${styles.row} grid grid-cols-[32px_1fr_auto] items-center gap-x-3.5 gap-y-1.5 px-[18px] py-3.5 md:gap-y-0 ${GRID} ${i ? "border-t border-[var(--l-line)]" : ""} ${styles.focusRing}`}
+          className={`${styles.row} grid grid-cols-[32px_1fr_auto] items-center gap-x-3.5 gap-y-1.5 px-[18px] py-3.5 md:gap-y-0 ${GRID} ${i ? "border-t border-[var(--l-line)]" : ""} ${styles.rowFocus}`}
         >
-          <span className={`text-lg font-bold ${styles.display} ${i < 3 ? "text-[var(--l-green)]" : "text-[var(--l-muted)]"}`}>{i + 1}</span>
+          <span className={`text-[15px] font-bold tabular-nums ${styles.display} ${i < 3 ? "text-[var(--l-ink)]" : "text-[var(--l-quiet)]"}`}>{i + 1}</span>
           <span className="min-w-0">
-            <span className={`block truncate text-sm font-semibold text-[var(--l-blue)] ${styles.mono}`}>{r.author}/{r.name}</span>
-            <span className="block truncate text-[13px] text-[var(--l-muted)]">{r.description}</span>
+            <span className={`block truncate text-sm font-semibold ${styles.mono}`}>{r.author}/{r.name}</span>
+            <span className="mt-0.5 block truncate text-[13px] text-[var(--l-muted)]">{r.description}</span>
           </span>
           <span className={`flex items-center gap-1.5 text-xs text-[var(--l-muted)] ${styles.mono}`}>
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: r.languageColor }} aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full" style={langDot(r.language)} aria-hidden="true" />
             <span className="hidden sm:inline">{r.language}</span>
           </span>
-          <span className={`hidden text-xs text-[var(--l-muted)] md:block ${styles.mono}`}>{formatCompactNumber(r.stars)}</span>
-          <span className={`hidden text-xs text-[var(--l-muted)] md:block ${styles.mono}`}>{formatCompactNumber(r.forks)}</span>
+          <span className={`hidden text-right text-xs tabular-nums text-[var(--l-muted)] md:block ${styles.mono}`}>{formatCompactNumber(r.stars)}</span>
+          <span className={`hidden text-right text-xs tabular-nums text-[var(--l-muted)] md:block ${styles.mono}`}>{formatCompactNumber(r.forks)}</span>
           <span className="col-span-3 flex items-center gap-2.5 md:col-span-1">
-            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#161b22]">
-              <i className="block h-full bg-gradient-to-r from-[#26a641] to-[#39d353]" style={{ width: `${Math.round(((r.starsPerDay || 0) / max) * 100)}%` }} />
+            <span className={`${styles.meter} h-1 flex-1`}>
+              <i style={{ width: `${Math.round(((r.starsPerDay || 0) / max) * 100)}%` }} />
             </span>
-            <span className={`whitespace-nowrap text-xs font-semibold text-[var(--l-green)] ${styles.mono}`}>
+            <span className={`min-w-12 whitespace-nowrap text-right text-xs font-medium tabular-nums ${styles.mono}`}>
               {r.starsPerDay == null ? "—" : `+${formatNumber(Math.round(r.starsPerDay))}`}
             </span>
           </span>
@@ -249,19 +247,19 @@ function DeveloperRows({ devs }) {
         const profile = d.username ? `https://github.com/${d.username}` : null;
         return (
           <li key={d.id ?? d.username ?? i} className={`${styles.card} flex items-center gap-4 px-5 py-4`}>
-            <span className={`w-8 shrink-0 text-right text-2xl font-bold ${styles.display} ${i < 3 ? "text-[var(--l-green)]" : "text-[var(--l-muted)]"}`}>{d.rank || i + 1}</span>
+            <span className={`w-7 shrink-0 text-right text-lg font-bold tabular-nums ${styles.display} ${i < 3 ? "text-[var(--l-ink)]" : "text-[var(--l-quiet)]"}`}>{d.rank || i + 1}</span>
             {/^https?:\/\//.test(d.avatar) ? (
               // eslint-disable-next-line @next/next/no-img-element -- GitHub avatars from any host; next/image would need every host configured.
               <img src={d.avatar} alt="" width={42} height={42} className="h-[42px] w-[42px] shrink-0 rounded-full border border-[var(--l-line)]" />
             ) : (
-              <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a371f7] to-[#6e40c9] text-sm font-semibold text-[#0d1117]">
+              <span className="ui-avatar h-[42px] w-[42px] text-sm">
                 {d.name?.[0] || "?"}
               </span>
             )}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-x-2">
                 {profile ? (
-                  <a href={profile} target="_blank" rel="noopener noreferrer" className={`font-bold hover:underline ${styles.display} ${styles.focusRing}`}>
+                  <a href={profile} target="_blank" rel="noopener noreferrer" className={`font-bold underline-offset-4 hover:underline ${styles.display} ${styles.focusRing}`}>
                     {d.name}
                   </a>
                 ) : (
@@ -272,7 +270,7 @@ function DeveloperRows({ devs }) {
               <p className={`mt-1.5 truncate text-xs text-[var(--l-muted)] ${styles.mono}`}>
                 Popular repo ·{" "}
                 {repoPath ? (
-                  <RepoLink href={repoPath} className="text-[var(--l-blue)] hover:underline">{d.username}/{d.popularRepo.name}</RepoLink>
+                  <RepoLink href={repoPath} className={`text-[var(--l-ink)] underline-offset-4 hover:underline ${styles.focusRing}`}>{d.username}/{d.popularRepo.name}</RepoLink>
                 ) : (
                   <span>{d.popularRepo?.name}</span>
                 )}
@@ -283,7 +281,7 @@ function DeveloperRows({ devs }) {
                 href={profile}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`hidden h-[34px] shrink-0 items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-3.5 text-[13px] font-semibold hover:border-[var(--l-muted)] sm:inline-flex ${styles.focusRing}`}
+                className="ui-btn ui-btn-sm ui-btn-secondary hidden shrink-0 sm:inline-flex"
               >
                 Follow
               </a>
@@ -309,19 +307,21 @@ function TopicHighlights({ repos }) {
   if (!groups.length) return null;
   return (
     <section aria-labelledby="topic-highlights" className="mt-9">
-      <p className={styles.eyebrow}>New this month</p>
-      <h2 id="topic-highlights" className={`mb-1.5 mt-2 text-xl font-bold ${styles.display}`}>Topic highlights</h2>
-      <p className={`mb-4 text-xs text-[var(--l-muted)] ${styles.mono}`}>Repositories created in the last 30 days, across all languages.</p>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {groups.map(([topic, list], gi) => (
+      <div className={`mb-4 w-fit ${styles.over}`}>
+        <p className={styles.eyebrow}>New this month</p>
+        <h2 id="topic-highlights" className={`mb-1.5 mt-2 text-xl font-bold ${styles.display}`}>Topic highlights</h2>
+        <p className={`text-xs text-[var(--l-muted)] ${styles.mono}`}>Repositories created in the last 30 days, across all languages.</p>
+      </div>
+      <div className="relative grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {groups.map(([topic, list]) => (
           <div key={topic} className={`${styles.card} p-4`}>
-            <p className={`mb-3 text-xs ${styles.mono}`} style={{ color: TOPIC_COLORS[gi % 4] }}># {topic}</p>
+            <p className={`mb-2 text-xs text-[var(--l-quiet)] ${styles.mono}`}># {topic}</p>
             <ul>
               {list.slice(0, 3).map((r, i) => (
                 <li key={r.id ?? `${r.author}/${r.name}`} className={i ? "border-t border-[var(--l-line)]" : ""}>
-                  <RepoLink href={`/repo/${r.author}/${r.name}`} className={`block rounded py-2 ${styles.focusRing}`}>
-                    <span className={`block truncate text-[13px] font-medium text-[var(--l-blue)] ${styles.mono}`}>{r.author}/{r.name}</span>
-                    <span className={`mt-1 flex items-center gap-1 text-xs text-[var(--l-muted)] ${styles.mono}`}>
+                  <RepoLink href={`/repo/${r.author}/${r.name}`} className={`group block rounded py-2 ${styles.focusRing}`}>
+                    <span className={`block truncate text-[13px] font-medium underline-offset-4 group-hover:underline ${styles.mono}`}>{r.author}/{r.name}</span>
+                    <span className={`mt-1 flex items-center gap-1 text-xs tabular-nums text-[var(--l-muted)] ${styles.mono}`}>
                       <StarIcon className="h-3 w-3" aria-hidden="true" />{formatCompactNumber(r.stars)}
                     </span>
                   </RepoLink>
@@ -357,7 +357,8 @@ export default function TrendingView({ fontClassName = "" }) {
   return (
     <div className={`dark min-h-screen shrink-0 ${styles.root} ${fontClassName}`}>
       <HomeShell user={user} showSearch={false} title="Trending">
-        <div className="w-full max-w-[1240px] px-4 pb-28 pt-6 sm:px-8 md:pb-12 lg:px-10">
+        {/* The soft pool behind copy on the shader must not widen the page. */}
+        <div className="w-full max-w-[1240px] overflow-x-clip px-4 pb-28 pt-6 sm:px-8 md:pb-12 lg:px-10">
           <EditorsChoice items={editorsChoice} />
 
           <div className="mb-3.5 flex flex-wrap items-center gap-2.5" role="group" aria-label="Filters">
@@ -378,23 +379,19 @@ export default function TrendingView({ fontClassName = "" }) {
                 <Chip label="Sort" value={sortBy} onChange={setSortBy} options={SORT_OPTIONS} />
               </>
             )}
-            <span className="ml-auto flex items-center gap-2.5">
-              {lastRefresh && (
-                <span className={`hidden text-xs text-[var(--l-muted)] sm:inline ${styles.mono}`}>
-                  updated {formatRelativeTime(lastRefresh).toLowerCase()}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={handleRefreshTrending}
-                disabled={isRefreshing}
-                aria-label="Refresh trending"
-                title="Refresh"
-                className={`grid h-[34px] w-[34px] place-items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] text-[var(--l-muted)] hover:text-[var(--l-ink)] disabled:opacity-60 ${styles.focusRing}`}
-              >
-                {isRefreshing ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <ArrowsClockwiseIcon className="h-4 w-4" />}
-              </button>
-            </span>
+            {/* When the list was fetched and the way to fetch it again are one control. */}
+            <button
+              type="button"
+              onClick={handleRefreshTrending}
+              disabled={isRefreshing}
+              aria-label={lastRefresh ? `Refresh trending, updated ${formatRelativeTime(lastRefresh).toLowerCase()}` : "Refresh trending"}
+              title="Refresh"
+              aria-busy={isRefreshing}
+              className={`ui-chip relative ml-auto h-[34px] px-2.5 text-xs disabled:text-[var(--l-muted)] ${styles.mono}`}
+            >
+              {isRefreshing ? <CircleNotchIcon className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowsClockwiseIcon className="h-4 w-4" aria-hidden="true" />}
+              {lastRefresh && <span className="hidden sm:inline">{formatRelativeTime(lastRefresh).toLowerCase()}</span>}
+            </button>
           </div>
 
           {!loading && loadError && (
@@ -404,10 +401,10 @@ export default function TrendingView({ fontClassName = "" }) {
             <div className={`${styles.card} space-y-0 overflow-hidden`} aria-busy="true" aria-label="Loading trending">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className={`flex items-center gap-4 px-5 py-4 ${i ? "border-t border-[var(--l-line)]" : ""}`}>
-                  <div className="h-5 w-6 animate-pulse rounded bg-[#161b22]" />
+                  <div className="ui-skeleton h-5 w-6" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3.5 w-1/3 animate-pulse rounded bg-[#161b22]" />
-                    <div className="h-3 w-2/3 animate-pulse rounded bg-[#161b22]" />
+                    <div className="ui-skeleton h-3.5 w-1/3" />
+                    <div className="ui-skeleton h-3 w-2/3" />
                   </div>
                 </div>
               ))}

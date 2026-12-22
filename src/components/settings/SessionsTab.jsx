@@ -57,14 +57,14 @@ export default function SessionsTab() {
     <div>
       <SettingGroup title="This device">
         <div className={`${s.row} items-center`}>
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--l-radius-sm)] bg-[rgba(56,139,253,0.1)] text-[var(--l-blue)]" aria-hidden="true">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--l-radius-sm)] bg-[var(--l-selected)] text-[var(--l-muted)]" aria-hidden="true">
             <DeviceIcon className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
             <p className={s.rowTitle}>{userAgent ? `${DEVICE_NAMES[device.kind]} · ${device.system}` : "This device"}</p>
             <p className={`${s.rowText} min-h-5`}>{userAgent && device.browser}</p>
           </div>
-          <span className={s.badge}>
+          <span className="ui-status" data-tone="good">
             <CheckCircleIcon className="h-3.5 w-3.5" aria-hidden="true" />
             Signed in
           </span>
@@ -87,10 +87,10 @@ export default function SessionsTab() {
                 <div className={s.confirm} role="alert">
                   <p className="text-[var(--l-ink)]">This signs you out on every device, including this one. You will need to sign in again.</p>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={signOutEverywhere} disabled={signingOut} className={`${s.action} ${s.actionDanger}`}>
+                    <button type="button" onClick={signOutEverywhere} disabled={signingOut} className="ui-btn ui-btn-sm ui-btn-danger">
                       {signingOut ? "Signing out…" : "Sign out everywhere"}
                     </button>
-                    <button type="button" onClick={() => setConfirming(false)} disabled={signingOut} className={s.action}>
+                    <button type="button" onClick={() => setConfirming(false)} disabled={signingOut} className="ui-btn ui-btn-sm ui-btn-secondary">
                       Cancel
                     </button>
                   </div>
@@ -100,7 +100,7 @@ export default function SessionsTab() {
           }
         >
           {!confirming && (
-            <button type="button" onClick={() => setConfirming(true)} className={`${s.action} ${s.actionDanger}`}>
+            <button type="button" onClick={() => setConfirming(true)} className="ui-btn ui-btn-sm ui-btn-secondary">
               <SignOutIcon className="h-3.5 w-3.5" aria-hidden="true" />
               Sign out everywhere
             </button>

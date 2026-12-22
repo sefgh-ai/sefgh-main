@@ -24,7 +24,7 @@ export default function BrandPage() {
           {BRAND_LOGOS.map((logo) => (
             <a key={logo.file} href={logo.file} download className={styles.tile}>
               {/* eslint-disable-next-line @next/next/no-img-element -- small static SVGs, shown at their own size */}
-              <img src={logo.file} alt="" width={logo.width} height={logo.height} style={{ height: 56, width: "auto", alignSelf: "flex-start", background: logo.dark ? "transparent" : "#e6edf3", borderRadius: 8, padding: logo.dark ? 0 : 6 }} />
+              <img src={logo.file} alt="" width={logo.width} height={logo.height} style={{ height: 56, width: "auto", alignSelf: "flex-start", background: logo.dark ? "transparent" : "var(--l-ink)", borderRadius: 8, padding: logo.dark ? 0 : 6 }} />
               <b>{logo.name}</b>
               <span>{logo.desc} · Download SVG</span>
             </a>
@@ -46,7 +46,7 @@ export default function BrandPage() {
             {BRAND_COLORS.map((c) => (
               <tr key={c.hex + c.name}>
                 <td>
-                  <span aria-hidden="true" style={{ display: "inline-block", width: 14, height: 14, marginRight: 8, verticalAlign: "-2px", borderRadius: 4, border: "1px solid #30363d", background: c.hex }} />
+                  <span aria-hidden="true" style={{ display: "inline-block", width: 14, height: 14, marginRight: 8, verticalAlign: "-2px", borderRadius: 4, border: "1px solid var(--l-edge)", background: c.hex }} />
                   {c.name}
                 </td>
                 <td>

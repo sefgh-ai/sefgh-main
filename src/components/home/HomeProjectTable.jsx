@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon, CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { formatCompactNumber } from "@/lib/utils/formatters";
 import RepoLink from "@/components/RepoLink";
-import { repoTone, TONES } from "@/lib/repo-tone";
+import RepoTile from "@/components/RepoTile";
+import { languageColor } from "@/lib/lang-colors";
 import styles from "./home.module.css";
 
 // Same rule as the old ProjectCard: an internal repo page when the GitHub URL
@@ -27,18 +28,13 @@ function ageDays(project) {
 
 const num = (v) => (typeof v === "number" ? v : Number(String(v ?? "").replace(/[^\d.]/g, "")) || 0);
 
-function monogram(project) {
-  const base = (project.title || "").replace(/^.*\//, "");
-  return base.slice(0, 2).toUpperCase() || "?";
-}
-
 const COLUMNS = [
   { key: "stars", label: "Stars", get: (p) => num(p.stars) },
   { key: "views", label: "Views", get: (p) => num(p.views) },
   { key: "age", label: "Age", get: (p) => -(ageDays(p) ?? 1e9) },
 ];
 
-const GRID = "lg:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)_74px_74px_56px]";
+const GRID = "lg:grid-cols-[minmax(0,1fr)_104px_60px_60px_52px]";
 
 /**
  * The project feed as a dense table (P3, HOME-001). Rows keep the feed's
@@ -59,7 +55,7 @@ export default function HomeProjectTable({ projects, loading, loadingMore, hasMo
 
   const header = (
     <div
-      className={`hidden gap-3.5 border-b border-[var(--l-line)] bg-[var(--l-bg-deep)] px-[18px] py-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-muted)] lg:grid ${GRID} ${styles.mono}`}
+      className={`hidden gap-3.5 border-b border-[var(--l-line)] bg-[var(--l-bg-deep)] px-[18px] py-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-quiet)] lg:grid ${GRID} ${styles.mono}`}
       role="row"
     >
       <span role="columnheader">Project</span>
@@ -71,7 +67,7 @@ export default function HomeProjectTable({ projects, loading, loadingMore, hasMo
           role="columnheader"
           aria-sort={sort?.key === c.key ? (sort.dir === 1 ? "descending" : "ascending") : "none"}
           onClick={() => toggle(c.key)}
-          className={`flex items-center gap-1 text-left uppercase hover:text-[var(--l-ink)] ${styles.focusRing} ${sort?.key === c.key ? "text-[var(--l-ink)]" : ""}`}
+          className={`flex items-center justify-end gap-1 rounded uppercase transition-colors duration-150 hover:text-[var(--l-ink)] ${styles.focusRing} ${sort?.key === c.key ? "text-[var(--l-ink)]" : ""}`}
         >
           {c.label}
           {sort?.key === c.key && (sort.dir === 1 ? <CaretDownIcon className="h-3 w-3" /> : <CaretUpIcon className="h-3 w-3" />)}
@@ -84,10 +80,10 @@ export default function HomeProjectTable({ projects, loading, loadingMore, hasMo
   if (loading) {
     body = Array.from({ length: 6 }).map((_, i) => (
       <div key={i} className={`flex items-center gap-3 px-[18px] py-4 ${i ? "border-t border-[var(--l-line)]" : ""}`}>
-        <div className="h-[30px] w-[30px] animate-pulse rounded-[var(--l-radius-sm)] bg-[#161b22]" />
+        <div className="ui-skeleton h-[30px] w-[30px]" />
         <div className="flex-1 space-y-2">
-          <div className="h-3.5 w-1/3 animate-pulse rounded bg-[#161b22]" />
-          <div className="h-3 w-2/3 animate-pulse rounded bg-[#161b22]" />
+          <div className="ui-skeleton h-3.5 w-1/3" />
+          <div className="ui-skeleton h-3 w-2/3" />
         </div>
       </div>
     ));
@@ -102,7 +98,7 @@ export default function HomeProjectTable({ projects, loading, loadingMore, hasMo
           <button
             type="button"
             onClick={onClearFilters}
-            className={`mt-4 rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-4 py-2 text-sm font-semibold hover:border-[var(--l-muted)] ${styles.focusRing}`}
+            className="ui-btn ui-btn-sm ui-btn-secondary mt-4"
           >
             Clear filters
           </button>
@@ -112,21 +108,15 @@ export default function HomeProjectTable({ projects, loading, loadingMore, hasMo
   } else {
     body = rows.map((p, i) => {
       const link = projectHref(p);
-      const tone = repoTone(link?.fullName || p.title || "");
       const days = ageDays(p);
       const cells = (
         <>
           <div className="flex min-w-0 items-center gap-3">
-            <span
-              className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[var(--l-radius-sm)] text-xs font-bold text-[#0d1117] ${styles.display}`}
-              style={{ background: TONES[tone] }}
-              aria-hidden="true"
-            >
-              {monogram(p)}
-            </span>
+            <RepoTile name={link?.fullName || p.title} label={p.title} />
             <div className="min-w-0">
-              <div className={`flex items-center gap-2 text-sm font-semibold text-[var(--l-blue)] ${styles.mono}`}>
+              <div className={`flex items-center gap-2 text-sm font-semibold ${styles.mono}`}>
                 <span className="truncate">{p.title}</span>
+                {link && <ArrowUpRightIcon className="h-3 w-3 shrink-0 text-[var(--l-quiet)]" aria-hidden="true" />}
                 {p.trending && <span className={styles.hot}>Hot</span>}
               </div>
               <div className="truncate text-[13px] text-[var(--l-muted)]">{p.description}</div>
@@ -135,25 +125,25 @@ export default function HomeProjectTable({ projects, loading, loadingMore, hasMo
           <span className={`flex items-center gap-1.5 text-xs text-[var(--l-muted)] ${styles.mono}`}>
             {p.language ? (
               <>
-                <span className="h-2 w-2 rounded-full bg-[var(--l-muted)]" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full" style={{ background: languageColor(p.language) }} aria-hidden="true" />
                 {p.language}
               </>
             ) : (
               "—"
             )}
           </span>
-          <span className={`text-xs text-[var(--l-muted)] ${styles.mono}`}>
+          <span className={`text-xs tabular-nums text-[var(--l-muted)] lg:text-right ${styles.mono}`}>
             <span className="lg:hidden">★ </span>
             {formatCompactNumber(num(p.stars))}
           </span>
-          <span className={`text-xs text-[var(--l-muted)] ${styles.mono}`}>
+          <span className={`text-xs tabular-nums text-[var(--l-muted)] lg:text-right ${styles.mono}`}>
             <span className="lg:hidden">views </span>
             {formatCompactNumber(num(p.views))}
           </span>
-          <span className={`text-xs text-[var(--l-muted)] ${styles.mono}`}>{days === null ? "—" : `${days}d`}</span>
+          <span className={`text-xs tabular-nums text-[var(--l-muted)] lg:text-right ${styles.mono}`}>{days === null ? "—" : `${days}d`}</span>
         </>
       );
-      const cls = `${styles.row} grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-3.5 gap-y-1.5 px-[18px] py-3.5 lg:gap-y-0 ${GRID} ${i ? "border-t border-[var(--l-line)]" : ""} [&>*:first-child]:col-span-4 lg:[&>*:first-child]:col-span-1 ${styles.focusRing}`;
+      const cls = `${styles.row} grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-3.5 gap-y-1.5 px-[18px] py-3.5 lg:gap-y-0 ${GRID} ${i ? "border-t border-[var(--l-line)]" : ""} [&>*:first-child]:col-span-4 lg:[&>*:first-child]:col-span-1 ${styles.rowFocus}`;
       if (!link) return <div key={p.id || i} className={cls} role="row">{cells}</div>;
       return (
         <RepoLink key={p.id || i} href={link.href} className={cls} role="row">
@@ -172,7 +162,7 @@ export default function HomeProjectTable({ projects, loading, loadingMore, hasMo
           type="button"
           onClick={onLoadMore}
           disabled={loadingMore}
-          className={`w-full border-t border-[var(--l-line)] py-3.5 text-[13px] font-medium text-[var(--l-blue)] hover:bg-[rgba(230,237,243,0.03)] disabled:opacity-60 ${styles.mono} ${styles.focusRing}`}
+          className={`w-full border-t border-[var(--l-line)] py-3.5 text-[13px] font-medium text-[var(--l-muted)] transition-colors duration-150 hover:bg-[var(--l-hover)] hover:text-[var(--l-ink)] disabled:text-[var(--l-quiet)] ${styles.mono} ${styles.rowFocus}`}
         >
           {loadingMore ? "Loading…" : "Load more"}
         </button>

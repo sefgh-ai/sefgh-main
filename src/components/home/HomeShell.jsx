@@ -78,7 +78,7 @@ function SideNav({ user }) {
             title={expanded ? undefined : label}
             aria-label={expanded ? undefined : label}
             aria-current={active ? "page" : undefined}
-            className={`${styles.navItem} ${active ? styles.navActive : ""} ${styles.focusRing} ${expanded ? "px-3" : "w-10 justify-center"}`}
+            className={`${styles.navItem} ${active ? styles.navActive : ""} ${styles.focusRing} ${expanded ? "px-3" : "w-[38px] justify-center"}`}
           >
             <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
             {expanded && label}
@@ -92,7 +92,7 @@ function SideNav({ user }) {
             <p className="mb-2.5 text-[13px] text-[var(--l-muted)]">Know a project worth finding?</p>
             <Link
               href="/submissions"
-              className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] text-[13px] font-semibold text-white hover:bg-[var(--l-accent-hover)] ${styles.focusRing}`}
+              className="ui-btn ui-btn-sm ui-btn-secondary w-full"
             >
               <PlusIcon className="h-4 w-4" aria-hidden="true" /> Submit
             </Link>
@@ -103,7 +103,7 @@ function SideNav({ user }) {
           onClick={() => setStored(expanded ? "rail" : "expanded")}
           aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
           aria-expanded={expanded}
-          className={`${styles.navItem} ${styles.focusRing} ${expanded ? "px-3" : "w-10 justify-center self-center"}`}
+          className={`${styles.navItem} ${styles.focusRing} ${expanded ? "px-3" : "w-[38px] justify-center self-center"}`}
         >
           {expanded ? (
             <>
@@ -135,7 +135,8 @@ function TopBar({ user, tab, onTabChange, showSearch = true, title = null }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-[var(--l-line)] bg-[var(--l-bg)] px-4 sm:gap-4 sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 bg-[var(--l-bg)] px-4 sm:gap-4 sm:px-6">
+      <i className={`${styles.corner} hidden md:block`} aria-hidden="true" />
       <Link href="/home" className="md:hidden" aria-label="SEFGH home">
         <SefghGlyph size={24} />
       </Link>
@@ -162,14 +163,14 @@ function TopBar({ user, tab, onTabChange, showSearch = true, title = null }) {
       {showSearch ? (
       <form
         role="search"
-        className="ml-auto flex h-10 min-w-0 max-w-[520px] flex-1 items-center gap-2.5 rounded-[var(--l-radius-sm)] border border-[var(--l-line)] bg-[var(--l-surface)] px-3.5 focus-within:border-[var(--l-blue)]"
+        className="ui-field ml-auto flex min-w-0 max-w-[520px] flex-1 items-center gap-2.5 px-3.5"
         onSubmit={(e) => {
           e.preventDefault();
           const q = String(new FormData(e.currentTarget).get("q") || "").trim();
           if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
         }}
       >
-        <MagnifyingGlassIcon className="h-4 w-4 shrink-0 text-[var(--l-muted)]" aria-hidden="true" />
+        <MagnifyingGlassIcon className="h-4 w-4 shrink-0 text-[var(--l-quiet)]" aria-hidden="true" />
         <input
           ref={input}
           name="q"
@@ -177,9 +178,9 @@ function TopBar({ user, tab, onTabChange, showSearch = true, title = null }) {
           autoComplete="off"
           aria-label="Search repositories"
           placeholder="Search repositories…"
-          className={`h-full min-w-0 flex-1 bg-transparent text-sm text-[var(--l-ink)] outline-none placeholder:text-[var(--l-muted)] ${styles.mono}`}
+          className={`h-full min-w-0 flex-1 bg-transparent text-sm text-[var(--l-ink)] outline-none ${styles.mono}`}
         />
-        <kbd className={`hidden rounded border border-[var(--l-line)] px-1.5 py-0.5 text-[11px] text-[var(--l-muted)] sm:inline ${styles.mono}`}>⌘K</kbd>
+        <kbd className={`hidden rounded-[6px] bg-[var(--l-hover)] px-1.5 py-0.5 text-[11px] text-[var(--l-quiet)] sm:inline ${styles.mono}`}>⌘K</kbd>
       </form>
       ) : (
         <span className="ml-auto" />
@@ -191,7 +192,7 @@ function TopBar({ user, tab, onTabChange, showSearch = true, title = null }) {
             {user.user_metadata?.avatar_url ? (
               <Image src={user.user_metadata.avatar_url} alt="" width={34} height={34} className="h-[34px] w-[34px] rounded-full" />
             ) : (
-              <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-gradient-to-br from-[#a371f7] to-[#6e40c9] text-[13px] font-semibold text-[#0d1117]">
+              <span className="ui-avatar h-[34px] w-[34px] text-[13px]">
                 {initials(user)}
               </span>
             )}
@@ -200,7 +201,7 @@ function TopBar({ user, tab, onTabChange, showSearch = true, title = null }) {
       ) : (
         <Link
           href="/login"
-          className={`inline-flex h-10 shrink-0 items-center rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--l-accent-hover)] ${styles.focusRing}`}
+          className="ui-btn ui-btn-secondary shrink-0"
         >
           Sign in
         </Link>

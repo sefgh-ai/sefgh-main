@@ -84,7 +84,7 @@ function KeysView({ owner, client }) {
     {rows?.length === 0 && <p>No keys yet.</p>}
     <ul className="space-y-3">{rows?.map(row => {
       const status = row.revoked_at ? 'Revoked' : Date.parse(row.expires_at) <= Date.now() ? 'Expired' : 'Active';
-      return <li key={row.id} className="rounded-lg border p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between min-w-0">
+      return <li key={row.id} className="rounded-lg border bg-card p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between min-w-0">
         <div className="min-w-0 space-y-1"><h3 className="font-medium break-all">{row.name}</h3>
           <code className="text-xs break-all">{row.prefix}…</code>
           <p className="text-sm text-muted-foreground">{status} · Expires {new Date(row.expires_at).toLocaleDateString('en-IN')}</p>
@@ -96,7 +96,7 @@ function KeysView({ owner, client }) {
       <DialogContent className="w-[calc(100%-2rem)] max-h-[90dvh] overflow-y-auto" onCloseAutoFocus={event => { event.preventDefault(); nameInput.current?.focus(); }}>
         <DialogTitle>Save your new key</DialogTitle>
         <DialogDescription>Copy this key now. After you close this dialog, it cannot be displayed again. If you lose it, revoke it and create a replacement.</DialogDescription>
-        {secret && <code aria-label="New API key" className="block select-all break-all rounded border p-3 text-sm">{secret}</code>}
+        {secret && <code aria-label="New API key" className="block select-all break-all rounded-md border bg-background p-3 text-sm">{secret}</code>}
         <Button type="button" onClick={copy}>Copy key</Button>
         <p role="status" className="text-sm">{copyMessage}</p>
         <Button type="button" variant="outline" onClick={dismiss}>I saved my key</Button>
@@ -108,7 +108,7 @@ function KeysView({ owner, client }) {
         <DialogDescription>This stops future requests with this key. Revocation cannot be undone.</DialogDescription>
         <p className="break-all">{revoke?.name}</p>
         <p role="status" aria-live="polite">{busy ? 'Revoking…' : message}</p>
-        <Button disabled={busy} onClick={() => perform(async signal => {
+        <Button variant="destructive" disabled={busy} onClick={() => perform(async signal => {
           await client.revoke(owner, revoke.id, signal);
           if (alive.current) { setRows(previous => previous.map(row => row.id === revoke.id ? {...row, revoked_at:new Date().toISOString()} : row)); setRevoke(null); setMessage("Key revoked."); }
         })}>Confirm revocation</Button>
@@ -158,9 +158,9 @@ export default function V1Playground({ userId }) {
   const client = useMemo(() => { const supabase = createClient(); return createKeysClient({getSession:() => supabase.auth.getSession()}); }, []);
   return <div className="space-y-6 min-w-0" data-key-mode="v1">
     <div className="flex flex-wrap gap-2" aria-label="Playground views">
-      <Button type="button" variant={tab === 'keys' ? 'default' : 'outline'} aria-pressed={tab === 'keys'} onClick={() => setTab('keys')}>API keys</Button>
-      <Button type="button" variant={tab === 'test' ? 'default' : 'outline'} aria-pressed={tab === 'test'} onClick={() => setTab('test')}>Test public search</Button>
-      <Button asChild variant="outline"><Link href="/api-reference">API reference</Link></Button>
+      <Button type="button" variant={tab === 'keys' ? 'secondary' : 'ghost'} aria-pressed={tab === 'keys'} onClick={() => setTab('keys')}>API keys</Button>
+      <Button type="button" variant={tab === 'test' ? 'secondary' : 'ghost'} aria-pressed={tab === 'test'} onClick={() => setTab('test')}>Test public search</Button>
+      <Button asChild variant="ghost"><Link href="/api-reference">API reference</Link></Button>
     </div>
     {tab === 'keys' ? <KeysView key={`${userId}:keys`} owner={userId} client={client} /> : <TestView key={`${userId}:test`} owner={userId} client={client} />}
   </div>;
