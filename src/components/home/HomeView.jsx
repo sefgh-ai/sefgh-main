@@ -68,19 +68,21 @@ export default function HomeView({ fontClassName = "" }) {
         />
 
         {/* Time tabs for small screens; the top bar carries them from sm up. */}
-        <div className="flex gap-1 px-4 pt-4 sm:hidden" role="tablist" aria-label="Time range">
-          {TABS.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              role="tab"
-              aria-selected={selectedTab === t.value}
-              onClick={() => setSelectedTab(t.value)}
-              className={`${styles.tab} ${selectedTab === t.value ? styles.tabOn : ""} ${styles.focusRing}`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="px-4 pt-4 sm:hidden">
+          <div className={styles.tabs} role="tablist" aria-label="Time range">
+            {TABS.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                role="tab"
+                aria-selected={selectedTab === t.value}
+                onClick={() => setSelectedTab(t.value)}
+                className={`${styles.tab} ${selectedTab === t.value ? styles.tabOn : ""} ${styles.focusRing}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Three columns need room: with the 232px sidebar open, the profile

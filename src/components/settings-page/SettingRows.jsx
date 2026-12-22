@@ -1,3 +1,4 @@
+import home from "@/components/home/home.module.css";
 import styles from "./settings.module.css";
 
 /**
@@ -7,8 +8,10 @@ import styles from "./settings.module.css";
 export function SettingGroup({ title, note, danger = false, children }) {
   return (
     <section className={styles.group} aria-label={title}>
-      <h2 className={styles.groupTitle}>{title}</h2>
-      {note && <p className={styles.groupNote}>{note}</p>}
+      <div className={`w-fit ${home.over}`}>
+        <h2 className={styles.groupTitle}>{title}</h2>
+        {note && <p className={styles.groupNote}>{note}</p>}
+      </div>
       <div className={`${styles.list} ${danger ? styles.danger : ""}`}>{children}</div>
     </section>
   );

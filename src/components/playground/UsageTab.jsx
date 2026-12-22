@@ -8,7 +8,31 @@ import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, L
 import { TrendUpIcon, PulseIcon, ClockIcon, CurrencyDollarIcon } from '@phosphor-icons/react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const COLORS = ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#a371f7'];
+// Endpoint slices: five calm hues, each 5:1 or more on a card. Every slice is
+// also labelled with its endpoint, so the colour is never the only key.
+const COLORS = ['#8fb0d3', '#82b69a', '#d3b488', '#a893cf', '#cf8fa3'];
+// Status series share the app's status colours; errors are also dashed.
+const TOTAL = 'var(--matte-lilac)';
+const SUCCESS = 'var(--matte-sage)';
+const ERRORS = 'var(--matte-danger)';
+
+const axis = {
+  stroke: 'var(--matte-line)',
+  tick: { fill: 'var(--matte-quiet)', fontSize: 12 },
+  tickLine: false,
+};
+const tooltip = {
+  contentStyle: {
+    background: 'var(--matte-raised)',
+    border: '1px solid var(--matte-line)',
+    borderRadius: 11,
+    color: 'var(--matte-ink)',
+    fontSize: 13,
+  },
+  itemStyle: { color: 'var(--matte-text)' },
+  labelStyle: { color: 'var(--matte-ink)', fontWeight: 600 },
+};
+const legendText = (value) => <span style={{ color: 'var(--matte-text)', fontSize: 13 }}>{value}</span>;
 
 const processUsageByDay = (logs, days) => {
   const dayMap = {};
@@ -121,7 +145,7 @@ export default function UsageTab({ userId }) {
   }, [fetchUsageData]);
 
   if (loading) {
-    return <div className="text-center py-8">Loading usage data...</div>;
+    return <div className="py-8 text-center text-sm text-muted-foreground">Loading usage data...</div>;
   }
 
   return (
@@ -129,7 +153,7 @@ export default function UsageTab({ userId }) {
       <div className="flex justify-end items-center">
 
         <Select value={timeRange} onValueChange={setTimeRange}>
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-[180px]" aria-label="Time range">
             <SelectValue placeholder="Select time range" />
           </SelectTrigger>
           <SelectContent>
@@ -144,46 +168,46 @@ export default function UsageTab({ userId }) {
       {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Requests</CardTitle>
-            <PulseIcon className="h-4 w-4 text-muted-foreground" />
+            <PulseIcon className="h-4 w-4 text-quiet" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatNumber(stats.totalRequests)}</div>
-            <p className="text-xs text-muted-foreground">API calls in selected period</p>
+            <div className="text-2xl font-semibold tabular-nums">{formatNumber(stats.totalRequests)}</div>
+            <p className="text-xs text-quiet">API calls in selected period</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b-0 pb-2">
             <CardTitle className="text-sm font-medium">Success Rate</CardTitle>
-            <TrendUpIcon className="h-4 w-4 text-muted-foreground" />
+            <TrendUpIcon className="h-4 w-4 text-quiet" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.successRate}%</div>
-            <p className="text-xs text-muted-foreground">Successful responses</p>
+            <div className="text-2xl font-semibold tabular-nums">{stats.successRate}%</div>
+            <p className="text-xs text-quiet">Successful responses</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Response Time</CardTitle>
-            <ClockIcon className="h-4 w-4 text-muted-foreground" />
+            <ClockIcon className="h-4 w-4 text-quiet" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.avgResponseTime}ms</div>
-            <p className="text-xs text-muted-foreground">Average latency</p>
+            <div className="text-2xl font-semibold tabular-nums">{stats.avgResponseTime}ms</div>
+            <p className="text-xs text-quiet">Average latency</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b-0 pb-2">
             <CardTitle className="text-sm font-medium">Estimated Cost</CardTitle>
-            <CurrencyDollarIcon className="h-4 w-4 text-muted-foreground" />
+            <CurrencyDollarIcon className="h-4 w-4 text-quiet" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${stats.totalCost}</div>
-            <p className="text-xs text-muted-foreground">Total API costs</p>
+            <div className="text-2xl font-semibold tabular-nums">${stats.totalCost}</div>
+            <p className="text-xs text-quiet">Total API costs</p>
           </CardContent>
         </Card>
       </div>
@@ -191,21 +215,21 @@ export default function UsageTab({ userId }) {
       {/* Usage Chart */}
       <Card>
         <CardHeader>
-          <CardTitle>Request Timeline</CardTitle>
+          <CardTitle className="text-lg">Request Timeline</CardTitle>
           <CardDescription>API requests over time</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           {usageData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={usageData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="requests" stroke="#a371f7" strokeWidth={2} name="Total" />
-                <Line type="monotone" dataKey="success" stroke="#3fb950" strokeWidth={2} name="Success" />
-                <Line type="monotone" dataKey="errors" stroke="#f85149" strokeWidth={2} name="Errors" />
+                <CartesianGrid stroke="var(--matte-line)" vertical={false} />
+                <XAxis dataKey="date" {...axis} />
+                <YAxis {...axis} width={40} allowDecimals={false} />
+                <Tooltip {...tooltip} cursor={{ stroke: 'var(--matte-edge)' }} />
+                <Legend formatter={legendText} />
+                <Line type="monotone" dataKey="requests" stroke={TOTAL} strokeWidth={2} dot={{ r: 2.5, strokeWidth: 0, fill: TOTAL }} name="Total" />
+                <Line type="monotone" dataKey="success" stroke={SUCCESS} strokeWidth={2} dot={{ r: 2.5, strokeWidth: 0, fill: SUCCESS }} name="Success" />
+                <Line type="monotone" dataKey="errors" stroke={ERRORS} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 2.5, strokeWidth: 0, fill: ERRORS }} name="Errors" />
               </LineChart>
             </ResponsiveContainer>
           ) : (
@@ -220,10 +244,10 @@ export default function UsageTab({ userId }) {
         {/* Endpoint Usage */}
         <Card>
           <CardHeader>
-            <CardTitle>Top Endpoints</CardTitle>
+            <CardTitle className="text-lg">Top Endpoints</CardTitle>
             <CardDescription>Most frequently used API endpoints</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             {endpointUsage.length > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
@@ -234,14 +258,15 @@ export default function UsageTab({ userId }) {
                     labelLine={false}
                     label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                     outerRadius={80}
-                    fill="#a371f7"
+                    stroke="var(--matte-surface)"
+                    strokeWidth={2}
                     dataKey="value"
                   >
                     {endpointUsage.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip {...tooltip} />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
@@ -255,20 +280,20 @@ export default function UsageTab({ userId }) {
         {/* Request Distribution */}
         <Card>
           <CardHeader>
-            <CardTitle>Request Distribution</CardTitle>
+            <CardTitle className="text-lg">Request Distribution</CardTitle>
             <CardDescription>Success vs Error rate breakdown</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             {usageData.length > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={usageData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" />
-                  <YAxis />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="success" fill="#3fb950" name="Success" />
-                  <Bar dataKey="errors" fill="#f85149" name="Errors" />
+                  <CartesianGrid stroke="var(--matte-line)" vertical={false} />
+                  <XAxis dataKey="date" {...axis} />
+                  <YAxis {...axis} width={40} allowDecimals={false} />
+                  <Tooltip {...tooltip} cursor={{ fill: 'var(--matte-hover)' }} />
+                  <Legend formatter={legendText} />
+                  <Bar dataKey="success" fill={SUCCESS} radius={[3, 3, 0, 0]} name="Success" />
+                  <Bar dataKey="errors" fill={ERRORS} radius={[3, 3, 0, 0]} name="Errors" />
                 </BarChart>
               </ResponsiveContainer>
             ) : (

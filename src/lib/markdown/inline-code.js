@@ -13,7 +13,8 @@ export function isInlineCode({ inline, node, className } = {}) {
   return !textOf(node).endsWith("\n");
 }
 
-function textOf(node) {
+/** The source text of a Markdown node, whatever a highlighter wrapped it in. */
+export function textOf(node) {
   if (!node) return "";
   if (typeof node.value === "string") return node.value;
   return Array.isArray(node.children) ? node.children.map(textOf).join("") : "";

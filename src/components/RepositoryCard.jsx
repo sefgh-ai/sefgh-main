@@ -13,37 +13,16 @@ import {
   BookmarkSimpleIcon,
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import RepoLink from "@/components/RepoLink";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchWithSession } from "@/lib/supabase/session-fetch";
+import { languageColor } from "@/lib/lang-colors";
 
-const languageColors = {
-  JavaScript: "#f1e05a",
-  TypeScript: "#3178c6",
-  Python: "#3572A5",
-  Java: "#b07219",
-  Go: "#00ADD8",
-  Rust: "#dea584",
-  Ruby: "#701516",
-  PHP: "#4F5D95",
-  "C++": "#f34b7d",
-  C: "#555555",
-  "C#": "#178600",
-  HTML: "#e34c26",
-  CSS: "#563d7c",
-  Vue: "#41b883",
-  Swift: "#F05138",
-  Kotlin: "#A97BFF",
-};
-
-export function RepositoryCard({ repo, onSelect }) {
-  const router = useRouter();
+export function RepositoryCard({ repo }) {
   const { user } = useAuth();
   const [isStarred, setIsStarred] = useState(false);
   const [isStarring, setIsStarring] = useState(false);
-
 
   const formatDate = (dateString) => {
     // A missing or unreadable date shows nothing, never "NaN years ago" (R-225).
@@ -77,20 +56,6 @@ export function RepositoryCard({ repo, onSelect }) {
   const handleOpenGitHub = (e) => {
     e.stopPropagation();
     window.open(repo.html_url, "_blank");
-  };
-
-  const handleCardClick = () => {
-    // Navigate to repo details page
-    const [owner, repoName] = repo.full_name.split("/");
-    router.push(`/repo/${owner}/${repoName}`);
-  };
-
-  const handleOpenCanvas = (e) => {
-    e.stopPropagation();
-    // Open canvas (existing behavior for backward compatibility)
-    if (onSelect) {
-      onSelect(repo);
-    }
   };
 
   const handleStar = async (e) => {
@@ -153,50 +118,44 @@ export function RepositoryCard({ repo, onSelect }) {
 
   return (
     <div
-      onClick={handleCardClick}
-      className="group p-5 rounded-xl border bg-card hover:shadow-lg transition-all duration-200 cursor-pointer hover:border-primary/50"
+      className="group relative cursor-pointer rounded-xl border border-border bg-card p-5 text-card-foreground transition-colors duration-150 hover:bg-secondary"
     >
       {/* Repository Name */}
-      <div className="mb-3">
-        <h3 className="text-lg font-semibold text-primary hover:underline">
-          {repo.full_name}
+      <div className="mb-2">
+        <h3 className="break-words text-[15px] font-semibold text-foreground underline-offset-4 group-hover:underline">
+          <RepoLink href={`/repo/${repo.full_name}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-ring">
+            {repo.full_name}
+          </RepoLink>
         </h3>
       </div>
 
       {/* Description */}
-      <p className="text-sm text-muted-foreground line-clamp-3 mb-4 min-h-[60px]">
+      <p className="mb-4 line-clamp-3 min-h-[60px] text-sm text-muted-foreground">
         {repo.description || "No description provided"}
       </p>
 
       {/* Statistics Row */}
-      <div className="flex items-center gap-4 mb-4 text-sm">
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground">
         <div className="flex items-center gap-1.5">
-          <StarIcon className="h-4 w-4 text-yellow-500" />
-          <span className="font-medium">
+          <StarIcon className="h-3.5 w-3.5 text-quiet" aria-hidden="true" />
+          <span className="tabular-nums">
             {formatCompactNumber(repo.stargazers_count)}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <GitForkIcon className="h-4 w-4 text-blue-500" />
-          <span className="font-medium">{formatCompactNumber(repo.forks_count)}</span>
+          <GitForkIcon className="h-3.5 w-3.5 text-quiet" aria-hidden="true" />
+          <span className="tabular-nums">{formatCompactNumber(repo.forks_count)}</span>
         </div>
         {repo.language && (
-          <Badge
-            variant="secondary"
-            className="text-xs"
-            style={{
-              backgroundColor: languageColors[repo.language] + "20",
-              color: languageColors[repo.language] || "inherit",
-              borderColor: languageColors[repo.language] || "transparent",
-            }}
-          >
-            {repo.language}
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: languageColor(repo.language) }} aria-hidden="true" />
+            <span>{repo.language}</span>
+          </div>
         )}
       </div>
 
       {/* Metadata Row */}
-      <div className="flex items-center gap-4 mb-4 text-xs text-muted-foreground">
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-quiet">
         {formatDate(repo.updated_at) && (
           <div className="flex items-center gap-1.5">
             <ClockIcon className="h-3 w-3" />
@@ -211,26 +170,25 @@ export function RepositoryCard({ repo, onSelect }) {
         )}
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Action Buttons: on hover, on keyboard focus, and always on touch */}
+      <div className="relative flex flex-wrap gap-2 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
         <Button
-          variant={isStarred ? "default" : "outline"}
+          variant={isStarred ? "secondary" : "outline"}
           size="sm"
-          className={`flex-1 ${
-            isStarred ? "bg-yellow-500 hover:bg-yellow-600 text-foreground" : ""
-          }`}
+          className={`flex-1 ${isStarred ? "[&_svg]:text-success" : ""}`}
+          aria-pressed={isStarred}
           onClick={handleStar}
           disabled={isStarring}
           title={isStarred ? "Remove from starred" : "Add to starred"}
         >
           {isStarred ? (
             <>
-              <BookmarkSimpleIcon weight="fill" className="h-3 w-3 mr-1.5" />
+              <BookmarkSimpleIcon weight="fill" className="h-3.5 w-3.5" aria-hidden="true" />
               Starred
             </>
           ) : (
             <>
-              <BookmarkSimpleIcon className="h-3 w-3 mr-1.5" />
+              <BookmarkSimpleIcon className="h-3.5 w-3.5" aria-hidden="true" />
               Star
             </>
           )}
@@ -242,7 +200,7 @@ export function RepositoryCard({ repo, onSelect }) {
           onClick={handleCopyUrl}
           title="Copy repository URL"
         >
-          <CopyIcon className="h-3 w-3 mr-1.5" />
+          <CopyIcon className="h-3.5 w-3.5" aria-hidden="true" />
           Copy
         </Button>
         <Button
@@ -252,7 +210,7 @@ export function RepositoryCard({ repo, onSelect }) {
           onClick={handleClone}
           title="Copy clone URL"
         >
-          <DownloadSimpleIcon className="h-3 w-3 mr-1.5" />
+          <DownloadSimpleIcon className="h-3.5 w-3.5" aria-hidden="true" />
           Clone
         </Button>
         <Button
@@ -262,7 +220,7 @@ export function RepositoryCard({ repo, onSelect }) {
           onClick={handleOpenGitHub}
           title="Open on GitHub"
         >
-          <ArrowSquareOutIcon className="h-3 w-3 mr-1.5" />
+          <ArrowSquareOutIcon className="h-3.5 w-3.5" aria-hidden="true" />
           GitHub
         </Button>
       </div>

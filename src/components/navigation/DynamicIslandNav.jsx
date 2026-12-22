@@ -34,7 +34,7 @@ export function DynamicIslandNav() {
   // covered their headers: the landing page (LANDING-001) and Home's top bar
   // and rail (HOME-001), and Search and repository pages, which share that
   // rail (SEARCH-001, REPO-001), Trending (TRENDING-001), Profile (PROFILE-001), Chat (CHAT-001)
-  // the API Playground (PLAYGROUND-001), Starred and History (STARRED-HISTORY-001), Settings (SETTINGS-001), Notifications (NOTIFICATIONS-001), and Login and Signup (AUTH-001).
+  // the API Playground (PLAYGROUND-001), Starred and History (STARRED-HISTORY-001), Settings (SETTINGS-001), Notifications (NOTIFICATIONS-001), Submissions (MATTE-002), and Login and Signup (AUTH-001).
   if (
     pathname === "/" ||
     pathname === "/home" ||
@@ -46,6 +46,7 @@ export function DynamicIslandNav() {
     pathname === "/starred" ||
     pathname === "/history" ||
     pathname === "/settings" ||
+    pathname === "/submissions" ||
     pathname === "/notifications" ||
     pathname === "/login" ||
     pathname === "/signup" ||
@@ -81,7 +82,7 @@ export function DynamicIslandNav() {
     <>
       {/* Desktop floating island */}
       <div className="fixed top-3 left-1/2 -translate-x-1/2 z-30 hidden sm:flex">
-        <div className="flex items-center gap-1 rounded-full border border-border bg-background shadow-lg shadow-black/30 px-2 py-1">
+        <div className="flex items-center gap-1 rounded-2xl border border-border bg-background shadow-float p-1">
           {links.map(({ href, label, icon: Icon }) => {
             const active = pathname.startsWith(href);
             return (
@@ -89,10 +90,10 @@ export function DynamicIslandNav() {
                 key={href}
                 href={href}
                 className={cn(
-                  "group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-all",
+                  "group inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-150",
                   active
-                    ? "bg-primary/20 text-white border border-blue-500/40 shadow-inner shadow-blue-900/40"
-                    : "hover:bg-accent hover:text-foreground"
+                    ? "bg-accent text-foreground [&_svg]:text-primary"
+                    : "hover:bg-secondary hover:text-foreground"
                 )}
               >
                 <Icon className="w-4 h-4" />
@@ -113,10 +114,10 @@ export function DynamicIslandNav() {
                 key={href}
                 href={href}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm whitespace-nowrap",
+                  "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm whitespace-nowrap",
                   active
-                    ? "bg-primary/20 text-white border border-blue-500/40"
-                    : "bg-card/60 text-foreground border border-border"
+                    ? "bg-accent text-foreground [&_svg]:text-primary"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 <Icon className="w-4 h-4" />

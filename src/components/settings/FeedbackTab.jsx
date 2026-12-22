@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { SettingGroup, SettingRow, settingStyles as s } from "@/components/settings-page/SettingRows";
+import { SettingGroup, SettingRow } from "@/components/settings-page/SettingRows";
 
 /**
  * Feedback (SETTINGS-002). R-248: the old form waited 1.5 seconds, thanked
@@ -20,10 +20,10 @@ export default function FeedbackTab() {
           title="Coming soon"
           text="You will be able to report a bug, ask for a feature, ask a question or tell us what you think, with screenshots. Nothing is sent from here yet, so nothing you write can get lost."
         >
-          <span className={`${s.badge} ${s.badgeMuted}`}>Coming soon</span>
+          <span className="ui-status">Coming soon</span>
         </SettingRow>
         <SettingRow title="Something broken right now?" text="Check whether SEFGH is up on the Status page.">
-          <Link href="/status" className={s.action}>
+          <Link href="/status" className="ui-btn ui-btn-sm ui-btn-secondary">
             Status
           </Link>
         </SettingRow>

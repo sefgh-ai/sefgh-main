@@ -36,12 +36,8 @@ import { RepoCollectButton } from "@/components/repo-details/RepoCollectButton";
 import { RepoVideoTab } from "@/components/repo-details/RepoVideoTab";
 import { RepoQRCode } from "@/components/repo-details/RepoQRCode";
 import { RepoDrawer } from "@/components/repo-details/RepoDrawer";
+import { languageColor } from "@/lib/lang-colors";
 import styles from "@/components/home/home.module.css";
-
-const LANG_COLORS = {
-  JavaScript: "#f1e05a", TypeScript: "#3178c6", Python: "#3572a5", Java: "#b07219", Go: "#00add8", Rust: "#dea584",
-  "C++": "#f34b7d", "C#": "#178600", Ruby: "#701516", PHP: "#4f5d95", Swift: "#f05138", Kotlin: "#a97bff", C: "#555555",
-};
 
 // The README, from the same endpoint the code explorer reads (/api/github/repo).
 // A failed read is `failed`, not "no README" (R-233); `retry` reads again.
@@ -74,8 +70,6 @@ const TABS = [
   { value: "comments", label: "Comments", Icon: ChatIcon },
 ];
 
-const iconBtn = `grid h-10 w-10 shrink-0 place-items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] text-[var(--l-muted)] hover:border-[var(--l-muted)] hover:text-[var(--l-ink)] ${styles.focusRing}`;
-
 /**
  * Repository page (/repo/owner/name), redesigned in REPO-001: H3's compact
  * header over faint contribution rain, two columns (README / Video / Comments
@@ -98,21 +92,15 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
 
   return (
     <div className={`dark min-h-screen shrink-0 ${styles.root} ${fontClassName}`}>
-      <HomeShell user={user} showSearch={false} title="Repository">
-        {/* Header (H3) over faint rain (from H2) */}
-        <section className="relative overflow-hidden px-4 pt-6 sm:px-8 lg:px-10">
-          <ContributionRain className="pointer-events-none absolute inset-0 h-full w-full opacity-30" />
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(60% 90% at 30% 40%, rgba(13,17,23,.95) 45%, rgba(13,17,23,.65) 80%, transparent), radial-gradient(35% 70% at 95% 0%, rgba(137,87,229,.25), transparent 70%), linear-gradient(transparent 70%, var(--l-bg))",
-            }}
-          />
+      <HomeShell user={user} showSearch={false} title="Repository" repository={full}>
+        {/* Header (H3): the top bar's own surface, carried down to the tabs. The
+            rain (from H2) is faint enough that text needs no scrim over it. */}
+        <section className="relative overflow-hidden border-b border-[var(--l-line)] bg-[var(--l-bg)] px-4 pt-5 sm:px-8 lg:px-10">
+          <ContributionRain className="pointer-events-none absolute inset-0 h-full w-full opacity-10" />
           <div className="relative max-w-[1180px]">
             <Link
               href="/search"
-              className={`mb-4 inline-flex items-center gap-1.5 rounded text-xs text-[var(--l-muted)] hover:text-[var(--l-ink)] ${styles.mono} ${styles.focusRing}`}
+              className={`mb-4 inline-flex items-center gap-1.5 rounded py-1 text-xs text-[var(--l-quiet)] transition-colors duration-150 hover:text-[var(--l-ink)] ${styles.mono} ${styles.focusRing}`}
             >
               <ArrowLeftIcon className="h-3.5 w-3.5" aria-hidden="true" /> Search
             </Link>
@@ -126,13 +114,13 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
                   className="h-11 w-11 shrink-0 rounded-[11px] border border-[var(--l-line)]"
                 />
               ) : (
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[11px] border border-[var(--l-line)] bg-[var(--l-surface)] text-base font-bold">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[11px] border border-[var(--l-line)] bg-[var(--l-surface)] text-base font-bold text-[var(--l-muted)]">
                   {owner[0]?.toUpperCase()}
                 </span>
               )}
               <div className="min-w-0">
                 <h1 className={`truncate text-xl font-bold leading-tight sm:text-[26px] ${styles.display}`}>
-                  {owner} / <span className="text-[var(--l-blue)]">{repoName}</span>
+                  <span className="font-normal text-[var(--l-muted)]">{owner} /</span> {repoName}
                 </h1>
                 <p className="mt-1.5 max-w-[720px] text-sm text-[var(--l-muted)]">
                   {repoData.description || "No description available"}
@@ -142,7 +130,7 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
             <div className={`mt-3.5 ${meta}`}>
               {repoData.language && (
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: LANG_COLORS[repoData.language] || "var(--l-muted)" }} aria-hidden="true" />
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: languageColor(repoData.language) }} aria-hidden="true" />
                   {repoData.language}
                 </span>
               )}
@@ -151,7 +139,7 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
               <span className="flex items-center gap-1.5"><EyeIcon className="h-3.5 w-3.5" aria-hidden="true" />{formatCompactNumber(repoData.watchers_count || 0)} watching</span>
               {repoData.updated_at && <span>updated {formatRelativeTime(repoData.updated_at).toLowerCase()}</span>}
             </div>
-            <div className={`mt-4 flex gap-6 border-b border-[var(--l-line)] text-sm ${styles.mono}`} role="tablist" aria-label="Repository sections">
+            <div className={`mt-4 flex gap-6 text-sm ${styles.mono}`} role="tablist" aria-label="Repository sections">
               {TABS.map(({ value, label, Icon }) => (
                 <button
                   key={value}
@@ -159,14 +147,16 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
                   role="tab"
                   aria-selected={tab === value}
                   onClick={() => setTab(value)}
-                  className={`flex items-center gap-2 py-3.5 ${styles.focusRing} ${
-                    tab === value ? "text-[var(--l-ink)] shadow-[inset_0_-2px_0_var(--l-green)]" : "text-[var(--l-muted)] hover:text-[var(--l-ink)]"
+                  className={`flex items-center gap-2 border-b-2 pb-3 pt-3.5 transition-colors duration-150 ${styles.focusRing} ${
+                    tab === value
+                      ? "border-[var(--l-green)] text-[var(--l-ink)]"
+                      : "border-transparent text-[var(--l-quiet)] hover:border-[var(--l-edge)] hover:text-[var(--l-ink)]"
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   {label}
                   {value === "comments" && commentCount > 0 && (
-                    <small className="rounded-full border border-[var(--l-line)] px-1.5 text-[11px]">{commentCount}</small>
+                    <small className="rounded-full bg-[var(--l-selected)] px-2 py-0.5 text-[11px] leading-none text-[var(--l-muted)]">{commentCount}</small>
                   )}
                 </button>
               ))}
@@ -175,27 +165,27 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
         </section>
 
         {/* Two columns (L2) */}
-        <div className="grid max-w-[1260px] items-start gap-6 px-4 pb-40 pt-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10">
+        <div className="grid max-w-[1260px] items-start gap-6 px-4 pb-44 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10">
           <div className="min-w-0" role="tabpanel">
             {tab === "readme" && (
               <article className={`${styles.card} p-5 sm:p-7`}>
                 {readmeLoading ? (
                   <div className="space-y-3" aria-busy="true">
-                    <div className="h-6 w-1/3 animate-pulse rounded bg-[#161b22]" />
-                    <div className="h-3.5 w-full animate-pulse rounded bg-[#161b22]" />
-                    <div className="h-3.5 w-5/6 animate-pulse rounded bg-[#161b22]" />
-                    <div className="h-24 w-full animate-pulse rounded bg-[#161b22]" />
+                    <div className="h-6 w-1/3 ui-skeleton" />
+                    <div className="h-3.5 w-full ui-skeleton" />
+                    <div className="h-3.5 w-5/6 ui-skeleton" />
+                    <div className="h-24 w-full ui-skeleton" />
                   </div>
                 ) : readme ? (
                   <MarkdownRenderer content={readme} urlTransform={readmeUrlTransform(full)} />
                 ) : readmeFailed ? (
                   <p className="py-10 text-center text-sm text-[var(--l-muted)]" role="alert">
                     Couldn&apos;t load the README just now.{" "}
-                    <button type="button" onClick={retryReadme} className={`text-[var(--l-blue)] hover:underline ${styles.focusRing}`}>
+                    <button type="button" onClick={retryReadme} className={`ui-link ${styles.focusRing}`}>
                       Try again
                     </button>{" "}
                     or{" "}
-                    <a href={repoData.html_url} target="_blank" rel="noopener noreferrer" className="text-[var(--l-blue)] hover:underline">
+                    <a href={repoData.html_url} target="_blank" rel="noopener noreferrer" className="ui-link">
                       open it on GitHub
                     </a>
                     .
@@ -203,7 +193,7 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
                 ) : (
                   <p className="py-10 text-center text-sm text-[var(--l-muted)]">
                     No README found.{" "}
-                    <a href={repoData.html_url} target="_blank" rel="noopener noreferrer" className="text-[var(--l-blue)] hover:underline">
+                    <a href={repoData.html_url} target="_blank" rel="noopener noreferrer" className="ui-link">
                       Open on GitHub
                     </a>
                   </p>
@@ -228,7 +218,7 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
                 width={88}
                 body={SCOUT_PURPLE}
                 title=""
-                className="pointer-events-none absolute -top-[40px] right-3 z-10 -scale-x-100 text-[#9198a1]"
+                className="pointer-events-none absolute -top-[40px] right-3 z-10 -scale-x-100 text-[var(--l-quiet)]"
               />
               <div className={`${styles.card} flex flex-col gap-3.5 p-5`}>
                 <p className={styles.eyebrow}>About</p>
@@ -236,7 +226,7 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
                 {repoData.topics?.length > 0 && (
                   <ul className="flex flex-wrap gap-1.5" aria-label="Topics">
                     {repoData.topics.map((t) => (
-                      <li key={t} className={`rounded-full bg-[rgba(56,139,253,0.1)] px-2.5 py-1 text-xs text-[var(--l-blue)] ${styles.mono}`}>{t}</li>
+                      <li key={t} className={`ui-tag ${styles.mono}`}>{t}</li>
                     ))}
                   </ul>
                 )}
@@ -260,29 +250,29 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
       <div
         role="toolbar"
         aria-label="Repository actions"
-        className="fixed bottom-[84px] left-1/2 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 overflow-x-auto rounded-[14px] border border-[var(--l-line)] bg-[var(--l-surface)] p-2 shadow-[0_24px_60px_-20px_#000] md:bottom-6 md:ml-9"
+        className="fixed bottom-[84px] left-1/2 z-30 flex max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-[18px] border border-[var(--l-line)] bg-[var(--l-surface)] p-1.5 shadow-float [scrollbar-width:none] sm:gap-1.5 md:bottom-6 md:ml-9"
       >
         <button
           type="button"
           onClick={() => setCanvasOpen(true)}
-          className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-[var(--l-radius-sm)] border border-white/10 bg-[var(--l-accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--l-accent-hover)] ${styles.focusRing}`}
+          className="ui-btn ui-btn-primary shrink-0 px-3.5 sm:px-[18px]"
         >
-          <CodeIcon className="h-4 w-4" aria-hidden="true" /> Open code
+          <CodeIcon className="h-4 w-4" aria-hidden="true" />
+          {/* One word on a phone, so the whole bar fits without scrolling. */}
+          <span><span className="sr-only sm:not-sr-only">Open </span><span className="capitalize sm:normal-case">code</span></span>
         </button>
-        <RepoCollectButton repoFullName={full} initialSaved={sefghData.userSaved} initialCount={sefghData.saveCount} compact className={iconBtn} />
-        <a href={repoData.html_url} target="_blank" rel="noopener noreferrer" aria-label="Open on GitHub" title="Open on GitHub" className={iconBtn}>
-          <ArrowSquareOutIcon className="h-4 w-4" aria-hidden="true" />
-        </a>
-        <a href={discussUrl} target="_blank" rel="noopener noreferrer" aria-label="Discuss on GitHub" title="Discuss on GitHub" className={iconBtn}>
-          <ChatIcon className="h-4 w-4" aria-hidden="true" />
-        </a>
-        <span className="shrink-0">
-          <RepoQRCode repoFullName={full} />
-        </span>
-        <span className="shrink-0 rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-1">
+        <span className="flex shrink-0 items-center border-r border-[var(--l-line)] pr-1 sm:pr-1.5">
           <RepoVoteSection repoFullName={full} initialVotes={sefghData.votes} userVote={sefghData.userVote} />
         </span>
-        <button type="button" disabled aria-label="Claim project (coming soon)" title="Claim project (coming soon)" className={`${iconBtn} cursor-not-allowed opacity-50`}>
+        <RepoCollectButton repoFullName={full} initialSaved={sefghData.userSaved} initialCount={sefghData.saveCount} compact className="ui-icon-btn aria-pressed:text-[var(--l-green)]" />
+        <a href={repoData.html_url} target="_blank" rel="noopener noreferrer" aria-label="Open on GitHub" title="Open on GitHub" className="ui-icon-btn">
+          <ArrowSquareOutIcon className="h-4 w-4" aria-hidden="true" />
+        </a>
+        <a href={discussUrl} target="_blank" rel="noopener noreferrer" aria-label="Discuss on GitHub" title="Discuss on GitHub" className="ui-icon-btn">
+          <ChatIcon className="h-4 w-4" aria-hidden="true" />
+        </a>
+        <RepoQRCode repoFullName={full} />
+        <button type="button" disabled aria-label="Claim project (coming soon)" title="Claim project (coming soon)" className="ui-icon-btn hidden sm:grid">
           <SealCheckIcon className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

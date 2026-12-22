@@ -8,11 +8,11 @@ import { SignOutIcon } from "@phosphor-icons/react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserStats } from "@/hooks/useUserStats";
 import { formatCompactNumber, formatDate } from "@/lib/utils/formatters";
+import { HEAT } from "@/lib/heat";
 import { initials } from "./HomeShell";
 import styles from "./home.module.css";
 
 const WEEKS = 18;
-const LEVELS = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
 
 function dayKey(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -49,7 +49,7 @@ function SearchGraph({ perDay }) {
           key={d}
           title={`${n} ${n === 1 ? "search" : "searches"} on ${formatDate(day, { month: "short" })}`}
           className="block h-[10px] w-[10px] rounded-[2px]"
-          style={{ background: LEVELS[lvl] }}
+          style={{ background: HEAT[lvl] }}
         />
       );
     }
@@ -82,7 +82,7 @@ function ProfileCard({ user, authLoading, perDay }) {
   const loading = authLoading || (user && statsLoading);
 
   if (loading) {
-    return <div className={`${styles.card} h-[340px] animate-pulse`} />;
+    return <div className={`${styles.card} h-[340px]`} aria-busy="true" />;
   }
 
   if (!user) {
@@ -93,7 +93,7 @@ function ProfileCard({ user, authLoading, perDay }) {
         <button
           type="button"
           onClick={() => router.push("/login")}
-          className={`h-[42px] w-full rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] text-sm font-semibold text-white hover:bg-[var(--l-accent-hover)] ${styles.focusRing}`}
+          className="ui-btn ui-btn-primary w-full"
         >
           Sign in
         </button>
@@ -122,13 +122,13 @@ function ProfileCard({ user, authLoading, perDay }) {
         {user.user_metadata?.avatar_url ? (
           <Image src={user.user_metadata.avatar_url} alt="" width={46} height={46} className="h-[46px] w-[46px] rounded-full" />
         ) : (
-          <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a371f7] to-[#6e40c9] text-[15px] font-semibold text-[#0d1117]">
+          <span className="ui-avatar h-[46px] w-[46px] text-[15px]">
             {initials(user)}
           </span>
         )}
         <div className="min-w-0">
           <div className={`truncate text-[15px] font-bold uppercase leading-tight ${styles.display}`}>{name}</div>
-          <div className={`text-xs text-[var(--l-green)] ${styles.mono}`}>
+          <div className={`text-xs text-[var(--l-quiet)] ${styles.mono}`}>
             Lv. {level} · {title}
           </div>
         </div>
@@ -140,11 +140,11 @@ function ProfileCard({ user, authLoading, perDay }) {
 
       <div className={`mb-2 mt-4 flex justify-between text-xs text-[var(--l-muted)] ${styles.mono}`}>
         <span>Contributions</span>
-        <span className="text-[var(--l-green)]">
+        <span className="tabular-nums">
           {contributions} / {max}
         </span>
       </div>
-      <div className={styles.bar}>
+      <div className={styles.meter}>
         <i style={{ width: `${Math.min(100, (contributions / max) * 100)}%` }} />
       </div>
 
@@ -162,7 +162,7 @@ function ProfileCard({ user, authLoading, perDay }) {
       <div className="mt-5 flex gap-2">
         <Link
           href="/profile"
-          className={`flex h-[42px] flex-1 items-center justify-center rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] text-sm font-semibold text-white hover:bg-[var(--l-accent-hover)] ${styles.focusRing}`}
+          className="ui-btn ui-btn-secondary flex-1"
         >
           View profile
         </Link>
@@ -171,7 +171,7 @@ function ProfileCard({ user, authLoading, perDay }) {
           onClick={handleSignOut}
           aria-label="Log out"
           title="Log out"
-          className={`grid h-[42px] w-[42px] place-items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] text-[var(--l-muted)] hover:border-[var(--l-muted)] hover:text-[var(--l-ink)] ${styles.focusRing}`}
+          className="ui-icon-btn h-10 w-10"
         >
           <SignOutIcon className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
@@ -188,12 +188,12 @@ function About() {
         SEFGH is an AI-powered search platform with intelligent query understanding, real-time suggestions and
         multi-language support.
       </p>
-      <p className="mt-3 text-[13px] text-[var(--l-blue)]">
-        <Link href="/feedback" className="hover:underline">Feedback</Link>
-        <span className="mx-2 text-[var(--l-muted)]">·</span>
-        <Link href="/business" className="hover:underline">Business</Link>
-        <span className="mx-2 text-[var(--l-muted)]">·</span>
-        <Link href="/links" className="hover:underline">Links</Link>
+      <p className="mt-3 text-[13px]">
+        <Link href="/feedback" className="ui-link rounded">Feedback</Link>
+        <span className="mx-2 text-[var(--l-quiet)]">·</span>
+        <Link href="/business" className="ui-link rounded">Business</Link>
+        <span className="mx-2 text-[var(--l-quiet)]">·</span>
+        <Link href="/links" className="ui-link rounded">Links</Link>
       </p>
     </div>
   );

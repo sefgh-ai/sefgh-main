@@ -5,8 +5,8 @@ import styles from "./auth.module.css";
 
 // AUTH-002 (the owner's pick, 2026-12-07): the Login and Signup background is
 // a moving ASCII field, in the same language as the other redesigned pages'
-// ASCII backdrop. A wave of characters, blue to purple to green from top to
-// bottom, drawn on a canvas across the left of the page and faded out by the
+// ASCII backdrop. A wave of characters, dusk blue to violet to botanical green
+// from top to bottom (softened to the matte palette in MATTE-002), drawn on a canvas across the left of the page and faded out by the
 // mask in auth.module.css before the form. About 24 frames a second; it
 // pauses while the tab is hidden and draws one still frame with reduced
 // motion. Nothing renders on the server, so hydration is unaffected.
@@ -19,9 +19,10 @@ const FPS = 24;
 const COVER = 0.62;
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const BLUE = hex("#58a6ff");
-const PURPLE = hex("#a371f7");
-const GREEN = hex("#3fb950");
+// A canvas cannot read the CSS variables.
+const BLUE = hex("#7c8fb2");
+const PURPLE = hex("#9286c4");
+const GREEN = hex("#6a9a81");
 const mix = (a, b, t) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(",")})`;
 const colourAt = (ny) => (ny < 0.5 ? mix(BLUE, PURPLE, ny * 2) : mix(PURPLE, GREEN, (ny - 0.5) * 2));
 

@@ -7,9 +7,8 @@ import { useEffect, useRef } from "react";
 // keeps falling as the page scrolls; the faint empty grid under it is plain
 // CSS in Landing.jsx, so the canvas only draws moving squares.
 //
-// Performance: every square is a pre-rendered sprite (the head's glow is baked
-// in once), so a frame is only clearRect + drawImage calls, with no per-square
-// paths or shadow blurs. The floor position is read on scroll/resize, not
+// Performance: every square is a pre-rendered sprite, so a frame is only
+// clearRect + drawImage calls, with no per-square paths. The floor position is read on scroll/resize, not
 // every frame. The loop stops off screen and in hidden tabs.
 //
 // `floorRef` marks where the rain ends: when its bottom edge is in view, each
@@ -19,8 +18,9 @@ import { useEffect, useRef } from "react";
 const SIZE = 14;
 const GAP = 6;
 const PITCH = SIZE + GAP;
-const PAD = 8; // room round a sprite for the head's glow
-const LEVELS = ["#0e4429", "#006d32", "#26a641", "#39d353"];
+// The matte palette's botanical green, darkest first; the head is a flat sage,
+// with no glow (MATTE-002). A canvas cannot read the CSS variables.
+const LEVELS = ["#16241d", "#23392f", "#305b49", "#6a9a81"];
 const FLOOR_INSET = 28; // shatter this far above the footer, so pieces stay visible
 const FADE = 220; // squares dim slightly over this distance above the floor
 const GRAVITY = 520;
@@ -29,20 +29,15 @@ const MAX_PIECES = 480;
 const speed = () => 70 + Math.random() * 60;
 const length = () => 4 + Math.floor(Math.random() * 7);
 
-function sprite(color, glow, dpr) {
+function sprite(color, dpr) {
   const c = document.createElement("canvas");
-  const box = SIZE + PAD * 2;
-  c.width = Math.ceil(box * dpr);
-  c.height = Math.ceil(box * dpr);
+  c.width = Math.ceil(SIZE * dpr);
+  c.height = Math.ceil(SIZE * dpr);
   const g = c.getContext("2d");
   g.scale(dpr, dpr);
-  if (glow) {
-    g.shadowColor = "rgba(57, 211, 83, 0.55)";
-    g.shadowBlur = 7;
-  }
   g.fillStyle = color;
   g.beginPath();
-  g.roundRect(PAD, PAD, SIZE, SIZE, 2.5);
+  g.roundRect(0, 0, SIZE, SIZE, 2.5);
   g.fill();
   return c;
 }
@@ -92,7 +87,7 @@ export default function ContributionRain({ className, floorRef }) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      sprites = LEVELS.map((c, i) => sprite(c, i === 3, dpr));
+      sprites = LEVELS.map((c) => sprite(c, dpr));
       const cols = Math.ceil(width / PITCH);
       drops = [];
       for (let c = 0; c < cols; c++) {
@@ -152,7 +147,7 @@ export default function ContributionRain({ className, floorRef }) {
           if (floor !== Infinity && y > floor - FADE) alpha *= 1 - ((y - (floor - FADE)) / FADE) * 0.45;
           ctx.globalAlpha = alpha;
           const level = s === 0 ? 3 : s < 2 ? 2 : s < 4 ? 1 : 0;
-          ctx.drawImage(sprites[level], x - PAD, y - PAD, SIZE + PAD * 2, SIZE + PAD * 2);
+          ctx.drawImage(sprites[level], x, y, SIZE, SIZE);
         }
       }
 

@@ -18,7 +18,7 @@ const ago = (v) => {
   return Number.isFinite(t) ? formatDistanceToNow(t, { addSuffix: true }) : null;
 };
 
-const primary = `inline-flex h-9 items-center gap-2 rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-3.5 text-sm font-semibold text-white hover:bg-[var(--l-accent-hover)] disabled:opacity-60 ${home.focusRing}`;
+const primary = "ui-btn ui-btn-primary";
 
 /**
  * Submissions (/submissions, SUBMISSIONS-001) on the owner's pick U1: the
@@ -37,9 +37,9 @@ export default function SubmissionsView({ fontClassName = "" }) {
   return (
     <div className={`dark min-h-screen shrink-0 ${home.root} ${fontClassName}`}>
       <HomeShell user={user} showSearch={false} title="Submissions">
-        <main className="mx-auto w-full max-w-[1120px] px-4 pb-28 pt-6 sm:px-8 md:pb-12 lg:px-10 lg:pt-8">
+        <main className="mx-auto w-full max-w-[1120px] overflow-x-clip px-4 pb-28 pt-6 sm:px-8 md:pb-12 lg:px-10 lg:pt-8">
           <header className="flex flex-col gap-4 sm:flex-row sm:items-end">
-            <div>
+            <div className={home.over}>
               <h1 className={`text-[28px] font-bold leading-tight tracking-[-0.035em] ${home.display}`}>Submissions</h1>
               <p className="mt-2 text-sm text-[var(--l-muted)]" aria-live="polite">
                 {busy
@@ -73,7 +73,7 @@ export default function SubmissionsView({ fontClassName = "" }) {
               <div className={styles.list} aria-busy="true">
                 {[0, 1, 2].map((i) => (
                   <div key={i} className={styles.row}>
-                    <div className="h-[72px] w-full animate-pulse rounded-md bg-[var(--l-bg)]" />
+                    <div className="ui-skeleton h-[72px] w-full" />
                   </div>
                 ))}
               </div>
@@ -84,7 +84,7 @@ export default function SubmissionsView({ fontClassName = "" }) {
             ) : rows.length === 0 ? (
               !formOpen && (
                 <Empty title="No submissions yet" text="Submit a GitHub project you think is worth a look. It is saved here.">
-                  <button type="button" onClick={() => setFormOpen(true)} className={primary}>
+                  <button type="button" onClick={() => setFormOpen(true)} className="ui-btn ui-btn-secondary">
                     <PlusIcon className="h-4 w-4" aria-hidden="true" />
                     Submit a project
                   </button>
@@ -99,12 +99,12 @@ export default function SubmissionsView({ fontClassName = "" }) {
                     <li key={r.id} className={styles.row}>
                       <div className="min-w-0 flex-1">
                         <h2 className="text-[15px] font-semibold text-[var(--l-ink)]">{r.title}</h2>
-                        <p className={`mt-1 text-[13px] text-[var(--l-blue)] ${home.mono}`}>{r.name}</p>
+                        <p className={`mt-1 break-words text-[13px] text-[var(--l-muted)] ${home.mono}`}>{r.name}</p>
                         {r.description && <p className="mt-1.5 text-sm text-[var(--l-muted)]">{r.description}</p>}
                         <div className={`${styles.meta} ${home.mono} mt-2.5`}>
                           {when && <span>Submitted {when}</span>}
                           {r.tags.slice(0, 4).map((t) => (
-                            <span key={t} className={styles.tag}>{t}</span>
+                            <span key={t} className={`ui-tag ${styles.tag}`}>{t}</span>
                           ))}
                           {r.tags.length > 4 && <span>+{r.tags.length - 4}</span>}
                         </div>
@@ -119,7 +119,7 @@ export default function SubmissionsView({ fontClassName = "" }) {
                                 setConfirming(null);
                                 handleDelete(r.id);
                               }}
-                              className={`${styles.action} ${styles.danger} ${home.focusRing}`}
+                              className="ui-btn ui-btn-sm ui-btn-danger"
                             >
                               Delete
                             </button>
@@ -185,7 +185,7 @@ function SubmitForm({ onSubmit, onCancel }) {
         value={url}
         onChange={(e) => setUrl(e.target.value)}
         placeholder="https://github.com/owner/repo"
-        className={`${own.input} ${home.mono}`}
+        className={`ui-field ${own.input} ${home.mono}`}
         autoFocus
         required
       />
@@ -196,7 +196,7 @@ function SubmitForm({ onSubmit, onCancel }) {
         onChange={(e) => setTitle(e.target.value)}
         minLength={LIMITS.title[0]}
         maxLength={LIMITS.title[1]}
-        className={own.input}
+        className={`ui-field ${own.input}`}
         aria-describedby={`${id}-title-n`}
         required
       />
@@ -209,18 +209,18 @@ function SubmitForm({ onSubmit, onCancel }) {
         minLength={LIMITS.description[0]}
         maxLength={LIMITS.description[1]}
         rows={3}
-        className={`${own.input} ${own.area}`}
+        className={`ui-field ${own.input} ${own.area}`}
         aria-describedby={`${id}-desc-n`}
         required
       />
       <p id={`${id}-desc-n`} className={own.count}>{description.trim().length} / {LIMITS.description[1]} characters, at least {LIMITS.description[0]}</p>
       <p className="mt-3 text-[13px] text-[var(--l-muted)]">The project is saved to your submissions.</p>
       <div className="mt-4 flex gap-2">
-        <button type="submit" disabled={sending} className={primary}>
+        <button type="submit" disabled={sending} aria-busy={sending} className={primary}>
           <UploadSimpleIcon className="h-4 w-4" aria-hidden="true" />
           {sending ? "Submitting…" : "Submit"}
         </button>
-        <button type="button" onClick={onCancel} disabled={sending} className={`${styles.action} h-9 ${home.focusRing}`}>
+        <button type="button" onClick={onCancel} disabled={sending} className="ui-btn ui-btn-quiet">
           Cancel
         </button>
       </div>
@@ -231,7 +231,7 @@ function SubmitForm({ onSubmit, onCancel }) {
 function Empty({ title, text, children }) {
   return (
     <div className={`${home.card} px-6 py-14 text-center`}>
-      <UploadSimpleIcon className="mx-auto h-10 w-10 text-[var(--l-muted)]" aria-hidden="true" />
+      <UploadSimpleIcon className="mx-auto h-9 w-9 text-[var(--l-quiet)]" aria-hidden="true" />
       <h2 className="mt-4 text-lg font-semibold">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-[var(--l-muted)]">{text}</p>
       <div className="mt-6 flex justify-center">{children}</div>

@@ -25,7 +25,7 @@ test('/settings renders the console in the Home shell with the Commit fonts', ()
   const view = read('src/components/settings-page/SettingsView.jsx');
   assert.match(view, /<HomeShell user=\{user\} showSearch=\{false\} title="Settings">/);
   assert.match(view, /router\.push\(`\/settings\?tab=\$\{id\}`, \{ scroll: false \}\)/);
-  assert.match(view, /\$\{home\.root\} \$\{consoleStyles\.bridge\}/);
+  assert.match(view, /`dark min-h-screen shrink-0 \$\{home\.root\}/);
   assert.match(read('src/components/PageWrapper.jsx'), /pathname === "\/settings" \|\|/);
   assert.match(read('src/components/navigation/DynamicIslandNav.jsx'), /pathname === "\/settings" \|\|/);
 });

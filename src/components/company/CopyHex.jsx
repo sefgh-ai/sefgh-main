@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import landing from "@/components/landing/landing.module.css";
 
 /** Copies a colour's hex value and says whether it worked. */
 export default function CopyHex({ hex, name }) {
@@ -22,9 +21,9 @@ export default function CopyHex({ hex, name }) {
       type="button"
       onClick={copy}
       aria-label={`Copy ${name} (${hex})`}
-      className={`inline-flex items-center gap-1.5 rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-2 py-1 text-[12px] text-[var(--l-muted)] hover:text-[var(--l-ink)] ${landing.focusRing}`}
+      className="ui-btn ui-btn-secondary h-7 gap-1.5 rounded-lg px-2.5 text-[12px] font-medium"
     >
-      <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+      <Icon aria-hidden="true" className={`h-3.5 w-3.5 ${state === "copied" ? "text-[var(--l-green)]" : ""}`} />
       <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}</span>
     </button>
   );

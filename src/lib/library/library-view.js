@@ -1,14 +1,6 @@
 // Starred and History (STARRED-HISTORY-001, owner picks S1 Rows and H1
 // Timeline). Pure helpers, free of React, so the contract tests can call them.
 
-// GitHub's colours for the common languages, as the other redesigned pages
-// keep them; anything else gets the muted ink.
-export const LANG_COLORS = {
-  JavaScript: "#f1e05a", TypeScript: "#3178c6", Python: "#3572a5", Java: "#b07219", Go: "#00add8", Rust: "#dea584",
-  Ruby: "#701516", PHP: "#4f5d95", "C++": "#f34b7d", C: "#555555", "C#": "#178600", Swift: "#f05138", Kotlin: "#a97bff",
-  Dart: "#00b4ab", Shell: "#89e051", HTML: "#e34c26", CSS: "#563d7c", Vue: "#41b883", Svelte: "#ff3e00", Lua: "#000080",
-};
-
 /**
  * One row per saved repository, from /api/repo/starred's `repos`. Missing
  * fields stay null rather than becoming 0 or "now" (R-225 showed what a

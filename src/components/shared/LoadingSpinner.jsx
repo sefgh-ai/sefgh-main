@@ -7,14 +7,14 @@
 export function LoadingSpinner({ size = "md", className = "" }) {
   const sizeClasses = {
     sm: "h-6 w-6 border-2",
-    md: "h-12 w-12 border-b-2",
-    lg: "h-16 w-16 border-b-4",
+    md: "h-10 w-10 border-2",
+    lg: "h-12 w-12 border-2",
   };
 
   return (
     <div className="flex items-center justify-center">
       <div
-        className={`animate-spin rounded-full border-primary ${sizeClasses[size]} ${className}`}
+        className={`animate-spin rounded-full border-border border-t-muted-foreground ${sizeClasses[size]} ${className}`}
       ></div>
     </div>
   );

@@ -95,14 +95,12 @@ export function RepoCollectButton({ repoFullName, initialSaved, initialCount, co
 
   return (
     <Button
-      variant={saved ? "default" : "outline"}
+      variant={saved ? "secondary" : "outline"}
       size="lg"
+      aria-pressed={saved}
       onClick={handleToggleSave}
       disabled={isLoading}
-      className={cn(
-        "transition-all",
-        saved && "bg-primary hover:bg-primary/90"
-      )}
+      className={cn(saved && "[&_svg]:text-success")}
     >
       {saved ? (
         <>

@@ -66,7 +66,7 @@ export default function SitePage({ title, details, before = [], after = [], lead
       {s.title}
     </a>
   ));
-  const label = `mb-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-muted)] ${landing.mono}`;
+  const label = `mb-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-quiet)] ${landing.mono}`;
   const group = (g, i) => (
     <div key={g.label} className={i > 0 ? "mt-8" : undefined}>
       <p className={label}>{g.label}</p>
@@ -107,7 +107,7 @@ export default function SitePage({ title, details, before = [], after = [], lead
         </aside>
 
         <article className="min-w-0 max-w-[760px] flex-1">
-          {details && <p className={`text-[11px] uppercase tracking-[0.06em] text-[var(--l-muted)] ${landing.mono}`}>{details}</p>}
+          {details && <p className={`text-[11px] uppercase tracking-[0.06em] text-[var(--l-quiet)] ${landing.mono}`}>{details}</p>}
           <h1 className={`mt-3 text-[32px] font-bold leading-tight tracking-[-0.035em] sm:text-[40px] ${landing.display}`}>{title}</h1>
 
           {/* Phones and tablets: the contents fold into a menu above the page. */}
@@ -129,7 +129,7 @@ export default function SitePage({ title, details, before = [], after = [], lead
           {chips.length > 0 && (
             <nav aria-label="More pages" className="mt-14 flex flex-wrap gap-2 border-t border-[var(--l-line)] pt-6 lg:hidden">
               {chips.map((p) => (
-                <Link key={p.href} href={p.href} className={`rounded-full border border-[var(--l-line)] px-3 py-1.5 text-[13px] text-[var(--l-muted)] hover:text-[var(--l-ink)] ${landing.focusRing}`}>
+                <Link key={p.href} href={p.href} className="ui-chip">
                   {p.label}
                 </Link>
               ))}

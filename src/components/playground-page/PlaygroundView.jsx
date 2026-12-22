@@ -61,18 +61,18 @@ export default function PlaygroundView({ fontClassName = "" }) {
   const signedIn = Boolean(user && isAuthenticated);
 
   return (
-    <div className={`dark min-h-screen shrink-0 ${home.root} ${styles.bridge} ${fontClassName}`}>
+    <div className={`dark min-h-screen shrink-0 ${home.root} ${fontClassName}`}>
       <HomeShell user={user} showSearch={false} title="Playground">
         {isLoading ? (
           <div className="mx-auto w-full max-w-[1240px] px-4 pt-7 sm:px-8" aria-busy="true">
-            <div className={`${home.card} h-56 animate-pulse`} />
+            <div className="ui-skeleton h-56 rounded-[var(--l-radius)]" />
           </div>
         ) : !signedIn ? (
           <SignedOut />
         ) : (
           <div className="flex min-h-0 flex-1">
             <nav aria-label="Playground sections" className={`${styles.sectionNav} hidden border-r border-[var(--l-line)] bg-[var(--l-bg)] px-3.5 py-6 lg:block`}>
-              <p className={`px-2.5 pb-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-muted)] ${home.mono}`}>API Playground</p>
+              <p className={`px-2.5 pb-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-quiet)] ${home.mono}`}>API Playground</p>
               <ul className="flex flex-col gap-0.5">
                 {sections.map((s) => {
                   const Icon = ICONS[s.id];
@@ -112,7 +112,7 @@ export default function PlaygroundView({ fontClassName = "" }) {
                         type="button"
                         onClick={() => open(s.id)}
                         aria-current={s.id === section.id ? "page" : undefined}
-                        className={`${styles.chip} ${s.id === section.id ? styles.chipOn : ""} ${home.focusRing}`}
+                        className={`ui-chip shrink-0 ${s.id === section.id ? "ui-chip-on" : ""}`}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                         {s.label}
@@ -123,7 +123,7 @@ export default function PlaygroundView({ fontClassName = "" }) {
                 </div>
               )}
               <div className="mx-auto max-w-[1120px]">
-                <header className="mb-6">
+                <header className={`mb-6 w-fit ${home.over}`}>
                   <h1 className={`text-[28px] font-bold leading-tight tracking-[-0.035em] ${home.display}`}>{section.title}</h1>
                   <p className="mt-2 text-sm text-[var(--l-muted)]">{section.blurb}</p>
                 </header>
@@ -142,7 +142,7 @@ export default function PlaygroundView({ fontClassName = "" }) {
 function SignedOut() {
   return (
     <div className="mx-auto w-full max-w-[880px] px-4 pb-28 pt-16 text-center sm:px-8">
-      <p className={`text-[12px] uppercase tracking-[0.06em] text-[var(--l-green)] ${home.mono}`}>Developers</p>
+      <p className={home.eyebrow}>Developers</p>
       <h1 className={`mt-3 text-[34px] font-bold leading-tight tracking-[-0.04em] ${home.display}`}>API Playground</h1>
       <p className="mx-auto mt-3 max-w-xl text-[var(--l-muted)]">
         Sign in to create API keys, try requests against the SEFGH API and see how your integration is doing.
@@ -150,13 +150,13 @@ function SignedOut() {
       <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Link
           href="/login"
-          className={`inline-flex h-11 items-center rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-5 text-sm font-semibold text-white hover:bg-[var(--l-accent-hover)] ${home.focusRing}`}
+          className="ui-btn ui-btn-primary h-11 px-5"
         >
           Sign in to continue
         </Link>
         <Link
           href="/pricing"
-          className={`inline-flex h-11 items-center rounded-[var(--l-radius-sm)] border border-[var(--l-line)] px-5 text-sm font-semibold ${home.focusRing}`}
+          className="ui-btn ui-btn-secondary h-11 px-5"
         >
           View plans
         </Link>
@@ -168,7 +168,7 @@ function SignedOut() {
           [ChartLineIcon, "Watch usage", "Requests, response times, errors and limits in one place."],
         ].map(([Icon, title, text]) => (
           <li key={title} className={`${home.card} p-5`}>
-            <Icon className="h-5 w-5 text-[var(--l-green)]" aria-hidden="true" />
+            <Icon className="h-5 w-5 text-[var(--l-quiet)]" aria-hidden="true" />
             <p className="mt-3 text-sm font-semibold">{title}</p>
             <p className="mt-1 text-sm text-[var(--l-muted)]">{text}</p>
           </li>

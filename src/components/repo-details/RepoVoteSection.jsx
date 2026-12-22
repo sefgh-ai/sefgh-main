@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { ArrowFatUpIcon, ArrowFatDownIcon } from '@phosphor-icons/react'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { fetchWithSession } from '@/lib/supabase/session-fetch'
 
@@ -105,60 +104,49 @@ export function RepoVoteSection({ repoFullName, initialVotes, userVote }) {
   const formatVotes = (count) => formatCompactNumber(count)
 
   return (
-    <div className="flex items-center gap-2">
-      {/* Upvote Button */}
-      <Button
-        variant="ghost"
-        size="sm"
+    <div className="flex items-center gap-0.5">
+      {/* Upvote Button: your vote shows as a filled arrow on a raised tone */}
+      <button
+        type="button"
         onClick={() => handleVote('upvote')}
         disabled={isVoting}
         aria-label="Upvote"
         aria-pressed={currentVote === 'upvote'}
-        className={cn(
-          "flex items-center gap-1 transition-colors",
-          currentVote === 'upvote' 
-            ? "text-orange-500 hover:text-orange-600" 
-            : "text-muted-foreground hover:text-orange-500"
-        )}
+        className={cn("ui-icon-btn w-8 sm:w-9", currentVote === 'upvote' && "text-matte-sage hover:text-matte-sage")}
       >
-        <ArrowFatUpIcon 
-          className="h-6 w-6"
+        <ArrowFatUpIcon
+          className="h-[18px] w-[18px]"
           weight={currentVote === 'upvote' ? "fill" : "regular"}
+          aria-hidden="true"
         />
-      </Button>
+      </button>
 
       {/* Vote Count */}
-      <div className={cn(
-        "text-lg font-bold min-w-[60px] text-center",
-        votes.net_votes > 0 && "text-orange-500",
-        votes.net_votes < 0 && "text-blue-500"
-      )}>
+      <div
+        className="min-w-8 px-0.5 text-center text-sm font-semibold tabular-nums text-foreground"
+        title={`${votes.upvotes} upvotes • ${votes.downvotes} downvotes`}
+      >
         {formatVotes(votes.net_votes)}
       </div>
 
       {/* Downvote Button */}
-      <Button
-        variant="ghost"
-        size="sm"
+      <button
+        type="button"
         onClick={() => handleVote('downvote')}
         disabled={isVoting}
         aria-label="Downvote"
         aria-pressed={currentVote === 'downvote'}
-        className={cn(
-          "flex items-center gap-1 transition-colors",
-          currentVote === 'downvote' 
-            ? "text-blue-500 hover:text-blue-600" 
-            : "text-muted-foreground hover:text-blue-500"
-        )}
+        className={cn("ui-icon-btn w-8 sm:w-9", currentVote === 'downvote' && "text-matte-warn hover:text-matte-warn")}
       >
-        <ArrowFatDownIcon 
-          className="h-6 w-6"
+        <ArrowFatDownIcon
+          className="h-[18px] w-[18px]"
           weight={currentVote === 'downvote' ? "fill" : "regular"}
+          aria-hidden="true"
         />
-      </Button>
+      </button>
 
-      {/* Vote Stats (hover tooltip would be nice) */}
-      <div className="ml-4 text-xs text-muted-foreground">
+      {/* The split, where there is room; the total's tooltip has it everywhere */}
+      <div className="hidden whitespace-nowrap px-2 text-xs text-quiet lg:block">
         {votes.upvotes} upvotes • {votes.downvotes} downvotes
       </div>
     </div>

@@ -1,0 +1,71 @@
+/*
+ * Code colours on the matte dark theme (MATTE-002). github-dark.css is built
+ * for GitHub's blue-black and is far more saturated than the page around it.
+ * These are its token groups on six calm hues, each 6.9:1 or more on the void
+ * surface that code sits on. Outside .dark, github-dark is left as it is.
+ */
+.dark .hljs {
+  color: #cfd0d3;
+}
+.dark .hljs .hljs-doctag,
+.dark .hljs .hljs-keyword,
+.dark .hljs .hljs-meta .hljs-keyword,
+.dark .hljs .hljs-name,
+.dark .hljs .hljs-selector-pseudo,
+.dark .hljs .hljs-selector-tag,
+.dark .hljs .hljs-template-tag,
+.dark .hljs .hljs-template-variable,
+.dark .hljs .hljs-type,
+.dark .hljs .hljs-variable.language_ {
+  color: #d3a9b6;
+}
+.dark .hljs .hljs-title,
+.dark .hljs .hljs-title.class_,
+.dark .hljs .hljs-title.class_.inherited__,
+.dark .hljs .hljs-title.function_ {
+  color: #c5bcdf;
+}
+.dark .hljs .hljs-attr,
+.dark .hljs .hljs-attribute,
+.dark .hljs .hljs-literal,
+.dark .hljs .hljs-meta,
+.dark .hljs .hljs-number,
+.dark .hljs .hljs-operator,
+.dark .hljs .hljs-selector-attr,
+.dark .hljs .hljs-selector-class,
+.dark .hljs .hljs-selector-id,
+.dark .hljs .hljs-variable {
+  color: #a5b7cb;
+}
+.dark .hljs .hljs-meta .hljs-string,
+.dark .hljs .hljs-regexp,
+.dark .hljs .hljs-string {
+  color: #a3c7b0;
+}
+.dark .hljs .hljs-built_in,
+.dark .hljs .hljs-bullet,
+.dark .hljs .hljs-symbol {
+  color: #d3b488;
+}
+.dark .hljs .hljs-code,
+.dark .hljs .hljs-comment,
+.dark .hljs .hljs-formula,
+.dark .hljs .hljs-quote {
+  color: #93969b;
+}
+.dark .hljs .hljs-emphasis,
+.dark .hljs .hljs-strong,
+.dark .hljs .hljs-subst {
+  color: #cfd0d3;
+}
+.dark .hljs .hljs-section {
+  color: #f1f1f0;
+}
+.dark .hljs .hljs-addition {
+  color: #aecab7;
+  background-color: #15201a;
+}
+.dark .hljs .hljs-deletion {
+  color: #e3b3b1;
+  background-color: #251a1a;
+}

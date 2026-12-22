@@ -1,5 +1,6 @@
 'use client'
 
+import { CheckIcon } from "@phosphor-icons/react"
 import { useLanguage } from "@/contexts/LanguageContext"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
@@ -26,10 +27,11 @@ export default function LanguageDropdown({ size = "sm", variant = "outline" }) {
           <DropdownMenuItem
             key={lang.code}
             onClick={() => changeLanguage(lang.code)}
-            className={locale === lang.code ? 'font-medium' : ''}
+            className={locale === lang.code ? 'bg-accent font-medium text-accent-foreground' : ''}
           >
             <span className="w-10 text-muted-foreground">{lang.name}</span>
             <span>{lang.fullName}</span>
+            {locale === lang.code && <CheckIcon className="ml-auto h-3.5 w-3.5 text-success" weight="bold" aria-hidden="true" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

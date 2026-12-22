@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AtIcon, CaretLeftIcon, EyeIcon, EyeSlashIcon, LockIcon, UserIcon } from "@phosphor-icons/react";
+import { AtIcon, CaretLeftIcon, EyeIcon, EyeSlashIcon, LockIcon, UserIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { SefghGlyph } from "@/components/brand/SefghMark";
 import AsciiField from "@/components/auth-page/AsciiField";
 import { commitFontClassName } from "@/lib/fonts/commit";
@@ -97,22 +97,23 @@ export function AuthPage({
             </p>
 
             {error && (
-              <div role="alert" className="mt-5 rounded-[var(--l-radius-sm)] border border-[rgba(248,81,73,0.4)] bg-[rgba(248,81,73,0.08)] p-3 text-sm text-[#f85149]">
-                {error}
+              <div role="alert" className="mt-5 flex items-start gap-2 rounded-[var(--l-radius-sm)] bg-matte-danger-tint p-3 text-sm text-matte-danger">
+                <WarningCircleIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 break-words">{error}</span>
               </div>
             )}
 
             <div className="mt-6 grid gap-2.5">
-              <button type="button" onClick={onGithubAuth} disabled={loading} className={`${styles.provider} ${styles.providerPrimary} ${home.focusRing}`}>
+              <button type="button" onClick={onGithubAuth} disabled={loading} className={`ui-btn h-11 w-full ${styles.github}`}>
                 <Image src="/github-mark.svg" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
                 Continue with GitHub
               </button>
-              <button type="button" onClick={onGoogleAuth} disabled={loading} className={`${styles.provider} ${home.focusRing}`}>
+              <button type="button" onClick={onGoogleAuth} disabled={loading} className="ui-btn ui-btn-secondary h-11 w-full">
                 <Image src="/google.svg" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
                 Continue with Google
               </button>
               {onAppleAuth && (
-                <button type="button" onClick={onAppleAuth} disabled={loading} className={`${styles.provider} ${home.focusRing}`}>
+                <button type="button" onClick={onAppleAuth} disabled={loading} className="ui-btn ui-btn-secondary h-11 w-full">
                   <AppleIcon className="h-[18px] w-[18px]" aria-hidden="true" />
                   Continue with Apple
                 </button>
@@ -136,7 +137,7 @@ export function AuthPage({
                 Icon={LockIcon}
                 aside={
                   signin && onResetPassword ? (
-                    <button type="button" onClick={handleResetClick} disabled={loading} className={`text-[13px] text-[var(--l-blue)] hover:underline ${home.focusRing}`}>
+                    <button type="button" onClick={handleResetClick} disabled={loading} className="ui-link rounded text-[13px]">
                       Forgot password?
                     </button>
                   ) : null
@@ -168,21 +169,21 @@ export function AuthPage({
                 </Field>
               )}
 
-              <button type="submit" disabled={loading} className={`${styles.submit} mt-1 ${home.focusRing}`}>
+              <button type="submit" disabled={loading} aria-busy={loading} className="ui-btn ui-btn-primary mt-1 h-11 w-full">
                 {loading ? "Working…" : signin ? "Sign in" : "Create account"}
               </button>
             </form>
 
             <p className="mt-6 text-center text-sm text-[var(--l-muted)]">
               {signin ? "New to SEFGH? " : "Already have an account? "}
-              <Link href={signin ? "/signup" : "/login"} className={`font-semibold text-[var(--l-blue)] hover:underline ${home.focusRing}`}>
+              <Link href={signin ? "/signup" : "/login"} className="ui-link rounded font-semibold">
                 {signin ? "Create an account" : "Sign in"}
               </Link>
             </p>
             <p className="mt-4 text-center text-xs leading-relaxed text-[var(--l-muted)]">
               By continuing you agree to the{" "}
-              <Link href="/terms" className="text-[var(--l-blue)] hover:underline">Terms of Service</Link> and{" "}
-              <Link href="/privacy" className="text-[var(--l-blue)] hover:underline">Privacy Policy</Link>.
+              <Link href="/terms" className="ui-link rounded">Terms of Service</Link> and{" "}
+              <Link href="/privacy" className="ui-link rounded">Privacy Policy</Link>.
             </p>
 
             {/* Phones: the quote follows the form. */}
@@ -207,7 +208,7 @@ function Field({ id, label, Icon, aside = null, children }) {
         {aside}
       </div>
       <div className={styles.field}>
-        <Icon className="h-4 w-4 shrink-0 text-[var(--l-muted)]" aria-hidden="true" />
+        <Icon className="h-4 w-4 shrink-0 text-[var(--l-quiet)]" aria-hidden="true" />
         {children}
       </div>
     </div>
@@ -222,7 +223,7 @@ function Reveal({ shown, onToggle, disabled, what }) {
       disabled={disabled}
       aria-label={shown ? `Hide ${what}` : `Show ${what}`}
       aria-pressed={shown}
-      className={`shrink-0 text-[var(--l-muted)] hover:text-[var(--l-ink)] ${home.focusRing}`}
+      className="ui-icon-btn -mr-1.5 h-8 w-8 rounded-lg"
     >
       {shown ? <EyeSlashIcon className="h-4 w-4" aria-hidden="true" /> : <EyeIcon className="h-4 w-4" aria-hidden="true" />}
     </button>

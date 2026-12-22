@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretDownIcon, SparkleIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CheckIcon, SparkleIcon } from "@phosphor-icons/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,14 +23,11 @@ function Chip({ label, value, options, onChange, active }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={`inline-flex h-[34px] items-center gap-1.5 rounded-[var(--l-radius-sm)] border px-3 text-[13px] ${styles.mono} ${styles.focusRing} ${
-          active
-            ? "border-[rgba(88,166,255,0.5)] bg-[rgba(56,139,253,0.1)] text-[var(--l-ink)]"
-            : "border-[var(--l-line)] bg-[var(--l-surface)] text-[var(--l-muted)] hover:text-[var(--l-ink)]"
-        }`}
+        className={`ui-chip ${active ? "ui-chip-on" : ""} ${styles.mono}`}
       >
+        {active && <CheckIcon className="h-3.5 w-3.5 text-[var(--l-green)]" aria-hidden="true" />}
         {active ? `${label}: ${current?.[1]}` : label}
-        <CaretDownIcon className="h-3 w-3" aria-hidden="true" />
+        <CaretDownIcon className="h-3 w-3 text-[var(--l-quiet)]" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="dark max-h-72 overflow-y-auto">
         <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
@@ -45,7 +42,7 @@ function Chip({ label, value, options, onChange, active }) {
   );
 }
 
-/** F1: the old navbar filters as chips under the bar; active ones turn blue. */
+/** F1: the old navbar filters as chips in the search surface; an active one takes a check, a fill and an edge. */
 export function SearchFilterChips({ language, setLanguage, stars, setStars, sort, setSort, advancedFilters, setAdvancedFilters, onClear }) {
   const setAdv = (key) => (v) => setAdvancedFilters({ ...advancedFilters, [key]: v });
   const anyActive = Boolean(language || stars || (sort && sort !== "all") || advancedFilters.license || advancedFilters.dateRange);
@@ -58,7 +55,7 @@ export function SearchFilterChips({ language, setLanguage, stars, setStars, sort
       <Chip label="License" value={advancedFilters.license || ""} options={LICENSES} onChange={setAdv("license")} active={Boolean(advancedFilters.license)} />
       <Chip label="Sort" value={sort || "all"} options={SORTS} onChange={setSort} active={Boolean(sort && sort !== "all")} />
       {anyActive && (
-        <button type="button" onClick={onClear} className={`ml-auto rounded px-1 text-xs text-[var(--l-blue)] hover:underline ${styles.mono} ${styles.focusRing}`}>
+        <button type="button" onClick={onClear} className={`ui-link ml-auto rounded px-2 py-1.5 text-xs ${styles.mono}`}>
           Clear all
         </button>
       )}
@@ -70,16 +67,14 @@ export function SearchFilterChips({ language, setLanguage, stars, setStars, sort
 export function UnderstoodAs({ query }) {
   const a = analyzeQuery(query);
   if (!a) return null;
-  const chip = (text, cls) => (
-    <span className={`rounded-full px-2.5 py-1 text-[11px] ${cls}`}>{text}</span>
-  );
+  const chip = (text) => <span className="ui-tag">{text}</span>;
   return (
-    <p className={`flex flex-wrap items-center gap-2.5 text-[13px] text-[var(--l-muted)] ${styles.mono}`}>
-      <SparkleIcon className="h-4 w-4" aria-hidden="true" />
+    <p className={`flex flex-wrap items-center gap-2 text-xs text-[var(--l-quiet)] ${styles.mono}`}>
+      <SparkleIcon className="h-3.5 w-3.5" aria-hidden="true" />
       <span>Understood as</span>
-      {a.language && chip(`language: ${a.language}`, "bg-[rgba(56,139,253,0.1)] text-[var(--l-blue)]")}
-      {a.useCase && chip(`type: ${a.useCase}`, "bg-[rgba(63,185,80,0.1)] text-[var(--l-green)]")}
-      {a.pattern && chip(`pattern: ${a.pattern}`, "bg-[rgba(163,113,247,0.12)] text-[var(--l-purple)]")}
+      {a.language && chip(`language: ${a.language}`)}
+      {a.useCase && chip(`type: ${a.useCase}`)}
+      {a.pattern && chip(`pattern: ${a.pattern}`)}
     </p>
   );
 }

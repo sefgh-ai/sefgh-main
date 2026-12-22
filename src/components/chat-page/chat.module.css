@@ -81,7 +81,7 @@
 @keyframes menuIn {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: translateY(4px);
   }
 }
 
@@ -99,6 +99,56 @@
   50% {
     opacity: 0;
   }
+}
+
+/*
+ * The conversation is one opaque column from the header to the bottom edge;
+ * the shader moves on either side of it and never behind the words. The gutter
+ * is reserved in both parts, so the composer lines up with the messages with
+ * or without a scrollbar.
+ */
+.main {
+  container-type: inline-size;
+}
+.scroller,
+.dock {
+  scrollbar-gutter: stable;
+}
+/* Beside the canvas and on phones the column fills the space. Its scrollbar
+ * gutter is painted too, so no strip of the shader is left down one side. */
+@container (max-width: 920px) {
+  .scroller,
+  .dock {
+    background: var(--l-bg);
+  }
+}
+.dock {
+  flex: none;
+  overflow: hidden;
+}
+.column {
+  width: 100%;
+  max-width: 840px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  background: var(--l-bg);
+}
+@media (min-width: 640px) {
+  .column {
+    padding-inline: 40px;
+  }
+}
+
+/* What the person asked: a raised surface with a flat fill. */
+.asked {
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--l-hover);
+  color: var(--l-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* Long-form answer text: a readable measure inside the column. */

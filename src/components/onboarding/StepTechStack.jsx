@@ -4,8 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { saveStepTechStack } from "@/lib/supabase/onboarding";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { CaretLeftIcon, RobotIcon } from "@phosphor-icons/react";
+import { ChoiceChip, StepCount, StepLabel, StepMessage, StepNav } from "./OnboardingParts";
 
 const techCategories = {
   frontend: {
@@ -102,48 +101,21 @@ export function StepTechStack({ userId, onNext, onBack }) {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Bot message */}
-      <div className="flex gap-2 sm:gap-3">
-        <div className="flex-shrink-0">
-          <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-[#238636] flex items-center justify-center">
-            <RobotIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
-          </div>
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="bg-[#161b22] border border-[#30363d] rounded-lg p-3 sm:p-4">
-            <p className="text-foreground text-xs sm:text-sm">
-              Awesome! 🚀 Now, what technologies are you interested in?
-            </p>
-            <p className="text-[#8b949e] text-[10px] sm:text-xs mt-1">
-              Select all that apply - this helps us show you relevant
-              repositories
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-5 sm:space-y-6">
+      <StepMessage note="Select all that apply - this helps us show you relevant repositories">
+        Awesome! 🚀 Now, what technologies are you interested in?
+      </StepMessage>
 
       {/* Tech stack selection */}
-      <div className="space-y-3 sm:space-y-4 max-h-[200px] sm:max-h-[280px] overflow-y-auto pr-1 sm:pr-2 scrollbar-thin">
+      <div className="space-y-4">
         {Object.entries(techCategories).map(([key, category]) => (
-          <div key={key} className="space-y-1.5 sm:space-y-2">
-            <label className="text-[10px] sm:text-xs font-medium text-[#8b949e] uppercase tracking-wide">
-              {category.label}
-            </label>
+          <div key={key} className="space-y-2" role="group" aria-label={category.label}>
+            <p className="text-xs font-medium text-matte-quiet">{category.label}</p>
             <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {category.items.map((tech) => (
-                <Badge
-                  key={tech}
-                  variant={selectedTech.includes(tech) ? "default" : "outline"}
-                  className={`cursor-pointer transition-all text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 ${
-                    selectedTech.includes(tech)
-                      ? "bg-[#238636] hover:bg-[#2ea043] text-foreground border-[#238636]"
-                      : "bg-[#161b22] hover:bg-[#21262d] text-[#8b949e] border-[#30363d] hover:border-[#8b949e]"
-                  }`}
-                  onClick={() => toggleTech(tech)}
-                >
+                <ChoiceChip key={tech} selected={selectedTech.includes(tech)} onSelect={() => toggleTech(tech)}>
                   {tech}
-                </Badge>
+                </ChoiceChip>
               ))}
             </div>
           </div>
@@ -151,56 +123,29 @@ export function StepTechStack({ userId, onNext, onBack }) {
       </div>
 
       {/* Primary language */}
-      <div className="space-y-2 sm:space-y-3 pt-3 sm:pt-4 border-t border-[#21262d]">
-        <label className="text-xs sm:text-sm font-medium text-foreground">
-          Primary programming language?
-        </label>
-        <div className="flex flex-wrap gap-1.5 sm:gap-2">
+      <div className="space-y-3 border-t border-matte-line pt-4">
+        <StepLabel>Primary programming language?</StepLabel>
+        <div className="flex flex-wrap gap-1.5 sm:gap-2" role="group" aria-label="Primary programming language?">
           {languages.map((lang) => (
-            <Badge
-              key={lang}
-              variant={primaryLanguage === lang ? "default" : "outline"}
-              className={`cursor-pointer transition-all text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 ${
-                primaryLanguage === lang
-                  ? "bg-[#58a6ff] hover:bg-[#79c0ff] text-foreground border-[#58a6ff]"
-                  : "bg-[#161b22] hover:bg-[#21262d] text-[#8b949e] border-[#30363d] hover:border-[#8b949e]"
-              }`}
-              onClick={() => setPrimaryLanguage(lang)}
-            >
+            <ChoiceChip key={lang} selected={primaryLanguage === lang} onSelect={() => setPrimaryLanguage(lang)}>
               {lang}
-            </Badge>
+            </ChoiceChip>
           ))}
         </div>
       </div>
 
-      {/* Selection summary */}
       {selectedTech.length > 0 && (
-        <div className="bg-[#161b22] border border-[#30363d] rounded-lg p-2 sm:p-3">
-          <p className="text-[10px] sm:text-xs text-[#8b949e]">
-            Selected: {selectedTech.length}{" "}
-            {selectedTech.length === 1 ? "technology" : "technologies"}
-          </p>
-        </div>
+        <StepCount>
+          Selected: {selectedTech.length}{" "}
+          {selectedTech.length === 1 ? "technology" : "technologies"}
+        </StepCount>
       )}
 
-      {/* Navigation buttons */}
-      <div className="flex justify-between pt-2 sm:pt-4">
-        <Button
-          onClick={onBack}
-          variant="ghost"
-          className="text-[#8b949e] hover:text-foreground hover:bg-[#21262d] text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3"
-        >
-          <CaretLeftIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-0.5 sm:mr-1" />
-          Back
-        </Button>
-        <Button
-          onClick={handleContinue}
-          disabled={selectedTech.length === 0 || !primaryLanguage || loading}
-          className="bg-[#238636] hover:bg-[#2ea043] text-foreground text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4"
-        >
+      <StepNav onBack={onBack}>
+        <Button onClick={handleContinue} disabled={selectedTech.length === 0 || !primaryLanguage || loading} aria-busy={loading}>
           {loading ? "Saving..." : "Continue"}
         </Button>
-      </div>
+      </StepNav>
     </div>
   );
 }

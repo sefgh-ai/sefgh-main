@@ -64,7 +64,7 @@ export default function SecurityTab() {
 
       <SettingGroup title="Sign out" note="Signing out ends the session for real; you will need to sign in again.">
         <SettingRow title="Sign out of this device" text="Ends this browser's session. You stay signed in on your other devices.">
-          <button type="button" onClick={() => end("local")} disabled={busy !== null} className={s.action}>
+          <button type="button" onClick={() => end("local")} disabled={busy !== null} className="ui-btn ui-btn-sm ui-btn-secondary">
             <SignOutIcon className="h-3.5 w-3.5" aria-hidden="true" />
             {busy === "local" ? "Signing out…" : "Sign out"}
           </button>
@@ -78,10 +78,10 @@ export default function SecurityTab() {
                 <div className={s.confirm} role="alert">
                   <p className="text-[var(--l-ink)]">Sign out of every device, including this one?</p>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => end("global")} disabled={busy !== null} className={`${s.action} ${s.actionDanger}`}>
+                    <button type="button" onClick={() => end("global")} disabled={busy !== null} className="ui-btn ui-btn-sm ui-btn-danger">
                       {busy === "global" ? "Signing out…" : "Sign out everywhere"}
                     </button>
-                    <button type="button" onClick={() => setConfirmingAll(false)} disabled={busy !== null} className={s.action}>
+                    <button type="button" onClick={() => setConfirmingAll(false)} disabled={busy !== null} className="ui-btn ui-btn-sm ui-btn-secondary">
                       Cancel
                     </button>
                   </div>
@@ -91,7 +91,7 @@ export default function SecurityTab() {
           }
         >
           {!confirmingAll && (
-            <button type="button" onClick={() => setConfirmingAll(true)} disabled={busy !== null} className={`${s.action} ${s.actionDanger}`}>
+            <button type="button" onClick={() => setConfirmingAll(true)} disabled={busy !== null} className="ui-btn ui-btn-sm ui-btn-secondary">
               <SignOutIcon className="h-3.5 w-3.5" aria-hidden="true" />
               Sign out everywhere
             </button>

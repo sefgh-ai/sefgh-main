@@ -66,7 +66,7 @@ export default function AccountTab() {
         {avatar ? (
           <Image src={avatar} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-full object-cover" />
         ) : (
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a371f7] to-[#6e40c9] text-lg font-semibold text-[#0d1117]">
+          <span className="ui-avatar h-14 w-14 text-lg">
             {initials()}
           </span>
         )}
@@ -74,7 +74,7 @@ export default function AccountTab() {
           <div className="flex flex-wrap items-center gap-2">
             <p className="truncate text-base font-semibold">{name}</p>
             {verified && (
-              <span className={s.badge}>
+              <span className="ui-status" data-tone="good">
                 <CheckCircleIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 Verified
               </span>
@@ -87,7 +87,7 @@ export default function AccountTab() {
             </p>
           )}
         </div>
-        <Link href="/profile" className={s.action}>
+        <Link href="/profile" className="ui-btn ui-btn-sm ui-btn-secondary">
           Edit profile
         </Link>
       </div>
@@ -99,16 +99,16 @@ export default function AccountTab() {
             text={memberSince ? `${memberSince}${accountAge() ? ` · ${accountAge()}` : ""}` : "Not known"}
           />
           <SettingRow title="GitHub account" text={githubUsername ? `Connected as @${githubUsername}` : "Not connected. Sign in with GitHub to connect it."}>
-            <span className={`${s.badge} ${githubUsername ? "" : s.badgeMuted}`}>{githubUsername ? "Connected" : "Not connected"}</span>
+            <span className="ui-status" data-tone={githubUsername ? "good" : undefined}>{githubUsername ? "Connected" : "Not connected"}</span>
           </SettingRow>
           <SettingRow title="User ID" text={<span className="break-all font-mono text-[12px]">{userId}</span>}>
-            <button type="button" onClick={copyUserId} className={s.action} aria-label="Copy user ID">
+            <button type="button" onClick={copyUserId} className="ui-btn ui-btn-sm ui-btn-secondary" aria-label="Copy user ID">
               <CopyIcon className="h-3.5 w-3.5" aria-hidden="true" />
               Copy
             </button>
           </SettingRow>
           <SettingRow title="Plan" text="Free. SEFGH Pro is not on sale yet.">
-            <Link href="/pricing" className={s.action}>
+            <Link href="/pricing" className="ui-btn ui-btn-sm ui-btn-secondary">
               See plans
             </Link>
           </SettingRow>

@@ -36,11 +36,11 @@ export function RepoQRCode({ repoFullName }) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="icon" title="Show QR Code">
-          <QrCodeIcon className="h-4 w-4" />
-        </Button>
+        <button type="button" title="Show QR Code" aria-label="Show QR Code" className="ui-icon-btn">
+          <QrCodeIcon className="h-4 w-4" aria-hidden="true" />
+        </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="dark text-foreground sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Repository QR Code</DialogTitle>
         </DialogHeader>
@@ -48,7 +48,7 @@ export function RepoQRCode({ repoFullName }) {
           {qrCodeUrl ? (
             <>
               {/* White quiet zone in both themes, so the code stays scannable. */}
-              <div className="p-4 bg-white rounded-lg">
+              <div className="rounded-xl bg-white p-4">
                 <Image
                   src={qrCodeUrl}
                   alt={`QR code linking to the ${repoFullName} repository on GitHub`}
@@ -67,7 +67,7 @@ export function RepoQRCode({ repoFullName }) {
               </Button>
             </>
           ) : (
-            <div className="w-64 h-64 bg-muted animate-pulse rounded-lg" />
+            <div className="ui-skeleton h-64 w-64" />
           )}
         </div>
       </DialogContent>
