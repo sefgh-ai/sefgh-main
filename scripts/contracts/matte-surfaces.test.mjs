@@ -145,3 +145,23 @@ test('redesigned header, repo toolbar and landing pills are opaque', () => {
   assert.match(pill, /background: var\(--l-surface\);/);
   assert.doesNotMatch(pill, /inset|rgba/);
 });
+
+// animate-in and animate-out replace the element's own transform while they
+// run. A box centred with translate(-50%, -50%) needs the same offset in the
+// animation, or it opens half a screen down and right and slides into place.
+test('centred boxes stay centred while they fade in and out', () => {
+  const need = ['slide-in-from-left-1/2', 'slide-in-from-top-1/2', 'slide-out-to-left-1/2', 'slide-out-to-top-1/2'];
+  let centred = 0;
+  const wrong = [];
+  for (const file of sources(new URL('src', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'))) {
+    const src = readFileSync(file, 'utf8');
+    for (const [classes] of src.matchAll(/(["'`])(?:(?!\1)[^\n])*animate-in(?:(?!\1)[^\n])*\1/g)) {
+      if (!/(?<![\w-])(?:translate-x-\[-50%\]|-translate-x-1\/2)/.test(classes)) continue;
+      centred += 1;
+      const missing = need.filter((n) => !classes.includes(n));
+      if (missing.length) wrong.push(`${file}: ${missing.join(' ')}`);
+    }
+  }
+  assert.ok(centred >= 2, 'the dialog and the alert dialog are centred boxes');
+  assert.deepEqual(wrong, []);
+});
