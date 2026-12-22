@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import RepoLink from "@/components/RepoLink";
 import { useSyncExternalStore } from "react";
 import { BookOpenIcon, ClockIcon, PlusIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { Scout } from "@/components/brand/SefghMark";
@@ -97,19 +98,22 @@ function ContinuePanel({ repos, searches, side, onSide }) {
         <p className="py-3 text-sm text-[var(--l-muted)]">Nothing yet. Open a repository or run a search and it will show up here.</p>
       ) : (
         <ul>
-          {items.map((it, i) => (
-            <li key={`${it.kind}-${it.label}`} className={i ? "border-t border-[var(--l-line)]" : ""}>
-              <Link href={it.href} className={`flex items-center gap-3 rounded py-2.5 ${styles.focusRing}`}>
-                <span className={`grid w-[18px] place-items-center ${it.kind === "repo" ? "text-[var(--l-blue)]" : "text-[var(--l-green)]"}`} aria-hidden="true">
-                  {it.kind === "repo" ? <BookOpenIcon className="h-4 w-4" /> : <span className={styles.mono}>❯</span>}
-                </span>
-                <span className={`min-w-0 flex-1 truncate text-sm ${styles.mono} ${it.kind === "repo" ? "font-semibold text-[var(--l-blue)]" : ""}`}>
-                  {it.label}
-                </span>
-                <span className={`shrink-0 text-xs text-[var(--l-muted)] ${styles.mono}`}>{it.meta}</span>
-              </Link>
-            </li>
-          ))}
+          {items.map((it, i) => {
+            const ItemLink = it.kind === "repo" ? RepoLink : Link;
+            return (
+              <li key={`${it.kind}-${it.label}`} className={i ? "border-t border-[var(--l-line)]" : ""}>
+                <ItemLink href={it.href} className={`flex items-center gap-3 rounded py-2.5 ${styles.focusRing}`}>
+                  <span className={`grid w-[18px] place-items-center ${it.kind === "repo" ? "text-[var(--l-blue)]" : "text-[var(--l-green)]"}`} aria-hidden="true">
+                    {it.kind === "repo" ? <BookOpenIcon className="h-4 w-4" /> : <span className={styles.mono}>❯</span>}
+                  </span>
+                  <span className={`min-w-0 flex-1 truncate text-sm ${styles.mono} ${it.kind === "repo" ? "font-semibold text-[var(--l-blue)]" : ""}`}>
+                    {it.label}
+                  </span>
+                  <span className={`shrink-0 text-xs text-[var(--l-muted)] ${styles.mono}`}>{it.meta}</span>
+                </ItemLink>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

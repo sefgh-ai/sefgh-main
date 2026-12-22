@@ -1,8 +1,10 @@
 "use client";
 
-import { CaretLeftIcon, CaretRightIcon, GitForkIcon, ListIcon, RowsIcon, SquaresFourIcon, StarIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon, CaretLeftIcon, CaretRightIcon, GitForkIcon, ListIcon, RowsIcon, SquaresFourIcon, StarIcon } from "@phosphor-icons/react";
 import { formatCompactNumber, formatRelativeTime } from "@/lib/utils/formatters";
 import { GITHUB_SEARCH_RESULT_LIMIT, lastSearchPage } from "@/lib/github/search-pages";
+import RepoLink from "@/components/RepoLink";
+import { repoTone, TONES } from "@/lib/repo-tone";
 import styles from "@/components/home/home.module.css";
 
 const PER_PAGE = 30;
@@ -12,12 +14,6 @@ const LANG_COLORS = {
   JavaScript: "#f1e05a", TypeScript: "#3178c6", Python: "#3572a5", Java: "#b07219", Go: "#00add8", Rust: "#dea584",
   "C++": "#f34b7d", "C#": "#178600", Ruby: "#701516", PHP: "#4f5d95", Swift: "#f05138", Kotlin: "#a97bff", C: "#555555",
 };
-const TINTS = ["#a371f7", "#58a6ff", "#3fb950", "#ffa657", "#f778ba"];
-function tint(name = "") {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return TINTS[h % TINTS.length];
-}
 const mono2 = (repo) => (repo.name || repo.full_name?.split("/")[1] || "?").slice(0, 2).toUpperCase();
 const ago = (iso) => (iso ? formatRelativeTime(iso).toLowerCase() : "—");
 
@@ -63,7 +59,7 @@ function Tile({ repo, size = 40 }) {
   return (
     <span
       className={`grid shrink-0 place-items-center rounded-[var(--l-radius-sm)] font-bold text-[#0d1117] ${styles.display}`}
-      style={{ width: size, height: size, background: tint(repo.full_name), fontSize: size > 34 ? 13 : 12 }}
+      style={{ width: size, height: size, background: TONES[repoTone(repo.full_name)], fontSize: size > 34 ? 13 : 12 }}
       aria-hidden="true"
     >
       {mono2(repo)}
@@ -73,12 +69,24 @@ function Tile({ repo, size = 40 }) {
 
 const meta = `flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--l-muted)] ${styles.mono}`;
 
-function Rows({ repos, onOpen }) {
+function ResultLink({ repo, className, children }) {
+  return (
+    <RepoLink
+      href={`/repo/${repo.full_name}`}
+      aria-label={`${repo.full_name} (opens in a new tab)`}
+      className={className}
+    >
+      {children}
+    </RepoLink>
+  );
+}
+
+function Rows({ repos }) {
   return (
     <ul className="flex flex-col gap-3">
       {repos.map((r) => (
         <li key={r.id || r.full_name}>
-          <button type="button" onClick={() => onOpen(r)} className={`${styles.card} ${styles.row} flex w-full gap-4 p-[18px] text-left ${styles.focusRing}`}>
+          <ResultLink repo={r} className={`${styles.card} ${styles.row} flex w-full gap-4 p-[18px] text-left ${styles.focusRing}`}>
             <Tile repo={r} />
             <span className="flex min-w-0 flex-1 flex-col gap-2">
               <span className={`truncate text-[15px] font-semibold text-[var(--l-blue)] ${styles.mono}`}>{r.full_name}</span>
@@ -97,24 +105,26 @@ function Rows({ repos, onOpen }) {
                 </span>
               )}
             </span>
-          </button>
+            <ArrowUpRightIcon className="h-4 w-4 shrink-0 text-[var(--l-muted)]" aria-hidden="true" />
+          </ResultLink>
         </li>
       ))}
     </ul>
   );
 }
 
-function Cards({ repos, onOpen }) {
+function Cards({ repos }) {
   return (
     <ul className="grid gap-4 md:grid-cols-2">
       {repos.map((r) => (
         <li key={r.id || r.full_name}>
-          <button type="button" onClick={() => onOpen(r)} className={`${styles.card} ${styles.row} flex h-full w-full flex-col overflow-hidden text-left ${styles.focusRing}`}>
+          <ResultLink repo={r} className={`${styles.card} ${styles.row} flex h-full w-full flex-col overflow-hidden text-left ${styles.focusRing}`}>
             <span className="h-[3px] w-full" style={{ background: LANG_COLORS[r.language] || "var(--l-line)" }} aria-hidden="true" />
             <span className="flex flex-1 flex-col gap-2.5 p-[18px]">
               <span className="flex items-center gap-3">
                 <Tile repo={r} size={34} />
                 <span className={`min-w-0 flex-1 truncate text-sm font-semibold text-[var(--l-blue)] ${styles.mono}`}>{r.full_name}</span>
+                <ArrowUpRightIcon className="h-4 w-4 shrink-0 text-[var(--l-muted)]" aria-hidden="true" />
               </span>
               <span className="line-clamp-2 min-h-[40px] text-sm text-[var(--l-muted)]">{r.description || "No description"}</span>
               <span className={`${meta} mt-auto`}>
@@ -123,7 +133,7 @@ function Cards({ repos, onOpen }) {
                 <span className="flex items-center gap-1"><GitForkIcon className="h-3.5 w-3.5" aria-hidden="true" />{formatCompactNumber(r.forks_count || 0)}</span>
               </span>
             </span>
-          </button>
+          </ResultLink>
         </li>
       ))}
     </ul>
@@ -132,7 +142,7 @@ function Cards({ repos, onOpen }) {
 
 const GRID = "md:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)_80px_80px_110px]";
 
-function Table({ repos, onOpen }) {
+function Table({ repos }) {
   return (
     <div className={`${styles.card} overflow-hidden`} role="table" aria-label="Results">
       <div role="row" className={`hidden gap-3.5 border-b border-[var(--l-line)] bg-[var(--l-bg-deep)] px-[18px] py-3 text-[11px] uppercase tracking-[0.06em] text-[var(--l-muted)] md:grid ${GRID} ${styles.mono}`}>
@@ -143,25 +153,26 @@ function Table({ repos, onOpen }) {
         <span role="columnheader">Updated</span>
       </div>
       {repos.map((r, i) => (
-        <button
+        <div
           key={r.id || r.full_name}
-          type="button"
           role="row"
-          onClick={() => onOpen(r)}
-          className={`${styles.row} grid w-full grid-cols-[1fr_auto_auto] items-center gap-x-3.5 gap-y-1.5 px-[18px] py-3.5 text-left md:gap-y-0 ${GRID} ${i ? "border-t border-[var(--l-line)]" : ""} [&>*:first-child]:col-span-3 md:[&>*:first-child]:col-span-1 ${styles.focusRing}`}
+          className={`${styles.row} relative grid w-full grid-cols-[1fr_auto_auto] items-center gap-x-3.5 gap-y-1.5 px-[18px] py-3.5 text-left md:gap-y-0 ${GRID} ${i ? "border-t border-[var(--l-line)]" : ""} [&>*:first-child]:col-span-3 md:[&>*:first-child]:col-span-1`}
         >
-          <span className="flex min-w-0 items-center gap-3">
-            <Tile repo={r} size={30} />
-            <span className="min-w-0">
-              <span className={`block truncate text-sm font-semibold text-[var(--l-blue)] ${styles.mono}`}>{r.full_name}</span>
-              <span className="block truncate text-[13px] text-[var(--l-muted)]">{r.description || "No description"}</span>
-            </span>
+          <span role="cell" className="min-w-0">
+            <ResultLink repo={r} className={`flex min-w-0 items-center gap-3 after:absolute after:inset-0 ${styles.focusRing}`}>
+              <Tile repo={r} size={30} />
+              <span className="min-w-0">
+                <span className={`block truncate text-sm font-semibold text-[var(--l-blue)] ${styles.mono}`}>{r.full_name}</span>
+                <span className="block truncate text-[13px] text-[var(--l-muted)]">{r.description || "No description"}</span>
+              </span>
+              <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--l-muted)]" aria-hidden="true" />
+            </ResultLink>
           </span>
-          <span className={meta}><Lang repo={r} /></span>
-          <span className={meta}>★ {formatCompactNumber(r.stargazers_count || 0)}</span>
-          <span className={`${meta} hidden md:flex`}>{formatCompactNumber(r.forks_count || 0)}</span>
-          <span className={`${meta} hidden md:flex`}>{ago(r.updated_at)}</span>
-        </button>
+          <span role="cell" className={meta}><Lang repo={r} /></span>
+          <span role="cell" className={meta}>★ {formatCompactNumber(r.stargazers_count || 0)}</span>
+          <span role="cell" className={`${meta} hidden md:flex`}>{formatCompactNumber(r.forks_count || 0)}</span>
+          <span role="cell" className={`${meta} hidden md:flex`}>{ago(r.updated_at)}</span>
+        </div>
       ))}
     </div>
   );
@@ -218,7 +229,7 @@ function Pagination({ currentPage, totalCount, onPageChange, pending = false }) 
 }
 
 /** R1 rows, R2 cards, R3 table behind one switch, then pagination (as before). */
-export default function SearchResultsViews({ view, repos, loading, pagePending = false, totalCount, currentPage, onPageChange, onOpen }) {
+export default function SearchResultsViews({ view, repos, loading, pagePending = false, totalCount, currentPage, onPageChange }) {
   if (loading) {
     return (
       <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading results">
@@ -238,7 +249,7 @@ export default function SearchResultsViews({ view, repos, loading, pagePending =
   const View = view === "cards" ? Cards : view === "table" ? Table : Rows;
   return (
     <>
-      <View repos={repos} onOpen={onOpen} />
+      <View repos={repos} />
       <Pagination currentPage={currentPage} totalCount={totalCount} onPageChange={onPageChange} pending={pagePending} />
     </>
   );

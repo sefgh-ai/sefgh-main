@@ -106,8 +106,34 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released PERF-002 (2026-12-15) on branch `claude/perf-002-starred-count` (base `0b6c914`).
+- **Active writer:** none
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: FLOW-002 Grain Glow (Codex, 2026-12-22)
+
+Status: Local implementation complete. Writer released by Codex. Owner review pending.
+
+The owner rejected the five background colours. Kept FLOW-001 navigation and replaced the animated radial layers with the supplied Grain Glow GLSL, #5b54f5 violet, pale pink clouds and grain. Focus, hover and open repositories stay in the violet family. Updated the Home heading to match and applied a readability scrim. Reduced motion renders still, hidden tabs stop drawing, and loss of WebGL falls back to CSS.
+
+Branch codex/flow-repo-navigation, base and HEAD d0f06f1, D:/SEFGH/sefgh-ui-flow. Uncommitted FLOW-001 work remains. This pass changed docs/coordination.md, src/components/home/{FlowFrame.jsx,GrainGlow.jsx,flow.module.css,home.module.css} and scripts/contracts/matte-surfaces.test.mjs. No commit, merge, push or deployment. Target redesign/integration only.
+
+Checks passed — git diff --check, 10 focused tests, production build with local public configuration, npm run lint, local Chrome Home 1440x900 real public Go feed (6 links), Search desktop and 390x844 recorded public diagrams data. WebGL draw calls confirmed, live reduced-motion stop/resume and canvas width on phone checked. No signed-in session or physical device testing. Local servers stopped. Clip decoded in full (1440x900, 300 frames). QA in D:/AI VIDEOS/films/sefgh-launch/review/grain-glow. Preview HTML uses captured UI layers and live shader. No launch film changes. Next run npm run handoff with Windows PowerShell modules on the process path and check node scripts/agent-handoff.mjs --status. Final results in D:/AI VIDEOS/CHECKPOINT.md. Review visual direction with owner before any integration.
+
+## Handoff: FLOW-001 repository navigation and flowing backgrounds (Codex, 2026-12-21)
+
+Status: Local implementation complete. Writer released by Codex. Owner visual review pending.
+
+The owner removed the repository side preview from scope in favor of full repository pages. Native links open SEFGH repository pages in separate tabs from Search, Home, Trending, Starred and Scout including shared answers. Explicit code canvas and code explorer remain available. The animated backdrop follows the five monogram colors on hover and keyboard focus and carries the palette to the repository. Reduced motion disables drift and fades.
+
+Local checkout D:/SEFGH/sefgh-ui-flow, branch codex/flow-repo-navigation from origin/redesign/integration 33a6d4d fast-forwarded to d0f06f1 (origin/main, base and HEAD). All changes uncommitted. No merge, sync or deployment by Codex. Target redesign/integration only. Older dirty checkout untouched.
+
+Changed files — docs/coordination.md, scripts/contracts/matte-surfaces.test.mjs, scripts/contracts/search-pages.test.mjs, src/components/RepositoryCard.jsx, src/components/chat-page/ChatMessages.jsx, src/components/chat-page/ChatPanel.jsx, src/components/chat-page/ChatView.jsx, src/components/chat/GitHubSearchDialog.jsx, src/components/home/AsciiBackdrop.jsx, src/components/home/HomeProjectTable.jsx, src/components/home/HomeShell.jsx, src/components/home/HomeWelcome.jsx, src/components/library-page/StarredView.jsx, src/components/repo-page/RepoView.jsx, src/components/search-page/RepoPreviewDrawer.jsx, src/components/search-page/SearchResultsViews.jsx, src/components/search-page/SearchView.jsx, src/components/shared-chat/SharedChatView.jsx, src/components/trending-page/TrendingView.jsx, src/components/RepoLink.jsx, src/components/home/FlowFrame.jsx, src/components/home/flow.module.css, src/lib/repo-tone.js.
+
+Checks — npm ci, go build ./cmd/api to temp, npm run build with placeholder and real public config, npm run lint, git diff --check, focused tests passed. First full run 860/861 due to Windows PowerShell module resolution in the CLI ACL fixture. Isolated retest passed with Windows PowerShell module path. Next npm run handoff with the same process-only PSModulePath, then node scripts/agent-handoff.mjs --status. Final verification recorded in D:/AI VIDEOS/CHECKPOINT.md and local status.
+
+Signed-out production Chrome checks at 1280 and 390 — /search?q=mermaid, /repo/mermaid-js/mermaid, /home and /trending. All three search views opened separate tabs with retained results and scroll. Checked keyboard, tone, reduced motion and page width. Slow first popup needed longer timeout. Public Go search worked on both widths initially. Final phone repetition used a saved public GitHub response after 429. Placeholder data calls failed as expected, analytics absent locally. Home checked with fixtures at both widths and again at 1440 using real public client and Go settings (four HTTP 200 responses, six new-tab links after resolving a 401 from mismatched QA settings). /chat went to login. Signed-in chat, Starred, shared answer and manual code tools source/contract only, no authenticated or full-site walkthrough. Existing R-224 and R-234 outside scope. No QA servers running.
+
+D:/AI VIDEOS/films/sefgh-launch/review/flow contains QA probes and screenshots. SEFGH-Flow.mp4 is a 1440x900 local search hover demo using a captured public diagrams response, decoded without errors. No edits to launch cuts. Review locally with owner before any integration or hosting. The supplied shorter hostname returned unrelated redirect HTML, never followed. Canonical app host observed as sefgh-main.vercel.app.
 
 ## Handoff: PERF-002 starred count for Home with no GitHub calls, R-294 (Claude Code, 2026-12-15)
 

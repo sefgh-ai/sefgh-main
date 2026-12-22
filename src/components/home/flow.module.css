@@ -1,0 +1,51 @@
+.frame {
+  isolation: isolate;
+  --l-muted: #c6c6d9;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* Static light when WebGL is unavailable. */
+  background:
+    radial-gradient(ellipse at 95% 20%, #cca4db, transparent 37%),
+    radial-gradient(ellipse at 10% 85%, #5b54f5, transparent 48%),
+    #0d0c16;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--dh-accent, #5b54f5);
+  transition: color 1.2s ease;
+}
+
+/* Concentrate contrast in the reading area, leaving the light visible at the edges. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #0d0c169e 0%, #0d0c16a3 23%, #0d0c1640 45%, #0d0c1626 76%, transparent);
+}
+
+.frame[data-repository-tone="violet"] .art,
+.frame:has([data-tone="violet"]:is(:hover, :focus-visible)) .art { color: #7550f4; }
+.frame[data-repository-tone="blue"] .art,
+.frame:has([data-tone="blue"]:is(:hover, :focus-visible)) .art { color: #425cf6; }
+.frame[data-repository-tone="green"] .art,
+.frame:has([data-tone="green"]:is(:hover, :focus-visible)) .art { color: #516ff4; }
+.frame[data-repository-tone="amber"] .art,
+.frame:has([data-tone="amber"]:is(:hover, :focus-visible)) .art { color: #8e59ed; }
+.frame[data-repository-tone="rose"] .art,
+.frame:has([data-tone="rose"]:is(:hover, :focus-visible)) .art { color: #a056e9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .art { transition: none; }
+}
+@media (forced-colors: active) {
+  .backdrop { display: none; }
+}

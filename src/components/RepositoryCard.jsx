@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import RepoLink from "@/components/RepoLink";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchWithSession } from "@/lib/supabase/session-fetch";
 
@@ -38,8 +38,7 @@ const languageColors = {
   Kotlin: "#A97BFF",
 };
 
-export function RepositoryCard({ repo, onSelect }) {
-  const router = useRouter();
+export function RepositoryCard({ repo }) {
   const { user } = useAuth();
   const [isStarred, setIsStarred] = useState(false);
   const [isStarring, setIsStarring] = useState(false);
@@ -77,20 +76,6 @@ export function RepositoryCard({ repo, onSelect }) {
   const handleOpenGitHub = (e) => {
     e.stopPropagation();
     window.open(repo.html_url, "_blank");
-  };
-
-  const handleCardClick = () => {
-    // Navigate to repo details page
-    const [owner, repoName] = repo.full_name.split("/");
-    router.push(`/repo/${owner}/${repoName}`);
-  };
-
-  const handleOpenCanvas = (e) => {
-    e.stopPropagation();
-    // Open canvas (existing behavior for backward compatibility)
-    if (onSelect) {
-      onSelect(repo);
-    }
   };
 
   const handleStar = async (e) => {
@@ -153,13 +138,14 @@ export function RepositoryCard({ repo, onSelect }) {
 
   return (
     <div
-      onClick={handleCardClick}
-      className="group p-5 rounded-xl border bg-card hover:shadow-lg transition-all duration-200 cursor-pointer hover:border-primary/50"
+      className="group relative p-5 rounded-xl border bg-card hover:shadow-lg transition-all duration-200 cursor-pointer hover:border-primary/50"
     >
       {/* Repository Name */}
       <div className="mb-3">
         <h3 className="text-lg font-semibold text-primary hover:underline">
-          {repo.full_name}
+          <RepoLink href={`/repo/${repo.full_name}`} className="after:absolute after:inset-0">
+            {repo.full_name}
+          </RepoLink>
         </h3>
       </div>
 
@@ -212,7 +198,7 @@ export function RepositoryCard({ repo, onSelect }) {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="relative flex gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
         <Button
           variant={isStarred ? "default" : "outline"}
           size="sm"

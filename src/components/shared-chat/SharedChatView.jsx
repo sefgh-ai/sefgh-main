@@ -162,7 +162,7 @@ export default function SharedChatView({ token, fontClassName = "" }) {
                     {asked ? (
                       <p className="whitespace-pre-wrap text-[17px] font-medium leading-relaxed">{m.content}</p>
                     ) : (
-                      <Answer content={m.content} onOpenRepo={(repo) => repo?.full_name && router.push(`/repo/${repo.full_name}`)} />
+                      <Answer content={m.content} />
                     )}
                   </article>
                 );

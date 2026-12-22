@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import RepoLink from "@/components/RepoLink";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowsClockwiseIcon,
@@ -144,10 +144,10 @@ function EditorsChoice({ items }) {
             <ul className="flex min-w-0 flex-1 gap-2.5 overflow-x-auto [scrollbar-width:none]">
               {items.map((r) => (
                 <li key={r.id} className="shrink-0">
-                  <Link href={href(r)} className={`${styles.card} flex items-center gap-2 px-3 py-2 text-[13px] text-[var(--l-blue)] hover:border-[var(--l-muted)] ${styles.mono} ${styles.focusRing}`}>
+                  <RepoLink href={href(r)} className={`${styles.card} flex items-center gap-2 px-3 py-2 text-[13px] text-[var(--l-blue)] hover:border-[var(--l-muted)] ${styles.mono} ${styles.focusRing}`}>
                     <span className="h-2 w-2 rounded-full" style={{ background: r.languageColor }} aria-hidden="true" />
                     {r.author}/{r.name}
-                  </Link>
+                  </RepoLink>
                 </li>
               ))}
             </ul>
@@ -160,30 +160,30 @@ function EditorsChoice({ items }) {
           <div className={`${styles.card} relative overflow-hidden px-5 py-4`}>
             <div className="relative pr-0 sm:pr-24">
               <div className="flex flex-wrap items-baseline gap-3">
-                <Link href={href(first)} className={`text-lg font-bold text-[var(--l-blue)] hover:underline ${styles.display} ${styles.focusRing}`}>
+                <RepoLink href={href(first)} className={`text-lg font-bold text-[var(--l-blue)] hover:underline ${styles.display} ${styles.focusRing}`}>
                   {first.author}/{first.name}
-                </Link>
+                </RepoLink>
                 {meta(first)}
               </div>
               {first.highlight && (
                 <p className="my-2 border-l-2 border-[var(--l-green)] pl-2.5 text-[13px] text-[var(--l-ink)]">“{first.highlight}”</p>
               )}
-              <Link
+              <RepoLink
                 href={href(first)}
                 className={`mt-1 inline-flex h-[34px] items-center rounded-[var(--l-radius-sm)] bg-[var(--l-accent)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--l-accent-hover)] ${styles.focusRing}`}
               >
                 View repository
-              </Link>
+              </RepoLink>
             </div>
             <Scout width={64} body={SCOUT_PURPLE} title="" className="pointer-events-none absolute bottom-3.5 right-5 hidden text-[#9198a1] sm:block" />
           </div>
           <ul className="flex flex-col gap-3">
             {rest.slice(0, 2).map((r) => (
               <li key={r.id} className="flex-1">
-                <Link href={href(r)} className={`${styles.card} flex h-full items-center gap-2.5 px-3.5 py-3 hover:border-[var(--l-muted)] ${styles.focusRing}`}>
+                <RepoLink href={href(r)} className={`${styles.card} flex h-full items-center gap-2.5 px-3.5 py-3 hover:border-[var(--l-muted)] ${styles.focusRing}`}>
                   <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold text-[var(--l-blue)] ${styles.mono}`}>{r.author}/{r.name}</span>
                   {meta(r)}
-                </Link>
+                </RepoLink>
               </li>
             ))}
           </ul>
@@ -209,7 +209,7 @@ function Leaderboard({ repos }) {
         <span role="columnheader">Stars / day</span>
       </div>
       {repos.map((r, i) => (
-        <Link
+        <RepoLink
           key={r.id ?? `${r.author}/${r.name}`}
           href={`/repo/${r.author}/${r.name}`}
           role="row"
@@ -234,7 +234,7 @@ function Leaderboard({ repos }) {
               {r.starsPerDay == null ? "—" : `+${formatNumber(Math.round(r.starsPerDay))}`}
             </span>
           </span>
-        </Link>
+        </RepoLink>
       ))}
     </div>
   );
@@ -272,7 +272,7 @@ function DeveloperRows({ devs }) {
               <p className={`mt-1.5 truncate text-xs text-[var(--l-muted)] ${styles.mono}`}>
                 Popular repo ·{" "}
                 {repoPath ? (
-                  <Link href={repoPath} className="text-[var(--l-blue)] hover:underline">{d.username}/{d.popularRepo.name}</Link>
+                  <RepoLink href={repoPath} className="text-[var(--l-blue)] hover:underline">{d.username}/{d.popularRepo.name}</RepoLink>
                 ) : (
                   <span>{d.popularRepo?.name}</span>
                 )}
@@ -319,12 +319,12 @@ function TopicHighlights({ repos }) {
             <ul>
               {list.slice(0, 3).map((r, i) => (
                 <li key={r.id ?? `${r.author}/${r.name}`} className={i ? "border-t border-[var(--l-line)]" : ""}>
-                  <Link href={`/repo/${r.author}/${r.name}`} className={`block rounded py-2 ${styles.focusRing}`}>
+                  <RepoLink href={`/repo/${r.author}/${r.name}`} className={`block rounded py-2 ${styles.focusRing}`}>
                     <span className={`block truncate text-[13px] font-medium text-[var(--l-blue)] ${styles.mono}`}>{r.author}/{r.name}</span>
                     <span className={`mt-1 flex items-center gap-1 text-xs text-[var(--l-muted)] ${styles.mono}`}>
                       <StarIcon className="h-3 w-3" aria-hidden="true" />{formatCompactNumber(r.stars)}
                     </span>
-                  </Link>
+                  </RepoLink>
                 </li>
               ))}
             </ul>

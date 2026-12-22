@@ -98,7 +98,7 @@ export default function RepoView({ repoData, sefghData, owner, repoName, fontCla
 
   return (
     <div className={`dark min-h-screen shrink-0 ${styles.root} ${fontClassName}`}>
-      <HomeShell user={user} showSearch={false} title="Repository">
+      <HomeShell user={user} showSearch={false} title="Repository" repository={full}>
         {/* Header (H3) over faint rain (from H2) */}
         <section className="relative overflow-hidden px-4 pt-6 sm:px-8 lg:px-10">
           <ContributionRain className="pointer-events-none absolute inset-0 h-full w-full opacity-30" />

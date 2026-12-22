@@ -21,6 +21,29 @@ test('the last page is the last one GitHub serves', () => {
   assert.equal(lastSearchPage(undefined, 30), 0);
 });
 
+test('all search views link to the full repo in a new tab without a drawer', () => {
+  const results = read('src/components/search-page/SearchResultsViews.jsx');
+  assert.doesNotMatch(read('src/components/search-page/SearchView.jsx'), /RepoPreviewDrawer|onOpen=|setSelected\(/);
+  assert.equal(results.match(/<ResultLink repo=\{r\}/g)?.length, 3);
+  assert.ok(results.includes('href={`/repo/${repo.full_name}`}'));
+  const link = read('src/components/RepoLink.jsx');
+  assert.match(link, /target="_blank"\s+rel="noopener noreferrer"/);
+  assert.match(link, /repoTone\(fullName\)/);
+  assert.match(read('src/components/repo-page/RepoView.jsx'), /repository=\{full\}/);
+  for (const source of ['home/HomeProjectTable', 'home/HomeWelcome', 'search-page/SearchResultsViews',
+    'library-page/StarredView', 'trending-page/TrendingView', 'RepositoryCard']) {
+    assert.match(read(`src/components/${source}.jsx`), /RepoLink/);
+  }
+});
+
+test('Scout suggestions use repository links and keep the canvas for code', () => {
+  const messages = read('src/components/chat-page/ChatMessages.jsx');
+  assert.equal(messages.match(/<RepoLink\b/g)?.length, 2);
+  assert.doesNotMatch(read('src/components/chat-page/ChatView.jsx'), /openRepo|setRepo|panelTab/);
+  assert.doesNotMatch(read('src/components/chat-page/ChatPanel.jsx'), /CodeExplorer/);
+  assert.doesNotMatch(read('src/components/shared-chat/SharedChatView.jsx'), /onOpenRepo/);
+});
+
 test('both the page buttons and "load more" use it', () => {
   // The redesigned results (SEARCH-001); the old SearchResults.jsx went in OLD-UI-001.
   const results = read('src/components/search-page/SearchResultsViews.jsx');

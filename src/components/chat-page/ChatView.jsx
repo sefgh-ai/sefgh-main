@@ -20,6 +20,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import ChatSidebar from "./ChatSidebar";
 import ChatMessages, { ChatWelcome } from "./ChatMessages";
 import ChatComposer from "./ChatComposer";
+import FlowFrame from "@/components/home/FlowFrame";
 import ChatPanel from "./ChatPanel";
 import home from "@/components/home/home.module.css";
 
@@ -45,11 +46,9 @@ export default function ChatView({ fontClassName = "" }) {
 
   // The canvas panel. Its content stays while it slides closed.
   const [panelOpen, setPanelOpen] = useState(false);
-  const [panelTab, setPanelTab] = useState("code");
   const [code, setCode] = useState(null);
   const [codeKey, setCodeKey] = useState(0);
   const [language, setLanguage] = useState("javascript");
-  const [repo, setRepo] = useState(null);
 
   const [githubOpen, setGithubOpen] = useState(false);
   const [githubQuery, setGithubQuery] = useState("");
@@ -91,12 +90,6 @@ export default function ChatView({ fontClassName = "" }) {
     setCode(text ?? "");
     setLanguage(lang || "javascript");
     setCodeKey((k) => k + 1);
-    setPanelTab("code");
-    setPanelOpen(true);
-  };
-  const openRepo = (r) => {
-    setRepo(r);
-    setPanelTab("repo");
     setPanelOpen(true);
   };
   const toggleCanvas = () => {
@@ -195,7 +188,7 @@ export default function ChatView({ fontClassName = "" }) {
   const empty = !currentConversation || chat.messages.length === 0;
 
   return (
-    <div className={`dark flex h-dvh overflow-hidden ${home.root} ${fontClassName}`}>
+    <FlowFrame className={`dark flex h-dvh overflow-hidden ${home.root} ${fontClassName}`}>
       {!isMobile && (
         <ChatSidebar {...sidebarProps} expanded={sidebarExpanded} onToggle={() => setStoredSidebar(sidebarExpanded ? "closed" : "open")} />
       )}
@@ -258,7 +251,6 @@ export default function ChatView({ fontClassName = "" }) {
                   onRegenerate={chat.handleRegenerateResponse}
                   onStartEdit={chat.startEditing}
                   onOpenInCanvas={openCode}
-                  onOpenRepo={openRepo}
                 />
               </div>
             </div>
@@ -274,18 +266,11 @@ export default function ChatView({ fontClassName = "" }) {
 
       <ChatPanel
         open={panelOpen}
-        tab={panelTab}
-        onTab={setPanelTab}
         code={code}
         codeKey={codeKey}
         language={language}
         onCodeChange={setCode}
-        repo={repo}
         onClose={() => setPanelOpen(false)}
-        onCloseRepo={() => {
-          setRepo(null);
-          setPanelTab("code");
-        }}
       />
 
       <GitHubSearchDialog
@@ -296,10 +281,6 @@ export default function ChatView({ fontClassName = "" }) {
         searchingGithub={githubSearching}
         githubSearchResults={githubResults}
         handleGithubSearch={githubSearch}
-        handleSelectRepo={(r) => {
-          setGithubOpen(false);
-          openRepo(r);
-        }}
       />
       <ConfirmDialog
         open={clearOpen}
@@ -313,6 +294,6 @@ export default function ChatView({ fontClassName = "" }) {
         confirmText="Clear all"
         variant="destructive"
       />
-    </div>
+    </FlowFrame>
   );
 }

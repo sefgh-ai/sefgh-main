@@ -11,7 +11,6 @@ import HomeShell from "@/components/home/HomeShell";
 import SearchBar from "./SearchBar";
 import { SearchFilterChips, UnderstoodAs } from "./SearchFilterChips";
 import SearchResultsViews, { ViewSwitch } from "./SearchResultsViews";
-import RepoPreviewDrawer from "./RepoPreviewDrawer";
 import styles from "@/components/home/home.module.css";
 
 const EXAMPLES = [
@@ -48,7 +47,7 @@ function usePlatformStats() {
  * direction, inside Home's rail. The search itself is unchanged
  * (useGitHubSearch: /api/github/search, filters, pages, history, cache).
  * New: filter chips re-run the current search when changed, results switch
- * between Rows / Cards / Table (remembered), and a result opens a drawer.
+ * between Rows / Cards / Table (remembered). Links preserve results in this tab.
  */
 export default function SearchView({ fontClassName = "" }) {
   const { user } = useAuth();
@@ -56,7 +55,6 @@ export default function SearchView({ fontClassName = "" }) {
   const stats = usePlatformStats();
   const [storedView, setStoredView] = useStoredChoice("sefgh.searchView");
   const view = storedView === "cards" || storedView === "table" ? storedView : "rows";
-  const [selected, setSelected] = useState(null);
 
   const hasResults = s.searchResults.length > 0;
   // A search has run (or was restored from the cache) once it has a time.
@@ -151,7 +149,6 @@ export default function SearchView({ fontClassName = "" }) {
                 totalCount={s.totalCount}
                 currentPage={s.currentPage}
                 onPageChange={s.handlePageChange}
-                onOpen={setSelected}
               />
             </>
           ) : searched ? (
@@ -202,7 +199,6 @@ export default function SearchView({ fontClassName = "" }) {
       </HomeShell>
 
       <MobileBottomNav user={user} />
-      <RepoPreviewDrawer repo={selected} onClose={() => setSelected(null)} fontClassName={fontClassName} />
     </div>
   );
 }

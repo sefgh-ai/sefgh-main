@@ -1,17 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { formatCompactNumber } from "@/lib/utils/formatters";
+import RepoLink from "@/components/RepoLink";
+import { repoTone, TONES } from "@/lib/repo-tone";
 import styles from "./home.module.css";
 
 // Same rule as the old ProjectCard: an internal repo page when the GitHub URL
 // parses, otherwise the URL itself (opened in a new tab), otherwise nothing.
 function projectHref(project) {
   const m = project.github_url?.match(/github\.com\/([^/]+)\/([^/]+)/);
-  if (m) return { href: `/repo/${m[1]}/${m[2].replace(/\.git$/, "")}`, external: false };
-  if (project.github_url) return { href: project.github_url, external: true };
+  if (m) {
+    const fullName = `${m[1]}/${m[2].replace(/\.git$/, "")}`;
+    return { href: `/repo/${fullName}`, fullName };
+  }
+  if (project.github_url) return { href: project.github_url };
   return null;
 }
 
@@ -23,13 +27,6 @@ function ageDays(project) {
 
 const num = (v) => (typeof v === "number" ? v : Number(String(v ?? "").replace(/[^\d.]/g, "")) || 0);
 
-// Tile colour from the name, so a project keeps its colour across visits.
-const TINTS = ["#a371f7", "#58a6ff", "#3fb950", "#ffa657", "#f778ba"];
-function tint(name = "") {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return TINTS[h % TINTS.length];
-}
 function monogram(project) {
   const base = (project.title || "").replace(/^.*\//, "");
   return base.slice(0, 2).toUpperCase() || "?";
@@ -115,13 +112,14 @@ export default function HomeProjectTable({ projects, loading, loadingMore, hasMo
   } else {
     body = rows.map((p, i) => {
       const link = projectHref(p);
+      const tone = repoTone(link?.fullName || p.title || "");
       const days = ageDays(p);
       const cells = (
         <>
           <div className="flex min-w-0 items-center gap-3">
             <span
               className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[var(--l-radius-sm)] text-xs font-bold text-[#0d1117] ${styles.display}`}
-              style={{ background: tint(p.title) }}
+              style={{ background: TONES[tone] }}
               aria-hidden="true"
             >
               {monogram(p)}
@@ -157,14 +155,10 @@ export default function HomeProjectTable({ projects, loading, loadingMore, hasMo
       );
       const cls = `${styles.row} grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-3.5 gap-y-1.5 px-[18px] py-3.5 lg:gap-y-0 ${GRID} ${i ? "border-t border-[var(--l-line)]" : ""} [&>*:first-child]:col-span-4 lg:[&>*:first-child]:col-span-1 ${styles.focusRing}`;
       if (!link) return <div key={p.id || i} className={cls} role="row">{cells}</div>;
-      return link.external ? (
-        <a key={p.id || i} href={link.href} target="_blank" rel="noopener noreferrer" className={cls} role="row">
+      return (
+        <RepoLink key={p.id || i} href={link.href} className={cls} role="row">
           {cells}
-        </a>
-      ) : (
-        <Link key={p.id || i} href={link.href} className={cls} role="row">
-          {cells}
-        </Link>
+        </RepoLink>
       );
     });
   }

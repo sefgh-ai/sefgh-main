@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import RepoLink from "@/components/RepoLink";
 import Image from "next/image";
 import { ArrowsClockwiseIcon, CopyIcon, PencilSimpleIcon, StarIcon, TrashIcon } from "@phosphor-icons/react";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
@@ -16,7 +16,7 @@ import home from "@/components/home/home.module.css";
 import styles from "./chat.module.css";
 
 /** R2 (CHAT-001): suggested repositories as a ranked table with Open. */
-export function RepoTable({ repos, onOpen }) {
+export function RepoTable({ repos }) {
   const rows = repoRows(repos);
   if (rows.length === 0) return null;
   return (
@@ -36,9 +36,9 @@ export function RepoTable({ repos, onOpen }) {
             <tr key={r.fullName} className="border-t border-[var(--l-line)] first:border-t-0">
               <td className={`px-3 py-3 font-bold text-[var(--l-green)] ${home.display}`}>{r.rank}</td>
               <td className="px-3 py-3">
-                <Link href={`/repo/${r.fullName}`} className={`font-semibold text-[var(--l-blue)] hover:underline ${home.mono} ${home.focusRing}`}>
+                <RepoLink href={`/repo/${r.fullName}`} className={`font-semibold text-[var(--l-blue)] hover:underline ${home.mono} ${home.focusRing}`}>
                   {r.fullName}
-                </Link>
+                </RepoLink>
               </td>
               <td className="max-w-[320px] px-3 py-3 text-[var(--l-muted)]">
                 <span className="line-clamp-2">{r.why}</span>
@@ -48,13 +48,13 @@ export function RepoTable({ repos, onOpen }) {
                 {formatCompactNumber(r.stars)}
               </td>
               <td className="px-3 py-3 text-right">
-                <button
-                  type="button"
-                  onClick={() => onOpen?.(r.repo)}
+                <RepoLink
+                  href={`/repo/${r.fullName}`}
+                  aria-label={`Open ${r.fullName} in a new tab`}
                   className={`inline-flex h-7 items-center rounded-full border border-[var(--l-line)] px-3 text-xs hover:border-[var(--l-muted)] ${home.mono} ${home.focusRing}`}
                 >
-                  Open
-                </button>
+                  Open ↗
+                </RepoLink>
               </td>
             </tr>
           ))}
@@ -66,7 +66,7 @@ export function RepoTable({ repos, onOpen }) {
 
 // The answer's text and its suggested repositories, parsed once per content.
 // Also used read-only by the shared-chat page (SHARED-001).
-export function Answer({ content, onOpenInCanvas, onOpenRepo }) {
+export function Answer({ content, onOpenInCanvas }) {
   const [parsed, setParsed] = useState({ content, repos: [], text: content, done: false });
   useEffect(() => {
     let alive = true;
@@ -81,7 +81,7 @@ export function Answer({ content, onOpenInCanvas, onOpenRepo }) {
   return (
     <div className={styles.answer}>
       <MarkdownRenderer content={current.text} onOpenInCanvas={onOpenInCanvas} className="text-[15px] leading-relaxed" />
-      <RepoTable repos={current.repos} onOpen={onOpenRepo} />
+      <RepoTable repos={current.repos} />
     </div>
   );
 }
@@ -120,7 +120,6 @@ export default function ChatMessages({
   onRegenerate,
   onStartEdit,
   onOpenInCanvas,
-  onOpenRepo,
 }) {
   const end = useRef(null);
   useEffect(() => {
@@ -180,7 +179,7 @@ export default function ChatMessages({
             ) : mine ? (
               <p className="whitespace-pre-wrap text-[17px] font-medium leading-relaxed">{m.content}</p>
             ) : (
-              <Answer content={m.content} onOpenInCanvas={onOpenInCanvas} onOpenRepo={onOpenRepo} />
+              <Answer content={m.content} onOpenInCanvas={onOpenInCanvas} />
             )}
 
             {editingMessageId !== m.id && (

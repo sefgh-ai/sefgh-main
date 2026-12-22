@@ -14,7 +14,7 @@
   font-family: var(--font-landing-mono), ui-monospace, monospace;
 }
 .gradientText {
-  background: linear-gradient(90deg, #58a6ff, #a371f7 55%, #3fb950);
+  background: linear-gradient(100deg, #c0caff, #e3d6ff 54%, #ffd6f3);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

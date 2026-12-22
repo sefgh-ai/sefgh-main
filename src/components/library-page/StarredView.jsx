@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import RepoLink from "@/components/RepoLink";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowSquareOutIcon, GitForkIcon, MagnifyingGlassIcon, StarIcon, TrashIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -143,9 +144,9 @@ export default function StarredView({ fontClassName = "" }) {
                   return (
                     <li key={r.id} className={styles.row}>
                       <div className="min-w-0 flex-1">
-                        <Link href={`/repo/${r.fullName}`} className={`text-[15px] font-semibold text-[var(--l-blue)] hover:underline ${home.mono} ${home.focusRing}`}>
+                        <RepoLink href={`/repo/${r.fullName}`} className={`text-[15px] font-semibold text-[var(--l-blue)] hover:underline ${home.mono} ${home.focusRing}`}>
                           {r.fullName}
-                        </Link>
+                        </RepoLink>
                         {r.description && <p className="mt-1.5 text-sm text-[var(--l-muted)]">{r.description}</p>}
                         {r.notes && <p className="mt-1.5 text-sm italic text-[var(--l-ink)]">“{r.notes}”</p>}
                         <div className={`${styles.meta} ${home.mono} mt-2.5`}>
@@ -176,10 +177,10 @@ export default function StarredView({ fontClassName = "" }) {
                         </div>
                       </div>
                       <div className="flex shrink-0 gap-2">
-                        <Link href={`/repo/${r.fullName}`} className={`${styles.action} ${home.focusRing}`}>
+                        <RepoLink href={`/repo/${r.fullName}`} className={`${styles.action} ${home.focusRing}`}>
                           <ArrowSquareOutIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           Open
-                        </Link>
+                        </RepoLink>
                         <button
                           type="button"
                           onClick={() => remove(r.fullName)}

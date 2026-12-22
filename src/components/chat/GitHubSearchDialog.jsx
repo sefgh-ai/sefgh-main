@@ -21,7 +21,6 @@ export function GitHubSearchDialog({
   searchingGithub,
   githubSearchResults,
   handleGithubSearch,
-  handleSelectRepo,
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -31,7 +30,7 @@ export function GitHubSearchDialog({
             Search GitHub Repositories
           </DialogTitle>
           <DialogDescription>
-            Search for repositories to explore in the canvas
+            Open a repository in a new tab and keep your chat here.
           </DialogDescription>
         </DialogHeader>
 
@@ -92,7 +91,6 @@ export function GitHubSearchDialog({
                   <RepositoryCard
                     key={repo.id}
                     repo={repo}
-                    onSelect={handleSelectRepo}
                   />
                 ))}
               </div>

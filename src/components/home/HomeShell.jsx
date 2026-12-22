@@ -20,7 +20,7 @@ import {
 import { SefghGlyph } from "@/components/brand/SefghMark";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useStoredChoice } from "@/hooks/home/useStoredChoice";
-import AsciiBackdrop from "./AsciiBackdrop";
+import FlowFrame from "./FlowFrame";
 import styles from "./home.module.css";
 
 export const NAV = [
@@ -214,16 +214,15 @@ function TopBar({ user, tab, onTabChange, showSearch = true, title = null }) {
  * Home passes its time tabs; Search passes `showSearch={false}` (it has its
  * own big search bar) and a title.
  */
-export default function HomeShell({ user, tab, onTabChange, showSearch = true, title = null, children }) {
+export default function HomeShell({ user, tab, onTabChange, showSearch = true, title = null, repository, children }) {
   return (
-    <div className="flex min-h-screen">
-      <AsciiBackdrop />
+    <FlowFrame className="flex min-h-screen" repository={repository}>
       <SideNav user={user} />
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <TopBar user={user} tab={tab} onTabChange={onTabChange} showSearch={showSearch} title={title} />
         {children}
       </div>
-    </div>
+    </FlowFrame>
   );
 }
 
