@@ -106,7 +106,7 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none
+- **Active writer:** Claude Code, SCOUT-002 (follow-up from reading the diff again), branch `claude/honest-controls`, base `7471a32`. Files: `src/lib/parse-repos.js`, `src/hooks/chat/useChatMessages.js`, `scripts/contracts/chat-facts.test.mjs`, `backend/internal/scout/**`, `docs/**`
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
 
 ## Handoff: SCOUT-002 every control does what it says (Claude Code, 2026-12-24)
@@ -125,7 +125,7 @@ Checkout `.claude/worktrees/bot-usefulness-bottlenecks-c23851`, branch `claude/h
 - **AI services.** Gemini, Groq, OpenRouter, a custom one, then the retired GitHub Models; current default models.
 - **Register.** Fixed: R-015, R-313, R-315, R-318, R-319, and six found here, R-320 to R-325. R-298 is fixed in part.
 
-**Checks (all by this agent).** `go test -count=1 ./...` (40 packages), `go vet ./...`, `gofmt -l .`: clean. `npm run lint`: 0. `npm run test:contracts`: 912 of 912. The production build, and the four forwarding and browser probes CI runs: passed. 34 safeguards were broken on purpose, one at a time, and a test caught each. In the built-in browser on the production build, with real GitHub search and stand-ins for sign-in and AI: the Language, Updated, License and Sort filters, page 2 with other text in the box, going back, a reply cut short, a failed search, Scout with the Updated filter, a chat answer with an invented and an unreachable repository, an old saved answer, Scout's follow-up buttons, signing out. At 1440 and 390 pixels, no sideways scroll.
+**Checks (all by this agent).** `go test -count=1 ./...` (40 packages), `go vet ./...`, `gofmt -l .`: clean. `npm run lint`: 0. `npm run test:contracts`: 912 of 912. The production build, and the four forwarding and browser probes CI runs: passed. 46 safeguards were broken on purpose, one at a time. A test caught each; for one, only after the missing test was added. In the built-in browser on the production build, with real GitHub search and stand-ins for sign-in and AI: the Language, Updated, License and Sort filters, page 2 with other text in the box, going back, a reply cut short, a failed search, Scout with the Updated filter, a chat answer with an invented and an unreachable repository, an old saved answer, Scout's follow-up buttons, signing out. At 1440 and 390 pixels, no sideways scroll.
 
 **Not verified.** The new default models with a real key, any deployment, a real signed-in account. The words of a plain chat answer are still the model's own; only its list is checked.
 
@@ -134,7 +134,15 @@ Checkout `.claude/worktrees/bot-usefulness-bottlenecks-c23851`, branch `claude/h
 1. Deploy the Go service before the website. An older one ignores the new Updated filter, so the menu would do nothing in between.
 2. On the Go service, remove `SEFGH_AI_MODEL` if it still says `gemini-2.5-flash-lite`, or name a current model. It overrides the new default.
 
-**Next bounded task:** batch 2, "the right kind of project", once the owner says yes. Writer released: yes.
+**Next bounded task:** batch 2, once the owner says yes. Writer released: yes.
+
+**The plan's other batches.** Each is its own pull request. None is approved.
+
+| Batch | What the user gets | Done when |
+|---|---|---|
+| 2, the right kind of project | Scout reads what kind of thing is wanted (app, library, framework, list), in which direction, and what it must have, and says "Fits", "Needs checking" or "Nothing fits". Starts with one complete case, "a local LLM runner with a REST API" | At most 6 of the 72 first-three results for 24 everyday needs are the wrong kind; 17 are now, by the agent's own marking. A right project stays in the first five for 23 of 24. The owner marks the 72 too |
+| 3, from list to decision | The first three side by side, each claim with its line from the README; one question back when the answer would change the choice | To be agreed before it starts |
+| 4, did it work? | Steps to try a project, then Worked, Blocked or Still deciding | Needs a database table, so the owner's approval comes first |
 
 ## Handoff: SCOUT-001 Scout finds real repositories and proves them (Claude Code, 2026-12-24)
 
