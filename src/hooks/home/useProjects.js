@@ -14,6 +14,7 @@ const PAGE_SIZE = 10;
  * @param {string} selectedTab - Currently selected tab (e.g., "latest", "monthly", "yearly")
  * @param {string} selectedCategory - Selected topic, or "All"
  * @param {Object} userPreferences - {tags: Array, mode: 'OR'|'AND'}
+ * @param {boolean} ready - False while the preferences are not known; nothing is asked until then
  * @returns {Object} result
  * @returns {Array} result.allProjects - The projects loaded so far. Until a new list arrives these are the previous one's; live changes are not filtered
  * @returns {boolean} result.loading - The first page is on its way
@@ -21,7 +22,7 @@ const PAGE_SIZE = 10;
  * @returns {boolean} result.hasMore - Whether there are more projects to load
  * @returns {Function} result.loadMore - Function to load more projects
  */
-export function useProjects(selectedTab, selectedCategory, userPreferences) {
+export function useProjects(selectedTab, selectedCategory, userPreferences, ready = true) {
   const wanted = JSON.stringify({
     tab: selectedTab,
     category: selectedCategory,
@@ -87,6 +88,7 @@ export function useProjects(selectedTab, selectedCategory, userPreferences) {
 
   // The first page of each choice
   useEffect(() => {
+    if (!ready) return undefined;
     const mine = {};
     current.current = mine;
     fetchPage(0)
@@ -104,7 +106,7 @@ export function useProjects(selectedTab, selectedCategory, userPreferences) {
     return () => {
       current.current = null;
     };
-  }, [fetchPage, wanted, selectedTab]);
+  }, [fetchPage, wanted, selectedTab, ready]);
 
   // Live changes
   useEffect(() => {

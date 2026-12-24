@@ -9,7 +9,7 @@ import { useProjects } from "@/hooks/home/useProjects";
 import { useFilteredProjects } from "@/hooks/home/useFilteredProjects";
 import { useHomeActivity } from "@/hooks/home/useHomeActivity";
 import { useStoredChoice } from "@/hooks/home/useStoredChoice";
-import { getInitialPreferences, clearSavedPreferences } from "@/lib/utils/home/preferencesHelper";
+import { useProjectPreferences } from "@/hooks/home/useProjectPreferences";
 import HomeShell, { TABS } from "./HomeShell";
 import HomeWelcome from "./HomeWelcome";
 import HomeTopics from "./HomeTopics";
@@ -27,12 +27,16 @@ import styles from "./home.module.css";
  */
 export default function HomeView({ fontClassName = "" }) {
   const { user, loading: authLoading } = useAuth();
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [chosenCategory, setSelectedCategory] = useState("All");
   const [selectedTab, setSelectedTab] = useState("latest");
   const [preferencesOpen, setPreferencesOpen] = useState(false);
-  const [userPreferences, setUserPreferences] = useState(getInitialPreferences);
+  const { preferences: userPreferences, ready, save: savePreferences } = useProjectPreferences();
+  // The column lists the preferences when there are any. They can change in
+  // another tab, and a topic no longer listed must not go on filtering.
+  const listed = userPreferences.tags.length === 0 || userPreferences.tags.some((t) => t.name === chosenCategory);
+  const selectedCategory = listed ? chosenCategory : "All";
 
-  const { allProjects, loading, loadingMore, hasMore, loadMore } = useProjects(selectedTab, selectedCategory, userPreferences);
+  const { allProjects, loading, loadingMore, hasMore, loadMore } = useProjects(selectedTab, selectedCategory, userPreferences, ready);
   // The database filters the pages; this one is for live changes, and for the
   // rows that stay on screen while the next list loads.
   const projects = useFilteredProjects(allProjects, selectedCategory, userPreferences);
@@ -41,18 +45,14 @@ export default function HomeView({ fontClassName = "" }) {
   const sidebarExpanded = sidebarChoice === "expanded";
 
   const handlePreferencesSave = useCallback((preferences) => {
-    setUserPreferences(preferences);
+    savePreferences(preferences);
     setSelectedCategory("All");
-    if (typeof window !== "undefined") {
-      localStorage.setItem("projectPreferences", JSON.stringify(preferences));
-    }
-  }, []);
+  }, [savePreferences]);
 
   const handleClearFilters = useCallback(() => {
     setSelectedCategory("All");
-    setUserPreferences({ tags: [], mode: "OR" });
-    clearSavedPreferences();
-  }, []);
+    savePreferences({ tags: [], mode: "OR" });
+  }, [savePreferences]);
 
   const openPreferences = () => setPreferencesOpen(true);
   const filtered = selectedCategory !== "All" || userPreferences.tags.length > 0;

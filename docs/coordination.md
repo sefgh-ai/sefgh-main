@@ -106,8 +106,22 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R297 (2026-12-25) on branch `claude/bug-r297-home-preferences` (base `7409056`).
+- **Active writer:** none. Claude Code released BUG-R327 (2026-12-25) on branch `claude/bug-r327-home-hydration` (base `af8bbf8`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R327 Home is drawn once with saved preferences, R-327 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** Owner said "start R-327" after BUG-R297 merged (PR #40). Owner Claude Code; no reviewer. Branch `claude/bug-r327-home-hydration`, base `af8bbf8`, resulting commit: the commit that adds this record.
+
+What: Home read the saved topic preferences while drawing for the first time, when the server had drawn it without them, so React threw the server's page away. The new `useProjectPreferences` goes through `useStoredChoice`, which keeps the first paint the same as the server's. It also says when the preferences have been read, and the project list waits for that; otherwise every visit with preferences would first ask for the unfiltered list. Three small effects: broken stored preferences count as none; preferences saved in another tab show in this one, and a chosen topic that is no longer listed falls back to "All"; "Clear filters" stores an empty choice instead of removing it, so the dialog opens empty afterwards.
+
+Changed: `src/hooks/home/useProjectPreferences.js` (new); `src/hooks/home/{useStoredChoice.js,useProjects.js}`; `src/components/home/HomeView.jsx`; `src/lib/utils/home/preferencesHelper.js` (removed, replaced by the hook); `scripts/contracts/{home-projects.test.mjs,home-projects-loader.mjs}`; `docs/bug-register.md` (R-327 fixed); this file.
+
+Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; `npm run build` passed with placeholder Supabase settings. Three tests added; three parts broken on purpose were each caught. In the built-in browser on the dev server, signed out, with 25 made-up projects and a saved preference: no hydration error (it was there before), one project request, already filtered, and saving from the dialog brought the new list. Not run in a browser: a signed-in session, two tabs at once, "Clear filters".
+
+Remaining: nothing for R-327. Website only, no deploy order.
+
+Next bounded task: R-326 once the owner decides whether a topic also matches the language. Also open from the review: R-295, R-299, R-300. Owner picks.
 
 ## Handoff: BUG-R297 Home finds matches past the first page, R-297 (Claude Code, 2026-12-25)
 
