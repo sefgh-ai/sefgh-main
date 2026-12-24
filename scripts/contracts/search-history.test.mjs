@@ -1,5 +1,5 @@
 // The browser's search history (src/lib/supabase/search-history.js),
-// contract version 2 (DATA-001a, DATA-001b; version 2, R-102). The module's real functions run
+// contract version 3 (DATA-001a, DATA-001b; version 2, R-102; version 3, R-293). The module's real functions run
 // against a stand-in Supabase; see browser-db-fixture.mjs. The module must
 // send `expect.go_request` and give what Go answers, whatever
 // NEXT_PUBLIC_SEFGH_GO_DATA says: its direct path was retired in P7-08a.
@@ -18,7 +18,7 @@ const contract = JSON.parse(await readFile(new URL('../../contracts/search-histo
 const AREA = '';
 
 test('search history fixture integrity', () => {
-  assert.equal(contract.contract_version, 2);
+  assert.equal(contract.contract_version, 3);
   assert.equal(new Set(contract.cases.map((c) => c.id)).size, contract.cases.length);
   for (const c of contract.cases) {
     assert.ok(['preserve', 'defect'].includes(c.disposition), c.id);
@@ -32,7 +32,17 @@ test('search history fixture integrity', () => {
     }
     // Go never asks more than the browser module does, except that after a
     // saved search it counts it (R-102): one call, and only that function.
-    if (c.go_database) {
+    // R-293: a count is three HEAD requests for the caller's own rows, so
+    // the Data API's maximum rows per request cannot cut it short.
+    if (c.go_answers) {
+      assert.equal(c.call, 'getSearchHistoryCount', c.id);
+      assert.equal(c.go_answers.length, c.go_database.length, c.id);
+      const own = `/rest/v1/search_history?select=source&user_id=eq.${c.args[0]}`;
+      assert.deepEqual(c.go_database.map((r) => r.path), [own, `${own}&source=eq.search`, `${own}&source=eq.chat`], c.id);
+      for (const request of c.go_database) {
+        assert.deepEqual([request.method, request.prefer, request.authorization], ['HEAD', 'count=exact', `Bearer ${c.session}`], c.id);
+      }
+    } else if (c.go_database) {
       const extra = c.go_database.filter((r) => r.path.startsWith('/rest/v1/rpc/'));
       assert.ok(c.go_database.length - extra.length <= c.expect.database.length, c.id);
       for (const request of extra) {
@@ -42,6 +52,8 @@ test('search history fixture integrity', () => {
         assert.equal(request.authorization, `Bearer ${c.session}`, c.id);
       }
     }
+    // No count goes back to reading rows.
+    if (c.call === 'getSearchHistoryCount' && c.expect.go_request) assert.ok(c.go_answers || c.go_database?.length === 0, c.id);
     // R-102: every save Go makes is counted.
     if (c.call === 'saveSearchHistory' && c.expect.database.length === 1 && c.expect.returns !== null) {
       assert.ok(c.go_database?.some((r) => r.path === '/rest/v1/rpc/increment_platform_stat'), c.id);

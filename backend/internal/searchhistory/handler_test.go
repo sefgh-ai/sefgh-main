@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -21,11 +22,14 @@ const userA, userB = "0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b", "7d6c5b4a-3f2e-4d1c
 // Data API request.
 func served(t *testing.T, seen *[]string, logger *slog.Logger) *http.ServeMux {
 	t.Helper()
+	var mu sync.Mutex
 	h := &Handler{
 		User: func(*http.Request) (string, string, int) { return userB, "session-b", 200 },
 		Database: &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+			mu.Lock()
+			defer mu.Unlock()
 			*seen = append(*seen, r.Method+" "+r.URL.RequestURI()+" "+r.Header.Get("Authorization"))
-			return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`[{"source":"search"}]`)), Request: r}, nil
+			return &http.Response{StatusCode: 200, Header: http.Header{"Content-Range": {"0-0/1"}}, Body: io.NopCloser(strings.NewReader("")), Request: r}, nil
 		})},
 		SupabaseURL: "https://project.invalid", SupabaseKey: "public-key", Logger: logger,
 	}
@@ -57,8 +61,13 @@ func TestAnotherUsersIDReachesNothing(t *testing.T) {
 	}
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, httptest.NewRequest("GET", "/api/search-history/count?user="+userB, nil))
-	if w.Code != 200 || len(seen) != 1 || !strings.HasSuffix(seen[0], "user_id=eq."+userB+" Bearer session-b") {
+	if w.Code != 200 || len(seen) != 3 {
 		t.Errorf("B's own count: %d %s, asked %q", w.Code, w.Body, seen)
+	}
+	for _, request := range seen {
+		if !strings.HasPrefix(request, "HEAD ") || !strings.Contains(request, "user_id=eq."+userB) || !strings.HasSuffix(request, " Bearer session-b") {
+			t.Errorf("B's own count asked %q", request)
+		}
 	}
 	if w.Header().Get("Cache-Control") != "private, no-store" {
 		t.Errorf("cache control %q", w.Header().Get("Cache-Control"))

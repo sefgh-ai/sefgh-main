@@ -9,7 +9,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/githubaccess"
@@ -53,9 +55,15 @@ type fixture struct {
 	Session    *string         `json:"session"`
 	Database   []answer        `json:"database"`
 	GoDatabase *[]databaseCall `json:"go_database"`
-	GoStatus   int             `json:"go_status"`
-	GoReturns  json.RawMessage `json:"go_returns"`
-	Expect     struct {
+	// GoAnswers are the counts' replies, one per go_database request. The
+	// counts are asked at once, so each is found by its path, not its turn.
+	GoAnswers []struct {
+		Status       int     `json:"status"`
+		ContentRange *string `json:"content_range"`
+	} `json:"go_answers"`
+	GoStatus  int             `json:"go_status"`
+	GoReturns json.RawMessage `json:"go_returns"`
+	Expect    struct {
 		Returns   json.RawMessage `json:"returns"`
 		Database  []databaseCall  `json:"database"`
 		GoRequest *goRequest      `json:"go_request"`
@@ -75,7 +83,7 @@ func loadContract(t *testing.T) []fixture {
 	if err = json.Unmarshal(raw, &contract); err != nil {
 		t.Fatal(err)
 	}
-	if contract.Version != 2 || len(contract.Cases) == 0 {
+	if contract.Version != 3 || len(contract.Cases) == 0 {
 		t.Fatalf("contract version %d with %d cases", contract.Version, len(contract.Cases))
 	}
 	return contract.Cases
@@ -86,6 +94,7 @@ func loadContract(t *testing.T) []fixture {
 type standIn struct {
 	t     *testing.T
 	f     fixture
+	mu    sync.Mutex
 	calls []databaseCall
 }
 
@@ -114,7 +123,23 @@ func (s *standIn) RoundTrip(r *http.Request) (*http.Response, error) {
 			call.Body = body
 		}
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.calls = append(s.calls, call)
+	if s.f.GoAnswers != nil {
+		for i, want := range *s.f.GoDatabase {
+			if want.Path != call.Path {
+				continue
+			}
+			got, _ := reply(s.f.GoAnswers[i].Status, "")
+			if total := s.f.GoAnswers[i].ContentRange; total != nil {
+				got.Header.Set("Content-Range", *total)
+			}
+			return got, nil
+		}
+		s.t.Errorf("%s: unexpected request %s", s.f.ID, call.Path)
+		return reply(404, "")
+	}
 	next := answer{Status: 200, Body: json.RawMessage(`[]`)}
 	if n := len(s.calls); n <= len(s.f.Database) {
 		next = s.f.Database[n-1]
@@ -179,6 +204,13 @@ func TestContract(t *testing.T) {
 			want := f.Expect.Database
 			if f.GoDatabase != nil {
 				want = *f.GoDatabase
+			}
+			if f.GoAnswers != nil {
+				// Put the simultaneous counts in the contract's order.
+				place := func(c databaseCall) int {
+					return slices.IndexFunc(want, func(w databaseCall) bool { return w.Path == c.Path })
+				}
+				slices.SortFunc(stand.calls, func(a, b databaseCall) int { return place(a) - place(b) })
 			}
 			checkDatabase(t, stand.calls, want)
 		})

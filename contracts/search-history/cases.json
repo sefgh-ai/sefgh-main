@@ -1,9 +1,9 @@
 {
-  "contract_version": 2,
+  "contract_version": 3,
   "area": "search-history",
   "module": "src/lib/supabase/search-history.js",
   "recorded_from": "the browser module by scripts/contracts/record-search-history.mjs",
-  "boundary": "The module's real functions run in Node with the browser's Supabase client built by the real supabase-js 2.78 around a stand-in Supabase (scripts/contracts/browser-db-fixture.mjs). `session` is the signed-in user's access token, sent by the browser client; signed out, the public key is sent. `expect` is what the call returned (or threw) and every Data API request it made. `go_database`, when present, is the requests Go makes instead: none, because Go answers from the verified caller (401 signed out; no request for another user's id) with the outcome row-level security gives today. `expect.go_request` is the request the module sends to Go when the area is switched on (null when its own argument checks answer first); `go_status` (default 200) and `go_returns` (default `expect.returns`) are what Go answers and the module then gives. getSearchHistoryGrouped is not here: it groups getSearchHistory's list in the browser.",
+  "boundary": "The module's real functions run in Node with the browser's Supabase client built by the real supabase-js 2.78 around a stand-in Supabase (scripts/contracts/browser-db-fixture.mjs). `session` is the signed-in user's access token, sent by the browser client; signed out, the public key is sent. `expect` is what the call returned (or threw) and every Data API request it made. `go_database`, when present, is the requests Go makes instead: none, because Go answers from the verified caller (401 signed out; no request for another user's id) with the outcome row-level security gives today. `expect.go_request` is the request the module sends to Go when the area is switched on (null when its own argument checks answer first); `go_status` (default 200) and `go_returns` (default `expect.returns`) are what Go answers and the module then gives. getSearchHistoryGrouped is not here: it groups getSearchHistory's list in the browser. Since version 3 (R-293) Go counts with three HEAD requests sent at once: `go_database` lists them as total, search, chat, and `go_answers` gives each one's status and Content-Range.",
   "cases": [
     {
       "id": "save-search",
@@ -1491,6 +1491,52 @@
           ]
         }
       ],
+      "go_database": [
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.search",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.chat",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        }
+      ],
+      "go_answers": [
+        {
+          "status": 200,
+          "content_range": "0-2/3"
+        },
+        {
+          "status": 200,
+          "content_range": "0-1/2"
+        },
+        {
+          "status": 200,
+          "content_range": "0-0/1"
+        }
+      ],
       "expect": {
         "returns": {
           "total": 3,
@@ -1543,6 +1589,52 @@
           ]
         }
       ],
+      "go_database": [
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.search",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.chat",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        }
+      ],
+      "go_answers": [
+        {
+          "status": 200,
+          "content_range": "0-2/3"
+        },
+        {
+          "status": 200,
+          "content_range": "0-0/1"
+        },
+        {
+          "status": 200,
+          "content_range": "*/0"
+        }
+      ],
       "expect": {
         "returns": {
           "total": 3,
@@ -1588,6 +1680,52 @@
             "hint": null,
             "message": "internal error"
           }
+        }
+      ],
+      "go_database": [
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.search",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.chat",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        }
+      ],
+      "go_answers": [
+        {
+          "status": 500,
+          "content_range": null
+        },
+        {
+          "status": 500,
+          "content_range": null
+        },
+        {
+          "status": 500,
+          "content_range": null
         }
       ],
       "expect": {
@@ -1637,8 +1775,303 @@
         "search": 0,
         "chat": 0
       },
+      "go_database": [
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.search",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.chat",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        }
+      ],
+      "go_answers": [
+        {
+          "status": 200,
+          "content_range": null
+        },
+        {
+          "status": 200,
+          "content_range": null
+        },
+        {
+          "status": 200,
+          "content_range": null
+        }
+      ],
       "expect": {
         "throws": "TypeError: Cannot read properties of null (reading 'length')",
+        "database": [
+          {
+            "method": "GET",
+            "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+            "prefer": null,
+            "accept": null,
+            "content_type": null,
+            "authorization": "Bearer session-a",
+            "apikey": "public-fixture-key",
+            "body": null
+          }
+        ],
+        "go_request": {
+          "method": "GET",
+          "path": "/api/search-history/count?user=0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "authorization": "Bearer session-a",
+          "content_type": null,
+          "body": null
+        }
+      }
+    },
+    {
+      "id": "count-beyond-the-row-cap",
+      "disposition": "preserve",
+      "reason": "R-293: more searches than the Data API returns in one request (1,000 by default) are all counted. Written by hand for Go.",
+      "call": "getSearchHistoryCount",
+      "args": [
+        "0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b"
+      ],
+      "session": "session-a",
+      "database": [],
+      "go_database": [
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.search",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.chat",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        }
+      ],
+      "go_answers": [
+        {
+          "status": 200,
+          "content_range": "0-999/2500"
+        },
+        {
+          "status": 200,
+          "content_range": "0-999/1800"
+        },
+        {
+          "status": 200,
+          "content_range": "0-649/650"
+        }
+      ],
+      "expect": {
+        "returns": {
+          "total": 2500,
+          "search": 1800,
+          "chat": 650
+        },
+        "database": [
+          {
+            "method": "GET",
+            "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+            "prefer": null,
+            "accept": null,
+            "content_type": null,
+            "authorization": "Bearer session-a",
+            "apikey": "public-fixture-key",
+            "body": null
+          }
+        ],
+        "go_request": {
+          "method": "GET",
+          "path": "/api/search-history/count?user=0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "authorization": "Bearer session-a",
+          "content_type": null,
+          "body": null
+        }
+      }
+    },
+    {
+      "id": "count-one-part-fails",
+      "disposition": "preserve",
+      "reason": "One of the three counts fails: zeros, never a total beside a missing part. Written by hand for Go.",
+      "call": "getSearchHistoryCount",
+      "args": [
+        "0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b"
+      ],
+      "session": "session-a",
+      "database": [],
+      "go_database": [
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.search",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.chat",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        }
+      ],
+      "go_answers": [
+        {
+          "status": 200,
+          "content_range": "0-2/3"
+        },
+        {
+          "status": 500,
+          "content_range": null
+        },
+        {
+          "status": 200,
+          "content_range": "0-0/1"
+        }
+      ],
+      "expect": {
+        "returns": {
+          "total": 0,
+          "search": 0,
+          "chat": 0
+        },
+        "database": [
+          {
+            "method": "GET",
+            "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+            "prefer": null,
+            "accept": null,
+            "content_type": null,
+            "authorization": "Bearer session-a",
+            "apikey": "public-fixture-key",
+            "body": null
+          }
+        ],
+        "go_request": {
+          "method": "GET",
+          "path": "/api/search-history/count?user=0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "authorization": "Bearer session-a",
+          "content_type": null,
+          "body": null
+        }
+      }
+    },
+    {
+      "id": "count-unreadable-total",
+      "disposition": "preserve",
+      "reason": "A total the database did not compute (*/*) is no count: zeros. Written by hand for Go.",
+      "call": "getSearchHistoryCount",
+      "args": [
+        "0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b"
+      ],
+      "session": "session-a",
+      "database": [],
+      "go_database": [
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.search",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        },
+        {
+          "method": "HEAD",
+          "path": "/rest/v1/search_history?select=source&user_id=eq.0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b&source=eq.chat",
+          "prefer": "count=exact",
+          "accept": null,
+          "content_type": null,
+          "authorization": "Bearer session-a",
+          "apikey": "public-fixture-key",
+          "body": null
+        }
+      ],
+      "go_answers": [
+        {
+          "status": 200,
+          "content_range": "0-2/*"
+        },
+        {
+          "status": 200,
+          "content_range": "0-1/2"
+        },
+        {
+          "status": 200,
+          "content_range": "0-0/1"
+        }
+      ],
+      "expect": {
+        "returns": {
+          "total": 0,
+          "search": 0,
+          "chat": 0
+        },
         "database": [
           {
             "method": "GET",
