@@ -106,8 +106,22 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none
+- **Active writer:** none. Claude Code released BUG-R293 (2026-12-24) on branch `claude/bug-r293-history-count` (base `4ad4364`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R293 search-history count above the row cap, R-293 (Claude Code, 2026-12-24)
+
+**Implementation complete; committed, not merged or deployed.** Owner said "next" after PERF-002 merged (PR #33); this was the first item PERF-002 named. Owner Claude Code; no reviewer. Branch `claude/bug-r293-history-count`, base `4ad4364`, resulting commit: the commit that adds this record.
+
+What: `GET /api/search-history/count` read every row's `source` and counted what came back, so the Data API's maximum rows per request (1,000 by default; the live setting was not read) cut long histories short. Go now sends three `HEAD` requests at once with `Prefer: count=exact`, as the caller: all rows, `source=eq.search`, `source=eq.chat`. Any failed or unreadable part answers zeros for all three, as a failure did before. The browser module, its request and the shape of the answer are unchanged; the pinned database requests changed, so the search-history contract is version 3.
+
+Changed: `backend/internal/searchhistory/{handler.go,contract_test.go,handler_test.go}`; `backend/cmd/api/history_wiring_test.go`; `contracts/search-history/{cases.json,README.md}` (4 cases changed, 3 added); `scripts/contracts/search-history.test.mjs`; `backend/README.md`; `docs/bug-register.md` (R-293 fixed); this file.
+
+Checks: `npm run lint` passed; in `backend/`, `go vet ./...` clean, `gofmt -l .` empty, `go test -count=1 ./...` all ok; `search-history.test.mjs` 72/72. The first full `npm run test:contracts`, run beside the Go suite and lint, was 921/922: the Windows operator-ACL test (R-292) failed under that load; its file alone passes 27/27. Mutations: the old row-counting handler fails 7 contract cases and the isolation test; accepting a failed part fails `count-one-part-fails` and `count-unreadable-total`. Not run: `npm run build` (no website code changed), a live account with more than 1,000 searches, `go test -race`.
+
+Remaining: the count still answers zeros when the database fails, so Home cannot tell "none" from "unavailable" here (recorded behaviour, unchanged).
+
+Next bounded task: R-296 (an older search can replace a newer one; re-check it first, SCOUT-002 changed search), or R-297 (Home preferences filtered after paging). Owner picks.
 
 ## Handoff: SCOUT-002 every control does what it says (Claude Code, 2026-12-24)
 

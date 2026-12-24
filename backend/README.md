@@ -557,6 +557,7 @@ The first area of the browser's own database calls served by Go (`../docs/plans/
 
 - **Five endpoints, one per browser function**, each answering exactly what the function returns. Only a signed-in caller reaches the database, with their own token; signed out is 401.
 - **The browser's user id is only a filter:** it must be the verified caller's, or the answer is what row-level security gave for another user's id (nothing), without asking the database. `TestAnotherUsersIDReachesNothing` is the ADR's two-user isolation check.
+- **Counts in the database (BUG-R293, R-293):** `/count` sends three `HEAD` requests at once with `Prefer: count=exact` (all, `search`, `chat`), so the Data API's maximum rows per request cannot cut a long history short. Any failed part answers zeros.
 - **Copied as it is:** the search counter is never increased (R-102); fixed once here after the area is switched on.
 - **Differs from the browser:** a null count reply gives zeros where the browser threw; a signed-out item delete gives `false` where the browser said `true` and deleted nothing; replies are `private, no-store`; saved searches are limited to 64 KiB.
 

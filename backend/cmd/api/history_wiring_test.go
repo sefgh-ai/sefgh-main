@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -25,8 +26,9 @@ func (s *historyUpstream) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case r.URL.Path == "/auth/v1/user" && r.Header.Get("Authorization") == "Bearer session-a":
 		io.WriteString(w, `{"id":"0f5e9b8a-1c2d-4e3f-8a9b-0c1d2e3f4a5b"}`)
-	case r.URL.Path == "/rest/v1/search_history" && r.Method == "GET":
-		io.WriteString(w, `[{"source":"search"},{"source":"chat"}]`)
+	case r.URL.Path == "/rest/v1/search_history" && r.Method == "HEAD":
+		total := map[string]string{"": "2", "eq.search": "1", "eq.chat": "1"}[r.URL.Query().Get("source")]
+		w.Header().Set("Content-Range", "*/"+total)
 	case r.URL.Path == "/rest/v1/search_history" && r.Method == "DELETE":
 		w.WriteHeader(204)
 	default:
@@ -66,8 +68,14 @@ func TestSearchHistoryAsTheCaller(t *testing.T) {
 	// for githubaccess.MemoryFor (R-042), so Supabase Auth is asked once.
 	want := []string{
 		"GET /auth/v1/user|Bearer session-a|public-key",
-		"GET /rest/v1/search_history?select=source&user_id=eq." + user + "|Bearer session-a|public-key",
+		"HEAD /rest/v1/search_history?select=source&user_id=eq." + user + "&source=eq.chat|Bearer session-a|public-key",
+		"HEAD /rest/v1/search_history?select=source&user_id=eq." + user + "&source=eq.search|Bearer session-a|public-key",
+		"HEAD /rest/v1/search_history?select=source&user_id=eq." + user + "|Bearer session-a|public-key",
 		"DELETE /rest/v1/search_history?id=eq.h1|Bearer session-a|public-key",
+	}
+	// The three counts are asked at once, so their order is not fixed.
+	if len(stand.seen) == len(want) {
+		slices.Sort(stand.seen[1:4])
 	}
 	if got := strings.Join(stand.seen, "\n"); got != strings.Join(want, "\n") {
 		t.Errorf("upstream saw\n%s\nwant\n%s", got, strings.Join(want, "\n"))

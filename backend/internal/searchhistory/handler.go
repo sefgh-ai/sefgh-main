@@ -32,8 +32,10 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"math"
 	"net/http"
 	"strings"
+	"sync"
 
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/jscompat"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/supabaserest"
@@ -216,8 +218,10 @@ func (h *Handler) clear(w http.ResponseWriter, r *http.Request, c caller) {
 	write(w, 200, "true")
 }
 
-// count is getSearchHistoryCount: the caller's searches counted by source.
-// A reply that is not a list counts as none; the browser threw there.
+// count is getSearchHistoryCount: the caller's searches, in all and by
+// source, or zeros on any failure. The database counts them (R-293, contract
+// version 3): reading the rows and counting them here stopped at the Data
+// API's maximum rows per request. The three counts are asked at once.
 func (h *Handler) count(w http.ResponseWriter, r *http.Request, c caller) {
 	zero := `{"total":0,"search":0,"chat":0}`
 	query := jscompat.ParseQuery(r.URL.RawQuery)
@@ -225,30 +229,38 @@ func (h *Handler) count(w http.ResponseWriter, r *http.Request, c caller) {
 		write(w, 200, zero)
 		return
 	}
-	filters := supabaserest.Param("select", "source") + "&" + supabaserest.Param("user_id", "eq."+c.id)
-	status, raw, err := c.db.Select(r.Context(), c.session, table, filters)
-	data, failed := supabaserest.ReadResult(status, raw)
-	rows, isList := data.([]any)
-	if err != nil || failed || !isList {
-		if err != nil || failed {
-			h.log("count", status, err)
-		}
+	mine := supabaserest.Param("select", "source") + "&" + supabaserest.Param("user_id", "eq."+c.id)
+	filters := [3]string{
+		mine,
+		mine + "&" + supabaserest.Param("source", "eq.search"),
+		mine + "&" + supabaserest.Param("source", "eq.chat"),
+	}
+	var counts [3]int64
+	var counted [3]bool
+	var wg sync.WaitGroup
+	for i := range filters {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			n, ok := c.db.Count(r.Context(), c.session, table, filters[i])
+			// A total that is not a whole number ("*/*" gives NaN) is no count.
+			if ok && n >= 0 && n <= 1<<53 && n == math.Trunc(n) {
+				counts[i], counted[i] = int64(n), true
+			}
+		}()
+	}
+	wg.Wait()
+	// All or nothing: a total beside a failed part would be a wrong answer.
+	if counted != [3]bool{true, true, true} {
+		h.log("count", 0, nil)
 		write(w, 200, zero)
 		return
 	}
-	counts := map[string]int{"total": len(rows)}
-	for _, row := range rows {
-		if object, isObject := row.(map[string]any); isObject {
-			if source, isText := object["source"].(string); isText && (source == "search" || source == "chat") {
-				counts[source]++
-			}
-		}
-	}
 	out, _ := json.Marshal(struct {
-		Total  int `json:"total"`
-		Search int `json:"search"`
-		Chat   int `json:"chat"`
-	}{counts["total"], counts["search"], counts["chat"]})
+		Total  int64 `json:"total"`
+		Search int64 `json:"search"`
+		Chat   int64 `json:"chat"`
+	}{counts[0], counts[1], counts[2]})
 	write(w, 200, string(out))
 }
 
