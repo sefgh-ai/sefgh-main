@@ -31,7 +31,7 @@ function mount(answer, url = '') {
       useState(initial) { const i = cursor++; cells[i] ??= { value: initial }; return [cells[i].value, (v) => { cells[i].value = typeof v === 'function' ? v(cells[i].value) : v; }]; },
       useRef(initial) { return (cells[cursor++] ??= { current: initial }); },
       useCallback(fn, deps) { const i = cursor++; if (!same(cells[i]?.deps, deps)) cells[i] = { deps, fn }; return cells[i].fn; },
-      useEffect(effect, deps) { const i = cursor++; if (!same(cells[i]?.deps, deps)) { cells[i] = { deps }; effects.push(effect); } },
+      useEffect(effect, deps) { const i = cursor++; if (!same(cells[i]?.deps, deps)) { const cell = { deps, end: cells[i]?.end }; cells[i] = cell; effects.push(() => { cell.end?.(); cell.end = effect(); }); } },
     },
   };
   globalThis.fetch = async (path, init = {}) => {
@@ -42,7 +42,8 @@ function mount(answer, url = '') {
   };
   const Page = () => { cursor = 0; effects = []; const page = useGitHubSearch('user-a'); effects.forEach((run) => run()); return page; };
   Page();
-  return { page: Page, asked };
+  const leave = () => cells.forEach((cell) => { if (!cell.end && !cell.deps) return; cell.end?.(); if ('end' in cell) { cell.end = undefined; cell.deps = undefined; } });
+  return { page: Page, asked, leave };
 }
 const repos = (query) => ({ total_count: 90, incomplete_results: false, items: [{ full_name: `${query.get('q')}/page${query.get('page') || 1}` }] });
 const names = (page) => page.searchResults.map((r) => r.full_name);
@@ -77,6 +78,62 @@ test('a slow answer does not replace the newer search', async () => {
   assert.deepEqual([names(page), page.loading], [['quick/page1'], false]);
   assert.deepEqual(globalThis.__search.toasts, ['Found 90 repositories'], 'said once');
   assert.deepEqual(globalThis.__search.history.map((h) => h[1]), ['quick']);
+});
+
+test('an older search that fails late says nothing and clears nothing', async () => {
+  let fail;
+  const app = mount((query) => (query.get('q') === 'slow' ? new Promise((_, reject) => { fail = () => reject(new Error('timed out')); }) : repos(query)));
+  const slow = app.page().handleSearch(null, 'slow');
+  await flush();
+  await app.page().handleSearch(null, 'quick');
+  console.error = () => {};
+  fail();
+  await slow;
+  assert.deepEqual(names(app.page()), ['quick/page1']);
+  assert.deepEqual(globalThis.__search.toasts, ['Found 90 repositories']);
+  assert.equal(readLastSearch().search.query, 'quick');
+});
+
+test('leaving the page ends its search, which then remembers and says nothing', async () => {
+  let release;
+  const left = mount((query) => new Promise((done) => { release = () => done(repos(query)); }));
+  const slow = left.page().handleSearch(null, 'slow');
+  await flush();
+  left.leave();
+  assert.equal(left.asked[0].signal.aborted, true);
+
+  const back = mount(repos);
+  await back.page().handleSearch(null, 'quick');
+  release();
+  await slow;
+  assert.equal(readLastSearch().search.query, 'quick', 'Back brings the newer search');
+  assert.deepEqual(globalThis.__search.toasts, ['Found 90 repositories'], 'said once');
+  assert.deepEqual(globalThis.__search.history.map((h) => h[1]), ['quick']);
+});
+
+test("leaving the page ends Scout's list too", async () => {
+  const app = mount(repos);
+  const exact = globalThis.fetch;
+  let scout;
+  globalThis.fetch = (path, init) => {
+    if (!path.startsWith('/api/search/scout')) return exact(path, init);
+    scout = init.signal;
+    return new Promise((_, reject) => { scout.addEventListener('abort', () => reject(scout.reason)); });
+  };
+  await app.page().handleSearch(null, 'a local photo gallery');
+  assert.equal(scout.aborted, false, 'still looking');
+  app.leave();
+  assert.equal(scout.aborted, true);
+  await flush();
+  assert.equal(readLastSearch().picks, null);
+});
+
+test("a search from the address survives React's development remount", async () => {
+  const app = mount(repos, 'q=react');
+  app.leave();
+  app.page(); // the same component again, its refs kept
+  await flush();
+  assert.deepEqual([names(app.page()), app.page().loading], [['react/page1'], false]);
 });
 
 test('a page still loading gives way to a new search', async () => {

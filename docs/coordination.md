@@ -106,8 +106,24 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R293 (2026-12-24) on branch `claude/bug-r293-history-count` (base `4ad4364`).
+- **Active writer:** none. Claude Code released BUG-R296 and its CI follow-up (2026-12-25) on branch `claude/bug-r296-search-race` (base `4af93dd`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R296 a search ends when its page is left, R-296 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** Owner said "start R-296" after BUG-R293 merged (PR #38). Owner Claude Code; no reviewer. Branch `claude/bug-r296-search-race`, base `4af93dd`, resulting commit: the commit that adds this record.
+
+What: the race R-296 describes, inside one page, was already fixed by SCOUT-002 (`5137b21`). Two things were left. (1) A search still running when `/search` was left kept going: it could replace the search a newer visit had remembered, show its message on another page, or be remembered after signing out. `useGitHubSearch` now ends exact search and Scout's list on leaving. React's development remount goes through the same path, so mounting then starts afresh. (2) No test covered an older search that fails late; one does now. Side effect: a search left before it answers is no longer remembered or saved to history.
+
+Changed: `src/hooks/search/useGitHubSearch.js`; `scripts/contracts/search-hook.test.mjs` (4 tests added; the stand-in for `useEffect` now runs cleanups); `docs/bug-register.md` (R-296 fixed); this file.
+
+Checks: `npm run lint` passed; `npm run test:contracts` 926/926; `npm run build` passed with placeholder Supabase settings (without any it stops at prerendering, as before). The leaving test failed before the fix. Mutations, each caught: no cleanup on leaving, no fresh start on remount, no late-answer check, no late-failure check, Scout not ended. In the built-in browser on the dev server, signed out, with a stand-in search service: `/search?q=react` searches and shows its result; a 12-second search left for Trending was cancelled, and the quick search made after coming back stayed remembered with no late message. Not run: a signed-in session, signing out during a search in a browser, real GitHub search.
+
+CI follow-up (PR #39): `verify` failed at `dc97be3` in the forwarding probe, not in the search change. BUG-R293 made the history count send three database requests at once, and the probe compared them in the order they arrived, so it failed by chance. `scripts/contracts/go-forwarding-probe.mjs` now sorts them for that route, as it does for trending topics, and its stand-in database gives real totals instead of none, so the check no longer compares zeros. The same CI command passed locally three times, 152 of 152 each.
+
+Remaining: nothing for R-296. No Go change and no deploy order.
+
+Next bounded task: R-297 (Home preferences filtered after paging). Owner picks.
 
 ## Handoff: BUG-R293 search-history count above the row cap, R-293 (Claude Code, 2026-12-24)
 
