@@ -42,13 +42,14 @@ export function useChatConversations(user) {
   }, [user]);
 
   // Create new conversation
-  const handleNewChat = async (model = "SEFGH V1") => {
+  const handleNewChat = async () => {
     if (!user) return;
     const request = ++loadRequest.current;
 
     try {
+      // Each message records what wrote it; a conversation has no one model.
       const conv = await createConversation(user.id, "New Conversation", null, {
-        model,
+        model: "scout",
       });
       if (request !== loadRequest.current) return null;
       setConversations([conv, ...conversations]);

@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
-  CaretDownIcon,
-  CheckIcon,
   CircleNotchIcon,
   ClockIcon,
   MagicWandIcon,
@@ -15,31 +13,20 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { getSearchHistory } from "@/lib/supabase/search-history";
 import { useStoredChoice } from "@/hooks/home/useStoredChoice";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import styles from "@/components/home/home.module.css";
 
-export const MODES = [
-  { value: "scout", label: "Scout", note: "Free" },
-  { value: "analyst", label: "Analyst", note: "Advanced" },
-  { value: "strategist", label: "Strategist", note: "Expert" },
-];
-
 /**
- * The Search page's bar (SEARCH-001): B2 (the mode as a chip inside the bar)
- * with the B3 panel. Focusing or typing opens one panel holding AI
+ * The Search page's bar (SEARCH-001) with the B3 panel. Its mode menu (Scout,
+ * Analyst, Strategist) changed nothing and is gone until it does (R-315).
+ * Focusing or typing opens one panel holding AI
  * suggestions (the existing /api/ai/suggestions call, 300 ms debounce) and
  * the user's recent searches. A small switch in the panel turns AI
  * suggestions off; that choice is remembered in this browser. History stays.
  * "/" focuses the bar, arrow keys move through the panel, Esc closes it.
  * `children` (the filters) share the bar's surface, under a hairline.
  */
-export default function SearchBar({ query, setQuery, onSearch, loading, hasResults = false, mode, setMode, autoFocus = false, children }) {
+export default function SearchBar({ query, setQuery, onSearch, loading, hasResults = false, autoFocus = false, children }) {
   const { user } = useAuth();
   const [suggestOff, setSuggestOff] = useStoredChoice("sefgh.searchSuggestions");
   const suggestionsOn = suggestOff !== "off";
@@ -191,7 +178,6 @@ export default function SearchBar({ query, setQuery, onSearch, loading, hasResul
     }
   };
 
-  const currentMode = MODES.find((m) => m.value === mode) || MODES[0];
   const panelVisible = open && (items.length > 0 || suggestionsOn === false || Boolean(user));
 
   return (
@@ -253,28 +239,6 @@ export default function SearchBar({ query, setQuery, onSearch, loading, hasResul
           >
             {enhancing ? <CircleNotchIcon className="h-4 w-4 animate-spin" /> : <MagicWandIcon className="h-4 w-4" />}
           </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className={`ui-chip shrink-0 border-transparent bg-[var(--l-hover)] px-2.5 text-xs hover:bg-[var(--l-selected)] ${styles.mono}`}
-              aria-label={`Search mode: ${currentMode.label}`}
-            >
-              <SparkleIcon className="h-3.5 w-3.5 text-[var(--l-purple)]" aria-hidden="true" />
-              <span className="hidden sm:inline">{currentMode.label}</span>
-              <CaretDownIcon className="h-3 w-3 text-[var(--l-quiet)]" aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="dark">
-              {MODES.map((m) => (
-                <DropdownMenuItem key={m.value} onSelect={() => setMode(m.value)} className="flex min-w-[176px] justify-between gap-6">
-                  <span className="flex items-center gap-2">
-                    <CheckIcon className={`text-primary ${m.value === mode ? "" : "invisible"}`} aria-hidden="true" />
-                    <span className={m.value === mode ? "font-medium" : ""}>{m.label}</span>
-                    {m.value === mode && <span className="sr-only">(selected)</span>}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{m.note}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
           <button
             type="submit"
             disabled={loading}

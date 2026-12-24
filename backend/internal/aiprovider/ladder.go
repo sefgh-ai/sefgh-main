@@ -8,7 +8,7 @@ import (
 // Ladder lists the models a caller may try one after another (SCOUT-001).
 //
 // SEFGH_AI_LADDER names them in order, each as provider:model, separated by
-// commas: "gemini:gemini-2.5-flash-lite, openrouter:some/model:free". The
+// commas: "gemini:gemini-3.5-flash-lite, openrouter:some/model:free". The
 // provider's usual key variable must be set. Without it, the ladder is the
 // provider FromEnv chooses, then every other preset that has a key and a
 // default model.

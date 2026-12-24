@@ -31,7 +31,7 @@ const { useChatMessages } = await import('../../src/hooks/chat/useChatMessages.j
 test('the answer does not wait for the name, and the list waits for both', async () => {
   const refresh = async () => events.push('list reloaded');
   const chat = useChatMessages({ id: 'u1' }, null, refresh);
-  const sent = chat.handleSend('SEFGH V1', { id: 'c1' }, () => {}, () => {}, []);
+  const sent = chat.handleSend({ id: 'c1' }, () => {}, () => {}, []);
 
   // Let every settled promise run. The name request is still unanswered.
   await new Promise((resolve) => setImmediate(resolve));

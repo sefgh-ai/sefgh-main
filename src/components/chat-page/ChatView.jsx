@@ -12,7 +12,7 @@ import { useChatConversations } from "@/hooks/chat/useChatConversations";
 import { useChatMessages } from "@/hooks/chat/useChatMessages";
 import { useVoiceInput } from "@/hooks/chat/useVoiceInput";
 import { getUserProfile } from "@/lib/supabase/profiles";
-import { conversationTitle, CHAT_MODELS } from "@/lib/chat/chat-view";
+import { conversationTitle } from "@/lib/chat/chat-view";
 import ShareDialog from "@/components/ShareDialog";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { GitHubSearchDialog } from "@/components/chat/GitHubSearchDialog";
@@ -28,7 +28,7 @@ import styles from "./chat.module.css";
 /**
  * AI Chat (/chat, CHAT-001) on the owner's picks: the desktop-app sidebar
  * (C1), the new-chat screen (W1), document-style messages (M2) with the
- * ranked repo table (R2), the input box with + and the model picker (I2),
+ * ranked repo table (R2), the input box with + (I2),
  * and the canvas beside the chat with its motion (S1). Conversations,
  * messages, sharing and voice are the old page's hooks, unchanged.
  */
@@ -42,7 +42,6 @@ export default function ChatView({ fontClassName = "" }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
-  const [model, setModel] = useState(CHAT_MODELS[0]);
   const [userProfile, setUserProfile] = useState(null);
 
   // The canvas panel. Its content stays while it slides closed.
@@ -102,11 +101,11 @@ export default function ChatView({ fontClassName = "" }) {
   const send = async (offered = null) => {
     let conv = currentConversation;
     if (!conv) {
-      conv = await handleNewChat(model);
+      conv = await handleNewChat();
       if (!conv) return;
       chat.setMessages([]);
     }
-    chat.handleSend(model, conv, setCurrentConversation, setConversations, conversations, offered);
+    chat.handleSend(conv, setCurrentConversation, setConversations, conversations, offered);
   };
 
   const newChat = () => {
@@ -160,11 +159,6 @@ export default function ChatView({ fontClassName = "" }) {
       onSend={() => send()}
       sending={chat.isSending}
       placeholder={currentConversation ? "Reply to Scout…" : "Ask Scout about a project you need…"}
-      model={model}
-      onModel={(m) => {
-        setModel(m);
-        toast.success(`Model changed to ${m}`);
-      }}
       canvasOpen={panelOpen}
       onToggleCanvas={toggleCanvas}
       onGithubSearch={() => setGithubOpen(true)}

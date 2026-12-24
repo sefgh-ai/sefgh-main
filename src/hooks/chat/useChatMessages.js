@@ -14,6 +14,7 @@ import { postChat } from "@/lib/ai/chat-request";
 import { assistantResponse, EmptyAssistantReplyError } from "@/lib/ai/chat-response";
 import { askScout, ScoutError } from "@/lib/ai/scout-request";
 import { FIRST_STEP, pendingAfter } from "@/lib/chat/pending-answer";
+import { withCheckedRepos } from "@/lib/parse-repos";
 
 export function useChatMessages(
   user,
@@ -49,7 +50,10 @@ export function useChatMessages(
       if (!aiResponse.ok) {
         throw new Error("Failed to get AI response");
       }
-      return { content: assistantResponse(await aiResponse.json()), model: "gpt-4o", metadata: {} };
+      // The model lists repositories from memory. Its facts are not shown or
+      // saved; GitHub's are. The route does not say which model answered.
+      const checked = await withCheckedRepos(assistantResponse(await aiResponse.json()));
+      return { content: assistantResponse({ response: checked }), model: "unreported", metadata: {} };
     } finally {
       setPending(null);
     }
@@ -60,7 +64,6 @@ export function useChatMessages(
 
   // Send message
   const handleSend = async (
-    model = "SEFGH V1",
     activeConversation,
     setCurrentConversation,
     setConversations,
@@ -103,7 +106,7 @@ export function useChatMessages(
 
       // Save chat query to search history (async, non-blocking)
       saveSearchHistory(user.id, userMessageContent, "chat", {
-        filters: { model, conversationId: conv.id },
+        filters: { conversationId: conv.id },
         resultsCount: 1,
       });
 

@@ -70,6 +70,7 @@ var (
 	languageFilter = regexp.MustCompile(`^[A-Za-z0-9._+#-]+( [A-Za-z0-9._+#-]+)*$`)
 	licenceFilter  = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{0,49}$`)
 	starsFilter    = regexp.MustCompile(`^>(=?)([0-9]{1,7})$`)
+	pushedFilter   = regexp.MustCompile(`^>=([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)$`)
 )
 
 // readSearch reads what was typed into the search box, and its filters. A
@@ -123,6 +124,17 @@ func readSearch(rawQuery string) (need Need, problem string) {
 		if m[1] == "" {
 			need.MinStars++ // ">100" starts at 101
 		}
+	}
+	if pushed, _ := params.Get("pushed"); pushed != "" {
+		m := pushedFilter.FindStringSubmatch(pushed)
+		if m == nil {
+			return Need{}, invalid
+		}
+		since, err := time.Parse(time.RFC3339, m[1])
+		if err != nil {
+			return Need{}, invalid // the 45th of December
+		}
+		need.PushedSince = since
 	}
 	return need, ""
 }

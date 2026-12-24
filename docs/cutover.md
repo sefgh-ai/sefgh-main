@@ -149,8 +149,9 @@ These go on the Go project (`sefgh-api`), not the website. All are public values
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Every route or area that signs a user in or reads the database (everything except the public GitHub reads) |
 | `NEXT_PUBLIC_SITE_URL` | `conversation-share`: the start of share links. Without it the links can start with the wrong address |
 | `GITHUB_PUBLIC_READ_TOKEN` (no scopes) | GitHub reads for signed-out visitors, including `trending-topics`, under a higher rate limit. Optional there; `search-scout` and `ai-scout` need it |
-| `SEFGH_AI_LADDER` | Optional, for `ai-scout`: the models to try in order, such as `gemini:gemini-2.5-flash-lite, openrouter:nvidia/nemotron-3.5-lightning:free`. Each provider's key must be set |
-| `GITHUB_TOKEN`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | Only the three AI routes |
+| `SEFGH_AI_LADDER` | Optional, for `ai-scout`: the models to try in order, such as `gemini:gemini-3.5-flash-lite, openrouter:nvidia/nemotron-3.5-lightning:free`. Each provider's key must be set |
+| `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY` | The AI routes; one is enough. `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` serve the enhance button only. `GITHUB_TOKEN` no longer helps: GitHub Models ended on 2026-07-30 (R-220) |
+| `SEFGH_AI_MODEL` | Optional: replaces the provider's default model. The value set on 2026-11-02, `gemini-2.5-flash-lite`, belongs to a family Google is retiring: remove the setting, or name a current model (R-325) |
 
 ## Recommended order
 

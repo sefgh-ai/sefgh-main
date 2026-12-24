@@ -36,7 +36,7 @@ It is not finished work. [What is still wrong](#what-is-still-wrong) lists what 
 | 6 | **Nobody measured whether an answer was right.** | No such test existed | Solved: `scoutbench`, 39 contract cases |
 | 7 | **Long waits with no sign of life.** | "Scout is digging…" | Solved: each step shows as it happens, counted and not guessed |
 | 8 | **The AI helpers of the search box have no AI in production.** "Enhance" swaps a few words, and suggestions come back empty. | Live site: `basic-enhancement`, `predefined-fallback` (R-213) | Open. Scout does not need them |
-| 9 | **Menus that do nothing:** chat models V1 to V3, search modes Analyst and Strategist, six "Coming soon" entries. | R-313, R-315, R-008 | Open: the owner's choice |
+| 9 | **Menus that do nothing:** chat models V1 to V3, search modes Analyst and Strategist, six "Coming soon" entries. | R-313, R-315, R-008 | Solved in SCOUT-002 by hiding the first two kinds. The six entries stay, as the owner decided |
 | 10 | **GitHub allows 30 searches a minute for all signed-out visitors together.** | GitHub's REST limit for the site's one token | Eased: Scout uses another allowance, 5,000 points an hour |
 | 11 | **Showing an answer asked GitHub again for every repository in it.** | R-314 | Solved |
 | 12 | **SEFGH has no knowledge of its own.** It cannot find what GitHub's search does not see. RESEARCH-002 designed an index, and it was never built. | [What is still wrong](#what-is-still-wrong) | Open, the largest step left |
@@ -139,7 +139,7 @@ In order of use for the effort. The first two need the owner.
 3. **Ask people.** A "Was this what you needed?" under Scout's list, stored without the person's name, would replace guesses about quality with numbers. It needs a table, so a migration the owner approves.
 4. **Remember good answers.** The same needs come back. Storing which repositories answered a need, for a day, makes the second visitor's search instant and is the first step towards an own index.
 5. **Build the index RESEARCH-002 designed**, starting with the 455,000 repositories that have more than 100 stars, or the 62,000 with more than 1,000. It finds what words cannot, and only it can fix the FastAPI case without a model.
-6. **Remove or fill the empty menus** (R-008, R-313, R-315). A control that does nothing costs trust in the ones that work.
+6. **Remove or fill the empty menus** (R-008, R-313, R-315). A control that does nothing costs trust in the ones that work. Done in SCOUT-002, except the six "Coming soon" entries, which the owner keeps.
 
 ## Repeating the measurements
 

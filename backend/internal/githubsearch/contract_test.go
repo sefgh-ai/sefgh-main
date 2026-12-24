@@ -64,7 +64,7 @@ func loadContract(t *testing.T) contract {
 	if err := json.Unmarshal(data, &c); err != nil {
 		t.Fatalf("decoding contract: %v", err)
 	}
-	if c.Version != 5 || len(c.Cases) == 0 {
+	if c.Version != 6 || len(c.Cases) == 0 {
 		t.Fatalf("contract version %d with %d cases", c.Version, len(c.Cases))
 	}
 	return c
@@ -264,6 +264,44 @@ func TestContractOverHTTP(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestControls runs every choice in the search page's filter menus
+// (contracts/github-search/controls.json) and checks what GitHub is asked.
+// The page's own test checks that it sends these requests, so a choice that
+// changes nothing, as Most stars once did (R-015), fails one of the two.
+func TestControls(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "..", "contracts", "github-search", "controls.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Controls []struct{ Menu, Label, Request, Upstream string }
+	}
+	if err := json.Unmarshal(data, &file); err != nil || len(file.Controls) == 0 {
+		t.Fatalf("%d controls, %v", len(file.Controls), err)
+	}
+	prefix := loadContract(t).URLPrefix
+	unfiltered := map[string]string{} // what a menu's default asks
+	for _, c := range file.Controls {
+		var asked string
+		stub := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			asked = strings.TrimPrefix(req.URL.String(), prefix)
+			return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{"total_count":0,"items":[]}`))}, nil
+		})
+		req := httptest.NewRequest(http.MethodGet, "/api/github/search", nil)
+		req.URL.RawQuery = c.Request
+		rec := httptest.NewRecorder()
+		(&Handler{Client: &http.Client{Transport: stub}, Logger: quietLogger}).ServeHTTP(rec, req)
+		if rec.Code != 200 || asked != c.Upstream {
+			t.Errorf("%s, %s: status %d\n got: %s\nwant: %s", c.Menu, c.Label, rec.Code, asked, c.Upstream)
+		}
+		if first, seen := unfiltered[c.Menu]; !seen {
+			unfiltered[c.Menu] = asked
+		} else if asked == first {
+			t.Errorf("%s, %s changes nothing", c.Menu, c.Label)
+		}
 	}
 }
 

@@ -1,11 +1,11 @@
 # Scout contract
 
-**Version 1** (SCOUT-001, 2026-12-24): 39 cases, none marked `defect`. Two routes find repositories by what they do, and say how they were found:
+**Version 1** (SCOUT-001, 2026-12-24; the `pushed` filter from SCOUT-002): 41 cases, none marked `defect`. Two routes find repositories by what they do, and say how they were found:
 
 | Route | For | Who may ask | AI model |
 |---|---|---|---|
 | `POST /api/ai/scout` | the chat (27 cases) | a signed-in user, by bearer token, as `/api/ai/chat` | explains, if one answers |
-| `GET /api/search/scout` | the search page (12 cases) | anyone, as exact search | never |
+| `GET /api/search/scout` | the search page (14 cases) | anyone, as exact search | never |
 
 ```text
 node --test scripts/contracts/scout-chat.test.mjs scripts/contracts/scout-search.test.mjs
@@ -61,4 +61,4 @@ The search page stops at 1,500 points so that visitors cannot use up what signed
 
 ## The search page's filters
 
-`q` with `language`, `license` and `stars` (`>N` or `>=N`), as `GET /api/github/search` has them. A filter that was picked wins over what the text says. The page does not ask Scout while a creation date, topic or fork filter is on, because Scout has no counterpart for them.
+`q` with `language`, `license`, `stars` (`>N` or `>=N`) and `pushed` (`>=` and a UTC moment, the page's Updated filter), as `GET /api/github/search` has them. A filter that was picked wins over what the text says. A `pushed` in another form, or on a day that does not exist, answers 400. The page does not ask Scout while a topic or fork filter is on, because Scout has no counterpart for them.

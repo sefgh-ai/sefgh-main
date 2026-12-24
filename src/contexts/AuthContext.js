@@ -9,6 +9,7 @@ import {
   useCallback,
 } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { forgetLastSearch } from "@/lib/search/restore";
 import { useRouter } from "next/navigation";
 
 const AuthContext = createContext(null);
@@ -58,6 +59,8 @@ export const AuthProvider = ({ children }) => {
         // Let onboarding reappear for users who never finished it.
         sessionStorage.removeItem(`onboarding_dismissed_session_${nextUser.id}`);
       }
+
+      if (event === "SIGNED_OUT") forgetLastSearch();
 
       setLoading(false);
     });

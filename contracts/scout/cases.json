@@ -3239,6 +3239,189 @@
       }
     },
     {
+      "id": "search-worked-on-lately",
+      "disposition": "preserve",
+      "reason": "The Updated filter: only repositories pushed to since that moment (SCOUT-002).",
+      "search": "q=self-hosted+photo+gallery&pushed=%3E%3D2026-12-17T12%3A00%3A00Z",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "self-hosted photo gallery",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "gallery"
+              ],
+              "form": "app",
+              "pushed_since": "2026-12-17T12:00:00Z"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 6,
+              "repos": 4
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 6,
+              "repos": 4
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photos) and gallery (topic photo-gallery)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and gallery (topic photo-gallery)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and gallery (topic photo-gallery)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "lists/awesome-photo-tools",
+                "description": "A curated list of photo backup tools",
+                "stargazers_count": 9000,
+                "forks_count": 750,
+                "html_url": "https://github.com/lists/awesome-photo-tools",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of gallery",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "done",
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo gallery pushed:\u003e=2026-12-17T12:00:00Z archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars pushed:\u003e=2026-12-17T12:00:00Z archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photos sort:stars pushed:\u003e=2026-12-17T12:00:00Z archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "photo sort:stars pushed:\u003e=2026-12-17T12:00:00Z archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "photo pushed:\u003e=2026-12-17T12:00:00Z archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "gallery sort:stars pushed:\u003e=2026-12-17T12:00:00Z archived:false",
+                  "total": 3
+                }
+              ],
+              "considered": 4
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "search-a-question",
       "disposition": "preserve",
       "reason": "In a chat this is a question for a model. In a search box it asks for repositories.",
@@ -3615,6 +3798,21 @@
       "disposition": "preserve",
       "reason": "A filter that is not one of the page's: 400. It never becomes part of a search.",
       "search": "q=photo+backup+app&language=go+stars%3A%3E1",
+      "expect": {
+        "status": 400,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Invalid search parameters"
+        }
+      }
+    },
+    {
+      "id": "search-bad-moment",
+      "disposition": "preserve",
+      "reason": "A day that does not exist, or no moment at all: 400.",
+      "search": "q=photo+backup+app&pushed=%3E%3D2026-12-45T12%3A00%3A00Z",
       "expect": {
         "status": 400,
         "content_type": "application/json",

@@ -1,26 +1,26 @@
-// The navbar's advanced filters that the search API sends on to GitHub
-// (bug register R-017): license, the creation date range, topics and forks.
-// The wiki and issues options stay in the navbar, for later: GitHub's
-// repository search has no qualifier for them.
+// The filters the search API sends on to GitHub beside language and stars
+// (bug register R-017): license, the last push, topics and forks.
 
 const RANGE_DAYS = { day: 1, week: 7, month: 30, year: 365 };
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
 /**
- * Appends the supported filters to a search's URLSearchParams.
- *
- * A date range becomes `created=>=YYYY-MM-DD` from the browser's clock, so
- * the server needs none. GitHub reads `>` on a date as "after that whole
- * day", so `>=` is used: the range may include one extra day, never one
- * fewer.
+ * "Past week" as a condition on the last push: ">=2026-12-17T12:00:00Z", or
+ * "" for any time. It goes by the hour, so that "past 24 hours" is not two
+ * days late in the evening, and it may include up to an hour more, never less.
  */
+export function pushedSince(dateRange, now = new Date()) {
+  const days = RANGE_DAYS[dateRange];
+  if (!days) return "";
+  const since = Math.floor(now.getTime() / HOUR_MS - days * 24) * HOUR_MS;
+  return ">=" + new Date(since).toISOString().replace(".000Z", "Z");
+}
+
+/** Appends the filters that are on to a search's URLSearchParams. */
 export function appendAdvancedFilters(params, filters = {}, now = new Date()) {
   if (filters.license) params.append("license", filters.license);
-  const days = RANGE_DAYS[filters.dateRange];
-  if (days) {
-    const since = new Date(now.getTime() - days * DAY_MS);
-    params.append("created", ">=" + since.toISOString().slice(0, 10));
-  }
+  const pushed = pushedSince(filters.dateRange, now);
+  if (pushed) params.append("pushed", pushed);
   const topics = (filters.topics || []).filter(Boolean);
   if (topics.length > 0) params.append("topic", topics.join(","));
   if (filters.forks) params.append("forks", filters.forks);

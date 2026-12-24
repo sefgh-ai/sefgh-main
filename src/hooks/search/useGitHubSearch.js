@@ -4,55 +4,24 @@ import { toast } from "sonner";
 import { ActivityLogger } from "@/lib/activity-logger";
 import { logError } from "@/lib/error-tracking";
 import { saveSearchHistory } from "@/lib/supabase/search-history";
-import { lastSearchPage } from "@/lib/github/search-pages";
-import { appendAdvancedFilters } from "@/lib/search/advanced-filters";
-import { mountSearchAction } from "@/lib/search/restore";
+import { mountSearchAction, readLastSearch, rememberSearch } from "@/lib/search/restore";
+import { NO_FILTERS, searchParams, submitSearch } from "@/lib/search/search-request";
 import { describes, scoutFilters, worthAnotherLook } from "@/lib/search/scout-search";
-import { useScoutPicks } from "./useScoutPicks";
+import { useScoutPicks } from "@/hooks/search/useScoutPicks";
 
-const CACHE_KEY = "sefgh_search_cache";
-const CACHE_EXPIRY_MS = 30 * 60 * 1000; // 30 minutes
-
-// Helper to get cached search results
-function getCachedResults() {
-  if (typeof window === "undefined") return null;
-  try {
-    const cached = localStorage.getItem(CACHE_KEY);
-    if (!cached) return null;
-    const parsed = JSON.parse(cached);
-    // Check if cache is expired
-    if (Date.now() - parsed.timestamp > CACHE_EXPIRY_MS) {
-      localStorage.removeItem(CACHE_KEY);
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-// Helper to save search results to cache
-function setCachedResults(data) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(
-      CACHE_KEY,
-      JSON.stringify({
-        ...data,
-        timestamp: Date.now(),
-      })
-    );
-  } catch {
-    // localStorage might be full or disabled
-  }
-}
+const NOTHING = { search: null, results: [], totalCount: 0, partial: false, searchTime: null, currentPage: 1 };
 
 /**
  * Custom hook for GitHub repository search with history tracking
+ *
+ * What is typed and chosen (searchQuery, language, ...) is separate from what
+ * was submitted: paging, Back and Scout's list go by the submitted search. A
+ * newer request ends the one before it, so a late answer never replaces it.
+ *
  * @param {string} userId - User ID for saving search history to database
  * @returns {Object} result
- * @returns {string} result.searchQuery - Current search query string
- * @returns {Function} result.setSearchQuery - Set search query
+ * @returns {string} result.searchQuery - The text in the search box
+ * @returns {Function} result.setSearchQuery - Set the text
  * @returns {Array} result.searchResults - Array of GitHub repository results
  * @returns {boolean} result.loading - Loading state indicator
  * @returns {string} result.language - Selected language filter
@@ -63,36 +32,48 @@ function setCachedResults(data) {
  * @returns {Function} result.setStars - Set stars filter
  * @returns {Function} result.handleSearch - Execute search (async)
  * @returns {Function} result.handleClearFilters - Clear all filters
+ * @returns {Function} result.handlePageChange - Show another page of the submitted search
+ * @returns {boolean} result.partial - GitHub ran out of time, so there may be more matches
  * @returns {Object|null} result.picks - Scout's list for a search that describes a project (SCOUT-001)
  */
 export function useGitHubSearch(userId) {
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") || "";
-  const hasRestoredCache = useRef(false);
+  const urlParams = useSearchParams();
+  const initialQuery = urlParams.get("q") || "";
+  const mounted = useRef(false);
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [searchResults, setSearchResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [language, setLanguage] = useState("");
   const [sort, setSort] = useState("all");
   const [stars, setStars] = useState("");
-  const [mode, setMode] = useState("scout");
-  const [view, setView] = useState("grid");
-  const [searchTime, setSearchTime] = useState(null);
-  const [totalCount, setTotalCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
-  const { picks, ask: askScout, show: showPicks } = useScoutPicks();
-  const donePicks = useRef(null); // the current search's finished list, for the cache
+  const [advancedFilters, setAdvancedFilters] = useState(NO_FILTERS);
 
-  const [advancedFilters, setAdvancedFilters] = useState({
-    license: "",
-    dateRange: "",
-    hasWiki: false,
-    hasIssues: false,
-    topics: [],
-    forks: "",
-  });
+  const [searchResults, setSearchResults] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [partial, setPartial] = useState(false);
+  const [searchTime, setSearchTime] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const { picks, ask: askScout, show: showPicks } = useScoutPicks();
+
+  const shown = useRef(null); // the search on the screen, as Back brings it back
+  const asking = useRef(null); // the request under way
+
+  const begin = useCallback(() => {
+    asking.current?.abort();
+    const mine = new AbortController();
+    asking.current = mine;
+    return { signal: mine.signal, superseded: () => asking.current !== mine };
+  }, []);
+
+  const show = useCallback((next) => {
+    shown.current = next.search ? next : null;
+    setSearchResults(next.results);
+    setTotalCount(next.totalCount);
+    setPartial(next.partial);
+    setSearchTime(next.searchTime);
+    setCurrentPage(next.currentPage);
+  }, []);
 
   const handleSearch = useCallback(
     async (e, queryOverride = null) => {
@@ -104,75 +85,59 @@ export function useGitHubSearch(userId) {
         return;
       }
 
+      const search = submitSearch({ query, language, stars, sort, advancedFilters });
+      const { signal, superseded } = begin();
       setLoading(true);
+      setLoadingMore(false);
+      setSearchTime(null); // no answer yet for this search
+
       // Exact search needs every word to match, so a description finds little
       // or nothing there. Scout looks for what it means, at the same time.
-      const filters = scoutFilters({ language, stars, advancedFilters });
+      const filters = scoutFilters(search);
       const described = Boolean(filters) && describes(query);
+      let picksDone = null;
       const lookFurther = () =>
         askScout(query, filters, (list) => {
-          donePicks.current = list;
-          const cached = getCachedResults();
-          if (cached?.query === query) setCachedResults({ ...cached, picks: list });
+          picksDone = list;
+          if (shown.current?.search !== search) return; // exact search is not done, or this one is over
+          shown.current = { ...shown.current, picks: list };
+          rememberSearch(shown.current);
         });
-      donePicks.current = null;
       if (described) lookFurther();
       else showPicks(null);
 
-      setSearchTime(null); // no answer yet for this search
       const startTime = performance.now();
       try {
-        const params = new URLSearchParams({
-          q: query,
-          sort: sort,
+        const data = await fetchPage(search, 1, signal);
+        if (superseded()) return;
+
+        const total = data.total_count || 0;
+        show({
+          search,
+          results: data.items || [],
+          totalCount: total,
+          partial: Boolean(data.incomplete_results),
+          searchTime: ((performance.now() - startTime) / 1000).toFixed(2),
+          currentPage: 1,
+          picks: picksDone,
         });
+        rememberSearch(shown.current);
+        // "Found 0" would be wrong while Scout is still looking, or when GitHub gave up.
+        if (total > 0 || !(described || data.incomplete_results)) toast.success(`Found ${total} repositories`);
+        if (filters && !described && worthAnotherLook(query, total)) lookFurther();
 
-        if (language) params.append("language", language);
-        if (stars) params.append("stars", stars);
-        appendAdvancedFilters(params, advancedFilters);
+        // Log search activity
+        ActivityLogger.search(query);
 
-        const response = await fetch(`/api/github/search?${params}`);
-        const data = await response.json();
-        const endTime = performance.now();
-        const timeTaken = ((endTime - startTime) / 1000).toFixed(2);
-
-        if (response.ok) {
-          setSearchResults(data.items || []);
-          setTotalCount(data.total_count || 0);
-          setSearchTime(timeTaken);
-          setCurrentPage(1);
-          // "Found 0" would be wrong while Scout is still looking.
-          if (data.total_count > 0 || !described) toast.success(`Found ${data.total_count} repositories`);
-          if (filters && !described && worthAnotherLook(query, data.total_count)) lookFurther();
-
-          // Cache the results
-          setCachedResults({
-            query,
-            results: data.items || [],
-            totalCount: data.total_count || 0,
-            searchTime: timeTaken,
-            currentPage: 1,
-            language,
-            sort,
-            stars,
-            view,
-            picks: donePicks.current,
+        // Save to search history in database (if user is authenticated)
+        if (userId) {
+          saveSearchHistory(userId, query.trim(), "search", {
+            filters: { language, sort, stars },
+            resultsCount: total,
           });
-
-          // Log search activity
-          ActivityLogger.search(query);
-
-          // Save to search history in database (if user is authenticated)
-          if (userId) {
-            saveSearchHistory(userId, query.trim(), "search", {
-              filters: { language, sort, stars },
-              resultsCount: data.total_count || 0,
-            });
-          }
-        } else {
-          throw new Error(data.error || "Search failed");
         }
       } catch (error) {
+        if (superseded()) return;
         console.error("Search error:", error);
         logError("search_failed", error, {
           searchQuery: query,
@@ -181,161 +146,77 @@ export function useGitHubSearch(userId) {
           stars,
         });
         toast.error(error.message || "Failed to search repositories");
+        // The results of another search must not stand under this one's text.
+        show(NOTHING);
       } finally {
-        setLoading(false);
+        if (!superseded()) setLoading(false);
       }
     },
-    [searchQuery, sort, language, stars, advancedFilters, view, userId, askScout, showPicks]
+    [searchQuery, sort, language, stars, advancedFilters, userId, askScout, showPicks, begin, show]
   );
 
-  // On mount, either restore the cached search or run the URL query, never
+  // On mount, either restore the last search or run the URL query, never
   // both: running both in one commit searched with the default filters under
   // the restored ones (R-230). The first render's handleSearch uses the URL
   // query and default filters, which is what a fresh URL search means.
   useEffect(() => {
-    if (hasRestoredCache.current) return;
-    hasRestoredCache.current = true;
+    if (mounted.current) return;
+    mounted.current = true;
 
-    const cached = getCachedResults();
-    const action = mountSearchAction(cached, initialQuery);
+    const last = readLastSearch();
+    const action = mountSearchAction(last, initialQuery);
     if (action === "restore") {
-      setSearchQuery(cached.query || "");
-      setSearchResults(cached.results || []);
-      setTotalCount(cached.totalCount || 0);
-      setSearchTime(cached.searchTime || null);
-      setCurrentPage(cached.currentPage || 1);
-      setLanguage(cached.language || "");
-      setSort(cached.sort || "all");
-      setStars(cached.stars || "");
-      setView(cached.view || "grid");
-      donePicks.current = cached.picks || null;
-      showPicks(donePicks.current);
+      setSearchQuery(last.search.query);
+      setLanguage(last.search.language);
+      setStars(last.search.stars);
+      setSort(last.search.sort);
+      setAdvancedFilters(last.search.advancedFilters);
+      show(last);
+      showPicks(last.picks);
     } else if (action === "search") {
       handleSearch();
     }
-  }, [initialQuery, handleSearch, showPicks]);
+  }, [initialQuery, handleSearch, show, showPicks]);
 
   const handleClearFilters = useCallback(() => {
     setLanguage("");
     setSort("all");
     setStars("");
-    setAdvancedFilters({
-      license: "",
-      dateRange: "",
-      hasWiki: false,
-      hasIssues: false,
-      topics: [],
-      forks: "",
-    });
+    setAdvancedFilters(NO_FILTERS);
   }, []);
 
-  const handleLoadMore = useCallback(async () => {
-    if (loadingMore || !searchQuery.trim()) return;
-
-    setLoadingMore(true);
-    const nextPage = currentPage + 1;
-
-    try {
-      const params = new URLSearchParams({
-        q: searchQuery,
-        sort: sort,
-        page: nextPage.toString(),
-        per_page: "30",
-      });
-
-      if (language) params.append("language", language);
-      if (stars) params.append("stars", stars);
-      appendAdvancedFilters(params, advancedFilters);
-
-      const response = await fetch(`/api/github/search?${params}`);
-      const data = await response.json();
-
-      if (response.ok) {
-        const newResults = [...searchResults, ...(data.items || [])];
-        setSearchResults(newResults);
-        setCurrentPage(nextPage);
-
-        // Update cache with new results
-        setCachedResults({
-          query: searchQuery,
-          results: newResults,
-          totalCount,
-          searchTime,
-          currentPage: nextPage,
-          language,
-          sort,
-          stars,
-          view,
-          picks: donePicks.current,
-        });
-      } else {
-        throw new Error(data.error || "Failed to load more");
-      }
-    } catch (error) {
-      console.error("Load more error:", error);
-      toast.error("Failed to load more results");
-    } finally {
-      setLoadingMore(false);
-    }
-  }, [loadingMore, searchQuery, sort, language, stars, advancedFilters, currentPage, searchResults, totalCount, searchTime, view]);
-
+  // Another page of the search on the screen, whatever the box holds by now.
   const handlePageChange = useCallback(
     async (page) => {
-      if (loadingMore || !searchQuery.trim() || page === currentPage) return;
+      const now = shown.current;
+      if (loading || loadingMore || !now || page === now.currentPage) return;
 
+      const { signal, superseded } = begin();
       setLoadingMore(true);
-
       try {
-        const params = new URLSearchParams({
-          q: searchQuery,
-          sort: sort,
-          page: page.toString(),
-          per_page: "30",
+        const data = await fetchPage(now.search, page, signal);
+        if (superseded()) return;
+        show({
+          ...shown.current, // Scout's list may have come in meanwhile
+          results: data.items || [],
+          totalCount: data.total_count || 0,
+          partial: Boolean(data.incomplete_results),
+          currentPage: page,
         });
+        rememberSearch(shown.current);
 
-        if (language) params.append("language", language);
-        if (stars) params.append("stars", stars);
-        appendAdvancedFilters(params, advancedFilters);
-
-        const response = await fetch(`/api/github/search?${params}`);
-        const data = await response.json();
-
-        if (response.ok) {
-          setSearchResults(data.items || []);
-          setTotalCount(data.total_count || 0);
-          setCurrentPage(page);
-
-          // Update cache
-          setCachedResults({
-            query: searchQuery,
-            results: data.items || [],
-            totalCount: data.total_count || 0,
-            searchTime,
-            currentPage: page,
-            language,
-            sort,
-            stars,
-            view,
-            picks: donePicks.current,
-          });
-
-          // Scroll to top of results
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else {
-          throw new Error(data.error || "Failed to load page");
-        }
+        // Scroll to top of results
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (error) {
+        if (superseded()) return;
         console.error("Page change error:", error);
         toast.error("Failed to load page");
       } finally {
-        setLoadingMore(false);
+        if (!superseded()) setLoadingMore(false);
       }
     },
-    [loadingMore, searchQuery, sort, language, stars, advancedFilters, currentPage, searchTime, view]
+    [loading, loadingMore, begin, show]
   );
-
-  // Pages are 30 results; GitHub serves only the first 1,000 (R-018).
-  const hasMore = currentPage < lastSearchPage(totalCount, 30);
 
   return {
     searchQuery,
@@ -349,20 +230,22 @@ export function useGitHubSearch(userId) {
     setSort,
     stars,
     setStars,
-    mode,
-    setMode,
-    view,
-    setView,
     advancedFilters,
     setAdvancedFilters,
     handleSearch,
     handleClearFilters,
-    handleLoadMore,
     handlePageChange,
-    hasMore,
     searchTime,
     totalCount,
+    partial,
     currentPage,
     picks,
   };
+}
+
+async function fetchPage(search, page, signal) {
+  const response = await fetch(`/api/github/search?${searchParams(search, page)}`, { signal });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Search failed");
+  return data;
 }

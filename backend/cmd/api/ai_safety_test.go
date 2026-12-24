@@ -52,6 +52,11 @@ func TestAIProviderRedirectsNeverReceiveCredentialsOrBodies(t *testing.T) {
 			t.Setenv("NEXT_PUBLIC_SUPABASE_URL", upstream.URL)
 			t.Setenv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "public-key")
 			t.Setenv("GITHUB_PUBLIC_READ_TOKEN", "")
+			// Another provider's key goes before GitHub Models, so whatever
+			// this computer has set must not reach the test.
+			for _, name := range []string{"SEFGH_AI_PROVIDER", "SEFGH_AI_MODEL", "SEFGH_AI_URL", "SEFGH_AI_KEY", "SEFGH_AI_LADDER", "GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"} {
+				t.Setenv(name, "")
+			}
 			t.Setenv("GITHUB_TOKEN", "models-token")
 			t.Setenv("SEFGH_AI_MODELS_URL", upstream.URL+"/models")
 			t.Setenv("SEFGH_OPENAI_URL", upstream.URL+"/openai")

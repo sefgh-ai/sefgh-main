@@ -10,7 +10,9 @@ import styles from "@/components/home/home.module.css";
 
 const PER_PAGE = 30;
 
-const ago = (iso) => (iso ? formatRelativeTime(iso).toLowerCase() : "—");
+// The last push. GitHub's updated_at also moves when somebody stars the
+// repository, so a popular one always looked updated a minute ago.
+const lastPush = (r) => (r.pushed_at ? formatRelativeTime(r.pushed_at).toLowerCase() : "—");
 
 export const VIEWS = [
   { value: "rows", label: "Rows", Icon: ListIcon },
@@ -79,7 +81,7 @@ export function Rows({ repos }) {
                 <Lang repo={r} />
                 <span className="flex items-center gap-1"><StarIcon className="h-3.5 w-3.5" aria-hidden="true" />{formatCompactNumber(r.stargazers_count || 0)}</span>
                 <span className="flex items-center gap-1"><GitForkIcon className="h-3.5 w-3.5" aria-hidden="true" />{formatCompactNumber(r.forks_count || 0)}</span>
-                <span>updated {ago(r.updated_at)}</span>
+                <span>updated {lastPush(r)}</span>
               </span>
               {r.reason && <span className="text-xs leading-relaxed text-[var(--l-quiet)]">{r.reason}</span>}
               {r.warnings?.length > 0 && (
@@ -162,7 +164,7 @@ function Table({ repos }) {
           <span role="cell" className={meta}><Lang repo={r} /></span>
           <span role="cell" className={`${meta} md:justify-end`}><StarIcon className="-mr-3 h-3.5 w-3.5 md:hidden" aria-hidden="true" />{formatCompactNumber(r.stargazers_count || 0)}</span>
           <span role="cell" className={`${meta} hidden md:flex md:justify-end`}>{formatCompactNumber(r.forks_count || 0)}</span>
-          <span role="cell" className={`${meta} hidden md:flex md:justify-end`}>{ago(r.updated_at)}</span>
+          <span role="cell" className={`${meta} hidden md:flex md:justify-end`}>{lastPush(r)}</span>
         </div>
       ))}
     </div>

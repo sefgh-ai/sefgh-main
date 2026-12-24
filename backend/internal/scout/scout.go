@@ -448,7 +448,7 @@ func fits(repo *Repo, need Need) bool {
 	if len(need.Languages) > 0 && !slices.Contains(need.Languages, repo.Language) {
 		return false
 	}
-	return repo.Stars >= need.MinStars
+	return repo.Stars >= need.MinStars && !repo.Pushed.Before(need.PushedSince)
 }
 
 // gather lists the different repositories found, first seen first. A

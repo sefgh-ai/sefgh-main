@@ -2,7 +2,8 @@
 // Scout's list looks there (SCOUT-001).
 import { repoRows } from "@/lib/chat/chat-view";
 import { stepLabel } from "@/lib/chat/pending-answer";
-import { formatNumber } from "@/lib/utils/formatters";
+import { pushedSince } from "@/lib/search/advanced-filters";
+import { formatDate, formatNumber } from "@/lib/utils/formatters";
 
 // GitHub's own syntax (language:go, "these words") says exactly what is
 // wanted, so exact search answers it alone.
@@ -29,10 +30,10 @@ export function worthAnotherLook(query, found) {
  * The page's filters as Scout takes them, or null while one is on that Scout
  * cannot apply. A list that ignored it would be wrong.
  */
-export function scoutFilters({ language = "", stars = "", advancedFilters = {} } = {}) {
+export function scoutFilters({ language = "", stars = "", advancedFilters = {}, at = Date.now() } = {}) {
   const { license = "", dateRange, topics, forks } = advancedFilters;
-  if (dateRange || topics?.length > 0 || forks) return null;
-  return { language, license, stars };
+  if (topics?.length > 0 || forks) return null;
+  return { language, license, stars, pushed: pushedSince(dateRange, new Date(at)) };
 }
 
 export const NO_PICKS = null;
@@ -69,6 +70,7 @@ export function needTags(need) {
     need.not_license && `no ${need.not_license} licence`,
     need.min_stars && `${formatNumber(need.min_stars)}+ stars`,
     need.maintained && "maintained",
+    need.pushed_since && `worked on since ${formatDate(need.pushed_since, { month: "short" })}`,
     need.gems && "little known",
     ...(need.avoid || []).map((word) => `not ${word}`),
   ].filter(Boolean);
@@ -83,7 +85,7 @@ export function asResults(cards, now = Date.now()) {
     language: repo.language || null,
     stargazers_count: repo.stargazers_count,
     forks_count: repo.forks_count,
-    updated_at: repo.pushed_at,
+    pushed_at: repo.pushed_at,
     reason,
     warnings,
   }));

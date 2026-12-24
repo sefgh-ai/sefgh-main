@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 )
 
@@ -46,8 +47,10 @@ type Need struct {
 	NotLicense string   `json:"not_license,omitempty"`
 	MinStars   int      `json:"min_stars,omitempty"`
 	Maintained bool     `json:"maintained,omitempty"`
-	Gems       bool     `json:"gems,omitempty"`  // little-known projects are wanted
-	Lists      bool     `json:"lists,omitempty"` // a list or a tutorial is wanted
+	// PushedSince is the search page's Updated filter: worked on since then.
+	PushedSince time.Time `json:"pushed_since,omitzero"`
+	Gems        bool      `json:"gems,omitempty"`  // little-known projects are wanted
+	Lists       bool      `json:"lists,omitempty"` // a list or a tutorial is wanted
 }
 
 const maxTerms = 6
@@ -169,7 +172,7 @@ func (n Need) constrained() bool { return len(n.Languages) > 0 || n.constrainedB
 func (n Need) hasSubject() bool { return len(n.Terms) > 0 || n.Anchor != "" }
 
 func (n Need) constrainedBeyondLanguage() bool {
-	return n.License != "" || n.NotLicense != "" || n.MinStars > 0 || n.Maintained || n.Gems || len(n.Avoid) > 0 || len(n.Wishes) > 0
+	return n.License != "" || n.NotLicense != "" || n.MinStars > 0 || n.Maintained || !n.PushedSince.IsZero() || n.Gems || len(n.Avoid) > 0 || len(n.Wishes) > 0
 }
 
 // namedRepositories are the owner/name pairs written in the text, as links

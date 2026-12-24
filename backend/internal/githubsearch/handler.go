@@ -65,6 +65,9 @@ type rateLimit struct {
 
 type searchResponse struct {
 	TotalCount json.RawMessage `json:"total_count"`
+	// Incomplete is true when GitHub ran out of time and says that there may
+	// be more matches than it counted.
+	Incomplete bool            `json:"incomplete_results"`
 	Items      json.RawMessage `json:"items"`
 	RateLimit  rateLimit       `json:"rate_limit"`
 }
@@ -148,7 +151,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, searchResponse{TotalCount: total, Items: items, RateLimit: limit})
+	var incomplete bool // a missing or odd flag is false
+	_ = json.Unmarshal(fields["incomplete_results"], &incomplete)
+
+	writeJSON(w, http.StatusOK, searchResponse{TotalCount: total, Incomplete: incomplete, Items: items, RateLimit: limit})
 }
 
 // fail answers with the generic failure, as the Next.js handler's catch

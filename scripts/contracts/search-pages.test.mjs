@@ -44,12 +44,11 @@ test('Scout suggestions use repository links and keep the canvas for code', () =
   assert.doesNotMatch(read('src/components/shared-chat/SharedChatView.jsx'), /onOpenRepo/);
 });
 
-test('both the page buttons and "load more" use it', () => {
+test('the page buttons use it', () => {
   // The redesigned results (SEARCH-001); the old SearchResults.jsx went in OLD-UI-001.
   const results = read('src/components/search-page/SearchResultsViews.jsx');
   assert.match(results, /const total = lastSearchPage\(totalCount, PER_PAGE\);/);
   assert.doesNotMatch(results, /Math\.ceil\(totalCount \//);
-  assert.match(read('src/hooks/search/useGitHubSearch.js'), /const hasMore = currentPage < lastSearchPage\(totalCount, 30\);/);
 });
 
 test('the suggestion panel never covers results and Escape keeps the query (R-303, R-304)', () => {

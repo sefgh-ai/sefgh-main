@@ -52,7 +52,7 @@ export function agoInWords(iso, now = Date.now()) {
  *
  * A repository Scout checked (SCOUT-001) carries more: `facts` for the line
  * under its name, `reason` for why it is in the list, and `warnings` for what
- * to look at first. Answers from before that have none of them.
+ * to look at first. Where GitHub could not be asked, `stars` is null.
  */
 export function repoRows(repos, now = Date.now()) {
   return (repos || [])
@@ -64,7 +64,8 @@ export function repoRows(repos, now = Date.now()) {
         rank: i + 1,
         fullName: r.full_name,
         why: r.description || "",
-        stars: Number(r.stargazers_count) || 0,
+        // Nobody asked GitHub yet is not the same as nobody liked it.
+        stars: r.stargazers_count == null ? null : Number(r.stargazers_count) || 0,
         language: r.language || null,
         facts: checked ? [r.language, r.license, pushed && `pushed ${pushed}`].filter(Boolean) : [],
         reason: (checked && r.why) || "",
@@ -82,6 +83,3 @@ const sentence = (text) => String(text || "").replace(/^./, (c) => c.toUpperCase
 export function searchLink(query) {
   return `https://github.com/search?${new URLSearchParams({ q: query, type: "repositories" })}`;
 }
-
-/** Models the chat offers; the first is the default. */
-export const CHAT_MODELS = ["SEFGH V1", "SEFGH V2", "SEFGH V3"];
