@@ -16,7 +16,8 @@ export function useFilteredProjects(allProjects, selectedCategory, userPreferenc
       filtered = filtered.filter((project) => {
         return (
           project.category === selectedCategory ||
-          project.tags?.some((tag) => tag === selectedCategory)
+          project.tags?.some((tag) => tag === selectedCategory) ||
+          project.language === selectedCategory
         )
       })
     }

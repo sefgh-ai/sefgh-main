@@ -6,8 +6,7 @@
 // backslashes and quotes are escaped: first in the array, then in the filter.
 const quoted = (text) => `"${text.replace(/[\\"]/g, "\\$&")}"`;
 const hasTag = (name) => `tags.cs.${quoted(`{${quoted(name)}}`)}`;
-const inCategory = (name) => [`category.eq.${quoted(name)}`, hasTag(name)];
-const anywhere = (name) => [...inCategory(name), `language.eq.${quoted(name)}`];
+const anywhere = (name) => [`category.eq.${quoted(name)}`, hasTag(name), `language.eq.${quoted(name)}`];
 
 /**
  * Filters for PostgREST's `or`, one string each. A project must pass all of them.
@@ -15,7 +14,7 @@ const anywhere = (name) => [...inCategory(name), `language.eq.${quoted(name)}`];
  */
 export function projectFilters({ category, names, mode }) {
   const filters = [];
-  if (category !== "All") filters.push(inCategory(category));
+  if (category !== "All") filters.push(anywhere(category));
   if (mode === "OR" && names.length > 0) filters.push(names.flatMap(anywhere));
   else filters.push(...names.map(anywhere));
   return filters.map((any) => any.join(","));
