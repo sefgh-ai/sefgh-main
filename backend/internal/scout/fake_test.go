@@ -83,7 +83,11 @@ func (f *fakeGitHub) matches(query string) []Repo {
 				most, _ := strconv.Atoi(high)
 				ok = ok && r.Stars >= least && (!ranged || r.Stars <= most)
 			case key == "pushed" && qualified:
-				since, _ := time.Parse("2006-01-02", strings.TrimPrefix(value, ">="))
+				value = strings.TrimPrefix(value, ">=")
+				since, err := time.Parse(time.RFC3339, value)
+				if err != nil {
+					since, _ = time.Parse("2006-01-02", value)
+				}
 				ok = ok && !r.Pushed.Before(since)
 			default:
 				ok = ok && strings.Contains(text, strings.ToLower(field))

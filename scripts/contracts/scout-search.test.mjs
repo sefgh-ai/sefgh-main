@@ -38,9 +38,9 @@ test('descriptions go to Scout, names and exact syntax do not', () => {
 });
 
 test('a filter Scout cannot apply leaves the search to exact search', () => {
-  assert.deepEqual(scoutFilters({ language: 'Go', stars: '>100', advancedFilters: { license: 'mit', dateRange: '', topics: [], forks: '' } }), { language: 'Go', stars: '>100', license: 'mit' });
-  assert.deepEqual(scoutFilters(), { language: '', stars: '', license: '' });
-  for (const advancedFilters of [{ dateRange: 'week' }, { topics: ['cli'] }, { forks: '>10' }]) assert.equal(scoutFilters({ advancedFilters }), null);
+  assert.deepEqual(scoutFilters({ language: 'Go', stars: '>100', advancedFilters: { license: 'mit', dateRange: 'week', topics: [], forks: '' }, at: contract.now }), { language: 'Go', stars: '>100', license: 'mit', pushed: '>=2026-12-17T12:00:00Z' });
+  assert.deepEqual(scoutFilters(), { language: '', stars: '', license: '', pushed: '' });
+  for (const advancedFilters of [{ topics: ['cli'] }, { forks: '>10' }]) assert.equal(scoutFilters({ advancedFilters }), null);
 });
 
 test('the request has the text and the filters, and the page shows the recorded list', async () => {
@@ -61,9 +61,19 @@ test('the request has the text and the filters, and the page shows the recorded 
   const cards = byId('search-a-description').expect.events.find((e) => e.type === 'repos').repos;
   const shown = asResults(cards, Date.parse(contract.now));
   const [lumen, picsync] = ['photo-app/lumen', 'nolicence/picsync'].map((name) => shown.find((r) => r.full_name === name));
-  assert.deepEqual([lumen.name, lumen.stargazers_count, lumen.updated_at, lumen.warnings], ['lumen', 81000, cards[0].pushed_at, []]);
+  assert.deepEqual([lumen.name, lumen.stargazers_count, lumen.pushed_at, lumen.warnings], ['lumen', 81000, cards[0].pushed_at, []]);
   assert.match(lumen.reason, /^Shows photo/);
   assert.deepEqual(picsync.warnings, ['No recognised licence']);
+});
+
+test('the Updated filter goes to Scout too, and the page says so (SCOUT-002)', async () => {
+  const c = byId('search-worked-on-lately');
+  let picks = NO_PICKS;
+  const filters = scoutFilters({ advancedFilters: { dateRange: 'week' }, at: contract.now });
+  const { asked } = await withFetch(() => reply(c.expect), () => searchWithScout('self-hosted photo gallery', filters, (e) => { picks = picksAfter(picks, e); }));
+  assert.deepEqual(Object.fromEntries(new URL(asked[0].url, 'https://site.example').searchParams), Object.fromEntries(new URLSearchParams(c.search)));
+  assert.ok(picks.repos.length > 0 && picks.repos.every((r) => r.pushed_at >= '2026-12-17T12:00:00Z'));
+  assert.ok(picks.tags.includes('worked on since 17 Dec 2026'), picks.tags.join(' | '));
 });
 
 test('without the route, or while it is busy, exact search stands alone and is not slowed down', async () => {
@@ -82,7 +92,8 @@ test('without the route, or while it is busy, exact search stands alone and is n
 
 test("going back shows Scout's list again instead of searching again", () => {
   const picks = { repos: [{ full_name: 'a/b' }] };
-  assert.equal(mountSearchAction({ query: 'a photo app', results: [], picks }, 'a photo app'), 'restore');
-  assert.equal(mountSearchAction({ query: 'a photo app', results: [], picks }, 'another one here'), 'search');
-  assert.equal(mountSearchAction({ query: 'a photo app', results: [], picks: null }, 'a photo app'), 'search');
+  const search = { query: 'a photo app' };
+  assert.equal(mountSearchAction({ search, results: [], picks }, 'a photo app'), 'restore');
+  assert.equal(mountSearchAction({ search, results: [], picks }, 'another one here'), 'search');
+  assert.equal(mountSearchAction({ search, results: [], picks: null }, 'a photo app'), 'search');
 });

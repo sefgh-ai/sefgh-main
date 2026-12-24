@@ -8,12 +8,26 @@ test("case ids are unique", () => {
   const ids = contract.cases.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length);
 });
-test("version 4 sends the supported navbar filters (R-017)", () => {
-  assert.equal(contract.contract_version, 5);
-  for (const name of ["license", "created", "topic", "forks"]) {
+test("the supported filters reach GitHub (R-017, R-318)", () => {
+  assert.equal(contract.contract_version, 6);
+  for (const name of ["license", "created", "pushed", "topic", "forks"]) {
     const sent = contract.cases.find((c) => c.expect_upstream_url && new URLSearchParams(c.request).get(name));
     assert.ok(sent, `no case sends ${name}`);
     assert.ok(decodeURIComponent(sent.expect_upstream_url).includes(` ${name}:`), `${sent.id}: ${name} is not in Go's query`);
+  }
+});
+
+test("version 6 knows the Sort menu's names and has no open defect (R-015)", () => {
+  const url = (sort) => contract.cases.find((c) => c.request === `q=react&sort=${sort}`).expect_upstream_url;
+  assert.match(url("stars"), /&sort=stars&order=desc&/);
+  assert.match(url("updated"), /&sort=updated&order=desc&/);
+  assert.deepEqual(contract.cases.filter((c) => c.disposition !== "preserve").map((c) => c.id), []);
+});
+
+test("version 6 says when GitHub ran out of time", () => {
+  for (const c of contract.cases.filter((c) => contract.responses[c.expect].status === 200)) {
+    const partial = contract.upstream_responses[c.upstream].body.incomplete_results === true;
+    assert.equal(contract.responses[c.expect].body.incomplete_results, partial, c.id);
   }
 });
 

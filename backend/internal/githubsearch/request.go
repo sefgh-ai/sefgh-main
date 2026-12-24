@@ -27,7 +27,10 @@ var (
 	// stars format.
 	licensePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{0,49}$`)
 	createdPattern = regexp.MustCompile(`^([<>]=?)?[0-9]{4}-[0-9]{2}-[0-9]{2}$|^[0-9]{4}-[0-9]{2}-[0-9]{2}\.\.[0-9]{4}-[0-9]{2}-[0-9]{2}$`)
-	topicPattern   = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,49}$`)
+	// R-318 (contract version 6): the last push, as a day or, for "past 24
+	// hours", a UTC moment.
+	pushedPattern = regexp.MustCompile(`^([<>]=?)?[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$`)
+	topicPattern  = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,49}$`)
 )
 
 // Errors returned by parseRequest. Their text is sent to the caller.
@@ -51,6 +54,10 @@ var sortOptions = map[string]sortOption{
 	"monthly":  {sort: "updated", order: "desc"},
 	"yearly":   {sort: "updated", order: "desc"},
 	"featured": {sort: "stars", order: "desc"},
+	// The names the search page's Sort menu sends (R-015). GitHub's
+	// "updated" goes by the last push.
+	"stars":   {sort: "stars", order: "desc"},
+	"updated": {sort: "updated", order: "desc"},
 }
 
 // searchRequest is a validated search, ready to send to GitHub.
@@ -73,6 +80,7 @@ func parseRequest(rawQuery string, now time.Time) (searchRequest, error) {
 	stars, _ := params.Get("stars")
 	license, _ := params.Get("license")
 	created, _ := params.Get("created")
+	pushed, _ := params.Get("pushed")
 	topicList, _ := params.Get("topic")
 	forks, _ := params.Get("forks")
 	page := valueOr(params, "page", "1")
@@ -93,6 +101,7 @@ func parseRequest(rawQuery string, now time.Time) (searchRequest, error) {
 	}
 	validFilters := (license == "" || licensePattern.MatchString(license)) &&
 		(created == "" || createdPattern.MatchString(created)) &&
+		(pushed == "" || pushedPattern.MatchString(pushed)) &&
 		(forks == "" || starsPattern.MatchString(forks)) &&
 		len(topics) <= maxTopics
 	for _, topic := range topics {
@@ -119,6 +128,9 @@ func parseRequest(rawQuery string, now time.Time) (searchRequest, error) {
 	}
 	if created != "" {
 		query += " created:" + created
+	}
+	if pushed != "" {
+		query += " pushed:" + pushed
 	}
 	for _, topic := range topics {
 		query += " topic:" + topic

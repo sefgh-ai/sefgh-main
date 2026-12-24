@@ -53,11 +53,11 @@ test('R-231: an empty first page replaces the previous tab rows', () => {
 });
 
 test('R-230: Search either restores the cache or runs the URL query, never both', () => {
-  const cached = { query: 'react', results: [{ id: 1 }], language: 'TypeScript' };
+  const cached = { search: { query: 'react', language: 'TypeScript' }, results: [{ id: 1 }] };
   assert.equal(mountSearchAction(cached, 'react'), 'restore');
   assert.equal(mountSearchAction(cached, ''), 'restore');
   assert.equal(mountSearchAction(cached, 'vue'), 'search');
-  assert.equal(mountSearchAction({ query: 'react', results: [] }, 'react'), 'search');
+  assert.equal(mountSearchAction({ search: { query: 'react' }, results: [] }, 'react'), 'search');
   assert.equal(mountSearchAction(null, 'react'), 'search');
   assert.equal(mountSearchAction(null, ''), 'none');
   const hook = read('src/hooks/search/useGitHubSearch.js');

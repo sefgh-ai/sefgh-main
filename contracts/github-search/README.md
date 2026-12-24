@@ -10,6 +10,13 @@ Go's full suite still executes every case. Rollback requires reverting
 P7-02 and redeploying both projects, not changing a route switch.
 
 
+**Version 6** (SCOUT-002, R-015, R-318 and R-322, 2026-12-24): 114 cases, none marked `defect`. The owner approved it as batch 1 of the usefulness plan. Go is the only implementation.
+
+- `sort=stars` and `sort=updated`, the names the page's Sort menu sends, now sort. The two `defect` cases that pinned them as ignored became `sort-stars` and `sort-updated`.
+- `pushed` filters by the last push, as a day or, for "past 24 hours", a UTC moment. Its qualifier goes after `created`. The page's Updated filter sends it instead of `created`, which stays for other callers.
+- Every 200 has `incomplete_results`: `true` when GitHub said it ran out of time, so that there may be more matches than `total_count`, and otherwise `false`.
+- `controls.json` is new; see [The page's menus](#the-pages-menus).
+
 **Version 5** (BUG-039, R-016, 2026-10-29): 107 cases. Owner approved decision pack 2 option A. Go's `sort=monthly` and `sort=yearly` append `created:>` at the UTC instant 30 or 365 fixed days before `Handler.Now` (defaults to `time.Now`). Existing filters still apply and updated sorting stays. The two original period cases and five new clock/boundary cases pin exact URLs, month end, leap day, DST/offset equivalence and intersection with explicit filters. Each period fixture supplies `now`; the unchanged rollback Next.js handler's URL stays in `next_expect_upstream_url`. Other 100 existing cases remain identical. The Go runner now requires contract version 5.
 
 **Version 4** (BUG-034, 2026-10-28): 102 cases. Go accepts four more parameters from the navbar (R-017): `license` (a lower-case license key), `created` (a date with an optional comparison, or a date range), `topic` (up to five comma-separated topic names) and `forks` (the `stars` format). Each becomes a GitHub qualifier after `language` and `stars`, in that order; a malformed one answers `invalid_parameters`; empty ones are ignored. 13 new `filter-*` cases. Go only: the Next.js handler ignores them until it is retired, so each new case carries `next_expect_upstream_url` and `next_expect`, which `scripts/contracts/github-search.test.mjs` uses.
@@ -49,6 +56,12 @@ Each case has:
 - `now`: optional RFC3339 clock instant for Go's monthly/yearly window. `next_expect_upstream_url` and `next_expect` preserve the rollback Next.js URL/response where Go differs.
 - `disposition`: `preserve` or `defect`.
 
+## The page's menus
+
+`controls.json` has a row for every choice in the search page's five filter menus: the `request` the page sends for the text `react` at the moment `now`, and the `upstream` URL GitHub is asked for it. `scripts/contracts/search-controls.test.mjs` checks the page against `request`; `TestControls` in `backend/internal/githubsearch` checks Go against `upstream`. A new choice needs a row, and two choices of one menu may not ask for the same thing.
+
+It is there because "Most stars" did nothing while the page and the API each passed their own tests (R-015): nothing followed a choice from one to the other.
+
 ## What an implementation must match
 
 1. Status code and JSON body, compared structurally. A key absent from the expected body must be absent, and `null` is distinct from a missing key.
@@ -64,9 +77,10 @@ The upstream URL is compared byte for byte. JavaScript's `encodeURIComponent` le
 | Parameter | Rule |
 |---|---|
 | `q` | Required. Missing when absent, empty, or made only of Unicode `White_Space` characters. Otherwise sent upstream untrimmed |
-| `sort` | `all`, `latest`, `monthly`, `yearly` or `featured`. Anything else, including an empty value, means `all` |
+| `sort` | `all`, `stars`, `updated` (GitHub goes by the last push), `latest`, `monthly`, `yearly` or `featured`. Anything else, including an empty value, means `all` |
 | `language` | Optional, at most 50 characters: words of `A-Z a-z 0-9 . _ + # -` separated by single spaces. Quoted upstream only when it contains a space |
 | `stars` | Optional: `*`, `N`, `N..M`, `>N`, `>=N`, `<N` or `<=N` |
+| `pushed` | Optional: `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SSZ`, after an optional `>`, `>=`, `<` or `<=`. Only the form is checked. `license`, `created`, `topic` and `forks` are described under version 4 |
 | `page` | Whole number, optional minus sign then digits. Clamped to 1..1000. Missing or empty means 1 |
 | `per_page` | Same form. Clamped to 1..100. Missing or empty means 30 |
 
@@ -76,7 +90,7 @@ A missing `q` is reported before any other invalid parameter.
 
 | GitHub answers | Caller gets |
 |---|---|
-| 200 with a numeric `total_count` and an `items` array | 200 `{total_count, items, rate_limit}`. `rate_limit` values are header strings or `null` |
+| 200 with a numeric `total_count` and an `items` array | 200 `{total_count, incomplete_results, items, rate_limit}`. `incomplete_results` is `true` only when GitHub sent `true`. `rate_limit` values are header strings or `null` |
 | 429, or 403 with `x-ratelimit-remaining: 0` or a non-empty `Retry-After` | 429 with the error text and `rate_limit`. `Retry-After` is forwarded unchanged when GitHub sent it |
 | 422 | 400 `GitHub could not process this search` |
 | Anything else: another status, a network failure, a body that is not JSON, or a 200 without the two fields | 500 `Failed to search repositories` |
@@ -89,7 +103,7 @@ The error text reaches end users: the search page shows it in a toast.
 
 `defect` cases record behaviour that is probably wrong and is waiting for an owner decision. Every implementation matches them until then. To change one, edit its expectation in the same commit as the fix to **every** implementation, raise `contract_version`, and note the decision in `docs/adr/0002-go-backend.md`. Two implementations must never disagree silently.
 
-Open `defect` cases: the search navbar sends `sort=stars` and `sort=updated`, names the API does not know, so "Most Stars" and "Recently Updated" have no effect.
+Open `defect` cases: none since version 6.
 
 ## Versions
 

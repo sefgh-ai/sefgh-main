@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretDownIcon, CheckIcon, SparkleIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,14 +9,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { analyzeQuery } from "@/components/search/QueryUnderstandingPanel";
+import { LANGUAGES, LICENSES, SORTS, STARS, UPDATED } from "@/lib/search/filter-options";
 import styles from "@/components/home/home.module.css";
-
-// The same options the old navbar offered (SearchNavbar.jsx).
-const LANGUAGES = ["", "JavaScript", "TypeScript", "Python", "Java", "Go", "Rust", "C++", "C#", "Ruby", "PHP", "Swift", "Kotlin"];
-const STARS = [["", "Any"], [">100", "> 100"], [">1000", "> 1,000"], [">10000", "> 10,000"], [">50000", "> 50,000"]];
-const DATES = [["", "Any time"], ["day", "Past 24 hours"], ["week", "Past week"], ["month", "Past month"], ["year", "Past year"]];
-const LICENSES = [["", "Any"], ["mit", "MIT"], ["apache-2.0", "Apache 2.0"], ["gpl-3.0", "GPL 3.0"], ["bsd-3-clause", "BSD 3-Clause"]];
-const SORTS = [["all", "All"], ["best-match", "Best match"], ["stars", "Most stars"], ["updated", "Recently updated"]];
 
 function Chip({ label, value, options, onChange, active }) {
   const current = options.find(([v]) => v === value);
@@ -49,9 +43,9 @@ export function SearchFilterChips({ language, setLanguage, stars, setStars, sort
 
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label="Filters" role="group">
-      <Chip label="Language" value={language} options={LANGUAGES.map((l) => [l, l || "All languages"])} onChange={setLanguage} active={Boolean(language)} />
+      <Chip label="Language" value={language} options={LANGUAGES} onChange={setLanguage} active={Boolean(language)} />
       <Chip label="Stars" value={stars} options={STARS} onChange={setStars} active={Boolean(stars)} />
-      <Chip label="Updated" value={advancedFilters.dateRange || ""} options={DATES} onChange={setAdv("dateRange")} active={Boolean(advancedFilters.dateRange)} />
+      <Chip label="Updated" value={advancedFilters.dateRange || ""} options={UPDATED} onChange={setAdv("dateRange")} active={Boolean(advancedFilters.dateRange)} />
       <Chip label="License" value={advancedFilters.license || ""} options={LICENSES} onChange={setAdv("license")} active={Boolean(advancedFilters.license)} />
       <Chip label="Sort" value={sort || "all"} options={SORTS} onChange={setSort} active={Boolean(sort && sort !== "all")} />
       {anyActive && (
@@ -63,18 +57,19 @@ export function SearchFilterChips({ language, setLanguage, stars, setStars, sort
   );
 }
 
-/** Q1: one quiet line with what the existing query analysis found. */
-export function UnderstoodAs({ query }) {
-  const a = analyzeQuery(query);
-  if (!a) return null;
-  const chip = (text) => <span className="ui-tag">{text}</span>;
+/**
+ * A search that names a language, "typescript orm", gets that filter offered.
+ * Until SCOUT-002 this was a line saying what the page had "understood", which
+ * the search never used (R-319).
+ */
+export function LanguageOffer({ query, onChoose }) {
+  const named = analyzeQuery(query)?.language?.toLowerCase();
+  const language = LANGUAGES.map(([value]) => value).find((value) => value && value.toLowerCase() === named);
+  if (!language) return null;
   return (
-    <p className={`flex flex-wrap items-center gap-2 text-xs text-[var(--l-quiet)] ${styles.mono}`}>
-      <SparkleIcon className="h-3.5 w-3.5" aria-hidden="true" />
-      <span>Understood as</span>
-      {a.language && chip(`language: ${a.language}`)}
-      {a.useCase && chip(`type: ${a.useCase}`)}
-      {a.pattern && chip(`pattern: ${a.pattern}`)}
-    </p>
+    // Below lg it goes under the count and the view switch, not between them.
+    <button type="button" onClick={() => onChoose(language)} className={`ui-chip order-last h-8 text-xs lg:order-none ${styles.mono}`}>
+      Only {language} repositories
+    </button>
   );
 }

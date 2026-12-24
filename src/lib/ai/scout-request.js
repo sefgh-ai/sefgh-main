@@ -41,7 +41,8 @@ export async function askScout(messages, onEvent = () => {}, now = Date.now) {
 
 /**
  * Scout's list for what was typed into the search page's box, with the
- * filters { language, license, stars } (GET /api/search/scout, contracts/scout).
+ * filters { language, license, stars, pushed } (GET /api/search/scout,
+ * contracts/scout).
  * Nobody has to be signed in, and no AI model is asked. onEvent hears the
  * steps and the repositories.
  *
@@ -51,7 +52,7 @@ export async function askScout(messages, onEvent = () => {}, now = Date.now) {
 export async function searchWithScout(query, filters = {}, onEvent = () => {}, signal = undefined, now = Date.now) {
   if (now() < closedUntil.search) return null
   const params = new URLSearchParams({ q: query })
-  for (const name of ['language', 'license', 'stars']) if (filters[name]) params.set(name, filters[name])
+  for (const name of ['language', 'license', 'stars', 'pushed']) if (filters[name]) params.set(name, filters[name])
   const response = await fetch(`/api/search/scout?${params}`, { signal })
   if (isAnswer(response)) return readAnswer(response.body, onEvent)
 

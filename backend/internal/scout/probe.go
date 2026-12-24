@@ -53,7 +53,10 @@ func qualifiers(n Need, now time.Time) string {
 	if n.MinStars > 0 {
 		b.WriteString(" stars:>=" + strconv.Itoa(n.MinStars))
 	}
-	if n.Maintained {
+	switch {
+	case !n.PushedSince.IsZero():
+		b.WriteString(" pushed:>=" + n.PushedSince.UTC().Format(time.RFC3339))
+	case n.Maintained:
 		b.WriteString(" pushed:>=" + now.AddDate(-1, 0, 0).UTC().Format("2006-01-02"))
 	}
 	for i, word := range n.Avoid {
