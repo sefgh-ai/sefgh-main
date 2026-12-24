@@ -461,6 +461,7 @@ try {
         if (req.headers.authorization !== 'Bearer session-a' || req.headers.apikey !== 'fixture-public-key') { res.writeHead(401); res.end('{}'); return; }
         if (req.method === 'POST') { res.writeHead(201); res.end(JSON.stringify({ id: 'h9', user_id: 'a', ...JSON.parse(body) })); }
         else if (req.method === 'DELETE') { res.writeHead(204); res.end(); }
+        else if (req.method === 'HEAD') { res.setHeader('Content-Range', req.url.includes('source=eq.') ? '0-0/1' : '0-1/2'); res.end(); }
         else res.end(JSON.stringify([{ id: 'h1', user_id: 'a', query: 'rust', source: 'search' }, { id: 'h2', user_id: 'a', query: 'go', source: 'chat' }]));
       }
       // Onboarding: the caller's own row, with the caller's session.
@@ -554,6 +555,8 @@ try {
       answer.body = answer.body.replace(/"generatedAt":"[^"]*"/, '"generatedAt":"CLOCK"');
       upstream = [...upstream].sort();
     }
+    // The three counts run at the same time too (BUG-R293).
+    if (path.startsWith('/api/search-history/count?')) upstream = [...upstream].sort();
     return { ...answer, upstream };
   };
 
