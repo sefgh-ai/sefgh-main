@@ -106,26 +106,26 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** Claude Code, SCOUT-002 (follow-up from reading the diff again), branch `claude/honest-controls`, base `7471a32`. Files: `src/lib/parse-repos.js`, `src/hooks/chat/useChatMessages.js`, `scripts/contracts/chat-facts.test.mjs`, `backend/internal/scout/**`, `docs/**`
+- **Active writer:** none
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
 
 ## Handoff: SCOUT-002 every control does what it says (Claude Code, 2026-12-24)
 
 Status: implementation complete, committed on this branch. No independent review ran. **Merging and deploying are not approved**; that includes the Git Agent.
 
-Checkout `.claude/worktrees/bot-usefulness-bottlenecks-c23851`, branch `claude/honest-controls`, base `f9d912f` (SCOUT-001, [pull request 36](https://github.com/sefgh-ai/sefgh-main/pull/36), not merged). Commits `5137b21` search, `a2a9558` chat, `f393d49` AI services, and the one with this record. Its pull request goes into `main`, because checks run only there, so it shows 36's changes too until 36 is merged. Merge 36 first.
+Checkout `.claude/worktrees/bot-usefulness-bottlenecks-c23851`, branch `claude/honest-controls`, base `f9d912f` (SCOUT-001, [pull request 36](https://github.com/sefgh-ai/sefgh-main/pull/36), not merged). Commits `5137b21` search, `a2a9558` chat, `f393d49` AI services, `9925bd4` a follow-up from reading the diff again, and the records. Its pull request goes into `main`, because checks run only there, so it shows 36's changes too until 36 is merged. Merge 36 first.
 
 **Owner request (2026-12-24).** The owner asked for a plan that learns from Codex's usefulness study, got one in batches, and said "Start first batch". Batch 1: nothing on the page misleads. Their three decisions are in the ADR's log. **Batches 2 to 4 are not approved.**
 
 **What changed.**
 
 - **Search.** `github-search` contract version 6 (114 cases, no open defect): the Sort menu works, "Updated" goes by the last push, and a reply GitHub did not finish says so. `controls.json` ties all 31 menu choices to what GitHub is asked. Page 2, Back and Scout's list go by the search that was submitted, not by what the box holds. Signing out forgets it.
-- **Chat.** Plain chat shows a repository only with GitHub's own facts, leaves out invented ones, and says what was not checked. Old saved answers are checked when they are shown. Scout's answers are as before.
+- **Chat.** Plain chat shows a repository only with GitHub's own facts, listed or linked, leaves out invented ones, and says what was not checked. Old saved answers are checked when they are shown. Scout's answers are as before.
 - **Menus that did nothing** are gone: chat models, search modes. The six "Coming soon" options stay (R-008).
 - **AI services.** Gemini, Groq, OpenRouter, a custom one, then the retired GitHub Models; current default models.
 - **Register.** Fixed: R-015, R-313, R-315, R-318, R-319, and six found here, R-320 to R-325. R-298 is fixed in part.
 
-**Checks (all by this agent).** `go test -count=1 ./...` (40 packages), `go vet ./...`, `gofmt -l .`: clean. `npm run lint`: 0. `npm run test:contracts`: 912 of 912. The production build, and the four forwarding and browser probes CI runs: passed. 46 safeguards were broken on purpose, one at a time. A test caught each; for one, only after the missing test was added. In the built-in browser on the production build, with real GitHub search and stand-ins for sign-in and AI: the Language, Updated, License and Sort filters, page 2 with other text in the box, going back, a reply cut short, a failed search, Scout with the Updated filter, a chat answer with an invented and an unreachable repository, an old saved answer, Scout's follow-up buttons, signing out. At 1440 and 390 pixels, no sideways scroll.
+**Checks (all by this agent).** `go test -count=1 ./...` (40 packages), `go vet ./...`, `gofmt -l .`: clean. `npm run lint`: 0. `npm run test:contracts`: 916 of 916. The production build, and the four forwarding and browser probes CI runs: passed. 46 safeguards were broken on purpose, one at a time. A test caught each; for one, only after the missing test was added. In the built-in browser on the production build, with real GitHub search and stand-ins for sign-in and AI: the Language, Updated, License and Sort filters, page 2 with other text in the box, going back, a reply cut short, a failed search, Scout with the Updated filter, chat answers with an invented repository, an invented link, an unreachable repository and an unfinished list, an old saved answer, Scout's follow-up buttons, signing out. At 1440 and 390 pixels, no sideways scroll.
 
 **Not verified.** The new default models with a real key, any deployment, a real signed-in account. The words of a plain chat answer are still the model's own; only its list is checked.
 
