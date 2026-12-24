@@ -17,6 +17,7 @@ const NOTHING = { search: null, results: [], totalCount: 0, partial: false, sear
  * What is typed and chosen (searchQuery, language, ...) is separate from what
  * was submitted: paging, Back and Scout's list go by the submitted search. A
  * newer request ends the one before it, so a late answer never replaces it.
+ * Leaving the page ends it too (R-296).
  *
  * @param {string} userId - User ID for saving search history to database
  * @returns {Object} result
@@ -65,6 +66,17 @@ export function useGitHubSearch(userId) {
     asking.current = mine;
     return { signal: mine.signal, superseded: () => asking.current !== mine };
   }, []);
+
+  // Leaving ends what is still running: a late answer would replace what a
+  // newer visit remembered, or remember a search after signing out. React's
+  // development remount also comes through here, so mounting starts afresh.
+  const leave = useCallback(() => {
+    asking.current?.abort();
+    asking.current = null;
+    showPicks(null);
+    mounted.current = false;
+  }, [showPicks]);
+  useEffect(() => leave, [leave]);
 
   const show = useCallback((next) => {
     shown.current = next.search ? next : null;
