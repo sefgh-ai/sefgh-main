@@ -251,64 +251,49 @@ export function useChatMessages(
     toast.success("Message copied!");
   };
 
-  // Edit message
+  // Edit message. An edited question is asked again, so what followed it goes,
+  // in the same write (R-299). Only messages this page showed are removed: one
+  // from another tab stays.
   const handleEditMessage = async (messageId) => {
-    if (!editContent.trim()) return;
+    const content = editContent.trim();
+    if (!content) return;
 
     const id = currentConversation.id;
+    const index = messages.findIndex((msg) => msg.id === messageId);
+    const asksAgain = messages[index]?.role === "user";
+    const removed = asksAgain ? messages.slice(index + 1).map((msg) => msg.id) : [];
+    const edit = (list) =>
+      list
+        .filter((msg) => !removed.includes(msg.id))
+        .map((msg) => (msg.id === messageId ? { ...msg, content, edited: true } : msg));
+
     try {
-      await save(() => updateMessage(id, user.id, messageId, editContent.trim()));
-      latest.current = null;
-
-      const updatedMessages = messages.map((msg) =>
-        msg.id === messageId
-          ? { ...msg, content: editContent.trim(), edited: true }
-          : msg
-      );
-      changeIn(id, () => updatedMessages);
-
-      setEditingMessageId(null);
-      setEditContent("");
-      toast.success("Message updated!");
-
-      const editedMessageIndex = messages.findIndex(
-        (msg) => msg.id === messageId
-      );
-
-      if (messages[editedMessageIndex]?.role === "user") {
-        const messagesUpToEdit = updatedMessages.slice(
-          0,
-          editedMessageIndex + 1
-        );
-
-        const messagesToDelete = messages.slice(editedMessageIndex + 1);
-        for (const msg of messagesToDelete) {
-          try {
-            await save(() => deleteMessage(id, user.id, msg.id));
-          } catch (error) {
-            console.error("Error deleting message:", error);
-          }
-        }
-
-        changeIn(id, () => messagesUpToEdit);
-        setSendingIn(id);
-
-        try {
-          const chatHistory = messagesUpToEdit.map((m) => ({
-            role: m.role,
-            content: m.content,
-          }));
-
-          await showAnswer(id, await getAnswer(chatHistory));
-        } catch (error) {
-          console.error("Error getting AI response:", error);
-          toast.error(explains(error) ? error.message : "Failed to get AI response");
-          setSendingIn(null);
-        }
-      }
+      await save(() => updateMessage(id, user.id, messageId, content, {}, removed));
     } catch (error) {
+      // Nothing has changed: the editor stays open with the text.
       console.error("Error editing message:", error);
       toast.error("Failed to edit message");
+      return;
+    }
+
+    if (latest.current?.id === id) latest.current = { id, messages: edit(latest.current.messages) };
+    changeIn(id, edit);
+    // Another message may be in the editor by now; its text is left alone.
+    setEditingMessageId((prev) => (prev === messageId ? null : prev));
+    toast.success("Message updated!");
+    if (!asksAgain) return;
+
+    setSendingIn(id);
+    try {
+      const chatHistory = edit(messages).map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+      await showAnswer(id, await getAnswer(chatHistory));
+    } catch (error) {
+      console.error("Error getting AI response:", error);
+      toast.error(explains(error) ? error.message : "Failed to get AI response");
+      setSendingIn(null);
     }
   };
 

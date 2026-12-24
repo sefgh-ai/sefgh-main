@@ -384,14 +384,16 @@ export function createMessage(role, content, options = {}) {
 
 /**
  * Update a specific message in a conversation. `about` replaces other fields
- * of the message, such as the model that wrote it.
+ * of the message, such as the model that wrote it. `removeIds` are messages
+ * that go in the same write: an edited question takes what followed it along.
  */
 export async function updateMessage(
   conversationId,
   userId,
   messageId,
   newContent,
-  about = {}
+  about = {},
+  removeIds = []
 ) {
   // Get current messages
   const { data: conversation, error: fetchError } = await supabase
@@ -407,9 +409,11 @@ export async function updateMessage(
   }
 
   // Update the specific message
-  const updatedMessages = conversation.messages.map((msg) =>
-    msg.id === messageId ? { ...msg, ...about, content: newContent, edited: true } : msg
-  );
+  const updatedMessages = conversation.messages
+    .filter((msg) => !removeIds.includes(msg.id))
+    .map((msg) =>
+      msg.id === messageId ? { ...msg, ...about, content: newContent, edited: true } : msg
+    );
 
   // Save updated messages
   const { data, error } = await supabase

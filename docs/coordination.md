@@ -106,8 +106,34 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R299 batch 1 (2026-12-25) on branch `claude/bug-r299-chat-saves` (base `57bf1b0`).
+- **Active writer:** none. Claude Code released BUG-R299 batch 2 (2026-12-25) on branch `claude/bug-r299-edit-one-write` (base `451b432`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R299 batch 2, editing a question is one database change, R-299 (Claude Code, 2026-12-25)
+
+**Batch 2 complete; committed, not merged or deployed.** The owner approved batch 2 on 2026-12-25 by choosing it for its own session. Owner Claude Code; no reviewer. Branch `claude/bug-r299-edit-one-write`, base `451b432` (batch 1, PR #43, still open), resulting commit: the commit that adds this record. **Merge after PR #43.**
+
+What changed, all in the browser:
+
+- Editing a question stores the new text and removes the messages after it in one read and one write, however many there are. Before, each later message cost its own read and write.
+- Only messages the page showed are removed. One added from another tab stays, as before.
+- If that write fails, nothing changes on the page, the editor stays open with the text, a toast says so, and Scout is not asked. Before, a failed removal was only logged and the page and the database could differ.
+- An edit that finishes after another chat was opened does not close an editor opened there.
+- Editing an answer still changes only that answer.
+
+How: `updateMessage` takes an optional list of message ids to remove in the same write. No new database write, so the list in `data-proxy.test.mjs` and the stand-ins in `chat-stub-loader.mjs` are unchanged.
+
+Changed: `src/hooks/chat/useChatMessages.js`; `src/lib/supabase/conversations.js`; `scripts/contracts/{chat-saves,conversation-writes}.test.mjs` (7 tests added); `docs/bug-register.md` (R-299 updated, R-330 added, open); this file.
+
+Checks: `npm run lint`, `npm run test:contracts` (954 passed, 1 Windows-only test skipped) and the Go checks passed; `npm run build` passed with placeholder Supabase settings. One new test runs the real hook on the real `conversations.js` and counts requests: 2 before Scout is asked, with 1 and with 40 later messages. 17 safeguards broken on purpose were each caught.
+
+Not run: a browser, a real account, a real database, real Scout answers, and any timing.
+
+Known and unchanged: two tabs writing at the same moment can still lose a change (R-011). If a chat is opened again while an edit in it is being saved, and its old copy arrives after the save, the page shows the old messages until the chat is opened again; the database is right. Found in code, not tried.
+
+Remaining for R-299: each save still reads and writes the whole conversation. Adding a message without that needs a schema change and waits with R-011 until after Phase 7.
+
+Next bounded task: owner picks. R-330 (Scout can be asked twice when a question is edited during an answer or Save is clicked twice) is small; R-295 and R-300 are open from the review.
 
 ## Handoff: BUG-R299 batch 1, chat does not wait for the database, R-299 (Claude Code, 2026-12-25)
 
