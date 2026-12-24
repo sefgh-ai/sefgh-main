@@ -9,7 +9,7 @@ import { ArrowsClockwiseIcon, CopyIcon, PencilSimpleIcon, StarIcon, TrashIcon } 
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { Scout } from "@/components/brand/SefghMark";
 import { SCOUT_PURPLE } from "@/components/landing/palette";
-import { parseRepoSuggestions } from "@/lib/parse-repos";
+import { parseRepoSuggestions, removeRepoBlocks } from "@/lib/parse-repos";
 import { CHAT_WINDOW, messagesSent } from "@/lib/ai/chat-window";
 import { formatCompactNumber, formatNumber } from "@/lib/utils/formatters";
 import { repoRows } from "@/lib/chat/chat-view";
@@ -61,8 +61,14 @@ export function RepoTable({ repos }) {
                 )}
               </td>
               <td className={`whitespace-nowrap px-3 py-3 text-xs tabular-nums text-[var(--l-muted)] ${home.mono}`}>
-                <StarIcon className="mr-1 inline h-3 w-3" aria-hidden="true" />
-                {formatCompactNumber(r.stars)}
+                {r.stars === null ? (
+                  <span title="GitHub could not be asked">—</span>
+                ) : (
+                  <>
+                    <StarIcon className="mr-1 inline h-3 w-3" aria-hidden="true" />
+                    {formatCompactNumber(r.stars)}
+                  </>
+                )}
               </td>
               <td className="px-3 py-3 text-right">
                 <RepoLink
@@ -84,17 +90,19 @@ export function RepoTable({ repos }) {
 // The answer's text and its suggested repositories, parsed once per content.
 // Also used read-only by the shared-chat page (SHARED-001).
 export function Answer({ content, onOpenInCanvas }) {
-  const [parsed, setParsed] = useState({ content, repos: [], text: content, done: false });
+  const [parsed, setParsed] = useState(null);
   useEffect(() => {
     let alive = true;
     parseRepoSuggestions(content)
-      .then((d) => alive && setParsed({ content, repos: d.repos, text: d.cleanedContent, done: true }))
-      .catch(() => alive && setParsed({ content, repos: [], text: content, done: true }));
+      .then((d) => alive && setParsed({ content, repos: d.repos, text: d.cleanedContent }))
+      .catch(() => alive && setParsed({ content, repos: [], text: removeRepoBlocks(content) }));
     return () => {
       alive = false;
     };
   }, [content]);
-  const current = parsed.content === content ? parsed : { repos: [], text: content };
+  // Until GitHub has confirmed them, the listed repositories do not show, not
+  // even as the raw block they are written in.
+  const current = parsed?.content === content ? parsed : { repos: [], text: removeRepoBlocks(content) };
   return (
     <div className={styles.answer}>
       <MarkdownRenderer content={current.text} onOpenInCanvas={onOpenInCanvas} className="text-[15px] leading-relaxed" />

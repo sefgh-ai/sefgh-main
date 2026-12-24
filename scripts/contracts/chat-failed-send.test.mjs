@@ -34,7 +34,7 @@ async function send({ answer, failUserSave = false, typedMeanwhile = '' }) {
   };
   try {
     const chat = chatHandlers({ id: 'u1' }, { id: 'c1' }, async () => {});
-    await chat.handleSend('SEFGH V1', { id: 'c1' }, () => {}, () => {}, []);
+    await chat.handleSend({ id: 'c1' }, () => {}, () => {}, []);
   } finally {
     console.error = originalError;
     delete globalThis.__chat;

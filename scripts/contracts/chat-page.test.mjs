@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { test } from 'node:test';
 register('./route-loader.mjs', import.meta.url);
-const { groupConversations, conversationTitle, repoRows, CHAT_MODELS } = await import('../../src/lib/chat/chat-view.js');
+const { groupConversations, conversationTitle, repoRows } = await import('../../src/lib/chat/chat-view.js');
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
@@ -27,13 +27,19 @@ test('Recents are grouped Pinned, Today, Previous 7 days, Older, and filtered by
   assert.deepEqual(groupConversations(null, '', now), []);
 });
 
-test('titles, repo rows and models', () => {
+test('titles and repo rows', () => {
   assert.equal(conversationTitle({ title: 'New Conversation' }), 'New chat');
   assert.equal(conversationTitle({ title: '  Axum  ' }), 'Axum');
   const rows = repoRows([{ full_name: 'tokio-rs/axum', description: 'web', stargazers_count: 21400 }, { name: 'no-full-name' }]);
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].rank, rows[0].fullName, rows[0].why, rows[0].stars], [1, 'tokio-rs/axum', 'web', 21400]);
-  assert.deepEqual(CHAT_MODELS, ['SEFGH V1', 'SEFGH V2', 'SEFGH V3']);
+  // Not asked is not zero (SCOUT-002).
+  assert.deepEqual(repoRows([{ full_name: 'a/b' }, { full_name: 'a/c', stargazers_count: 0 }]).map((r) => r.stars), [null, 0]);
+});
+
+test('R-313: no menu offers models that do not exist', () => {
+  for (const file of ['chat-page/ChatComposer.jsx', 'chat-page/ChatView.jsx']) assert.doesNotMatch(read(`src/components/${file}`), /SEFGH V\d|onModel|CHAT_MODELS/);
+  for (const file of ['hooks/chat/useChatMessages.js', 'hooks/chat/useChatConversations.js', 'lib/supabase/conversations.js']) assert.doesNotMatch(read(`src/${file}`), /SEFGH V\d|gpt-4o/);
 });
 
 test('motion follows the design system and stops with reduced motion', () => {
@@ -64,7 +70,7 @@ test('/chat renders the redesign; the sidebar steps aside for the canvas', () =>
   const view = read('src/components/chat-page/ChatView.jsx');
   assert.match(view, /const sidebarExpanded = storedSidebar !== "closed" && !panelOpen;/);
   // Sending from the new-chat screen creates the conversation first.
-  assert.match(view, /if \(!conv\) \{\s*conv = await handleNewChat\(model\);/);
+  assert.match(view, /if \(!conv\) \{\s*conv = await handleNewChat\(\);/);
   // The canvas remounts only for newly opened code, not on every keystroke.
   assert.match(read('src/components/chat-page/ChatPanel.jsx'), /<Canvas key=\{codeKey\}/);
   assert.match(read('src/components/navigation/DynamicIslandNav.jsx'), /pathname === "\/chat" \|\|/);

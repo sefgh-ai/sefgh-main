@@ -4,8 +4,6 @@ import { useLayoutEffect, useRef } from "react";
 import {
   ArrowUpIcon,
   BrainIcon,
-  CaretDownIcon,
-  CheckIcon,
   CircleNotchIcon,
   CodeIcon,
   FlaskIcon,
@@ -20,8 +18,7 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { CHAT_MODELS } from "@/lib/chat/chat-view";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import home from "@/components/home/home.module.css";
 import styles from "./chat.module.css";
 
@@ -32,7 +29,8 @@ const soon = (name) => () => toast.info(name, { description: "Coming soon" });
 
 /**
  * I2 (CHAT-001): the input box. + opens the menu (upward, with the menu
- * motion); the model picker and Send sit on the right. Enter sends,
+ * motion); Send sits on the right. The model picker changed nothing and is
+ * gone until it does (R-313). Enter sends,
  * Shift+Enter makes a new line. The menu keeps the old page's actions, and
  * the ones that were "Coming soon" there still say so.
  */
@@ -42,8 +40,6 @@ export default function ChatComposer({
   onSend,
   sending,
   placeholder = "Reply to Scout…",
-  model,
-  onModel,
   canvasOpen,
   onToggleCanvas,
   onGithubSearch,
@@ -138,35 +134,13 @@ export default function ChatComposer({
           {recording ? <MicrophoneSlashIcon className="h-[18px] w-[18px]" aria-hidden="true" /> : <MicrophoneIcon className="h-[18px] w-[18px]" aria-hidden="true" />}
         </button>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label={`Model: ${model}`}
-              className={`ui-chip ml-auto h-9 text-xs ${home.mono}`}
-            >
-              {model}
-              <CaretDownIcon className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="end" className={`${styles.menu} w-48 ${menuClass}`}>
-            <DropdownMenuLabel className={`text-[11px] font-medium uppercase tracking-[0.06em] text-matte-quiet ${home.mono}`}>Model</DropdownMenuLabel>
-            {CHAT_MODELS.map((m) => (
-              <DropdownMenuItem key={m} className={`${item} ${m === model ? "text-matte-ink" : ""}`} onClick={() => onModel(m)}>
-                <span className="flex-1">{m}</span>
-                {m === model && <CheckIcon className="h-4 w-4 text-matte-sage" aria-hidden="true" />}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-
         <button
           type="button"
           onClick={send}
           disabled={!value.trim() || sending}
           aria-label="Send"
           aria-busy={sending}
-          className="ui-btn ui-btn-primary h-9 w-9 rounded-[11px] px-0"
+          className="ui-btn ui-btn-primary ml-auto h-9 w-9 rounded-[11px] px-0"
         >
           {sending ? <CircleNotchIcon className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowUpIcon className="h-4 w-4" weight="bold" aria-hidden="true" />}
         </button>

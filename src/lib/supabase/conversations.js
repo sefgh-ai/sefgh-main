@@ -39,7 +39,7 @@ export async function createConversation(
       user_id: userId,
       title: title,
       messages: messages,
-      model: options.model || "gpt-4o",
+      model: options.model || "unreported",
     })
     .select()
     .single();

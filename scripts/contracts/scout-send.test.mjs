@@ -30,7 +30,7 @@ async function run(act, { askScout, messages = [], input = 'photo backup' } = {}
   }
   return seen;
 }
-const send = (...more) => (chat) => chat.handleSend('SEFGH V1', { id: 'c1' }, () => {}, () => {}, [], ...more);
+const send = (...more) => (chat) => chat.handleSend({ id: 'c1' }, () => {}, () => {}, [], ...more);
 const found = { content: 'Try [a/b](/repo/a/b).', model: 'some-model', narrow: ['Only Go projects'], trail: { probes: [{ query: 'photo', total: 3 }], considered: 3 } };
 
 test("Scout's answer is saved with its searches and ways to continue; plain chat is not asked", async () => {
@@ -47,7 +47,7 @@ test('an answer no model wrote says so', async () => {
 test('with the route closed, plain chat answers as before', async () => {
   const seen = await run(send(), {});
   assert.equal(seen.plain.length, 1);
-  assert.deepEqual([seen.saved[1].content, seen.saved[1].model], ['plain words', 'gpt-4o']);
+  assert.deepEqual([seen.saved[1].content, seen.saved[1].model], ['plain words', 'unreported']);
 });
 
 test("a refusal shows Scout's sentence and puts the message back (R-236)", async () => {
@@ -87,5 +87,5 @@ test('regenerating replaces the answer together with what belonged to it', async
   assert.deepEqual(seen.updated, [['c1', 'u1', 'old', found.content, { narrow: found.narrow, trail: found.trail, model: 'some-model' }]]);
   // Plain chat has neither, so the old ones must not stay behind.
   const plain = await run((chat) => chat.handleRegenerateResponse('old'), { messages });
-  assert.deepEqual(plain.updated[0].slice(3), ['plain words', { narrow: undefined, trail: undefined, model: 'gpt-4o' }]);
+  assert.deepEqual(plain.updated[0].slice(3), ['plain words', { narrow: undefined, trail: undefined, model: 'unreported' }]);
 });
