@@ -125,5 +125,5 @@ test('the page shows the steps, the searches and the ways to continue', () => {
   assert.match(messages, /<span role="status">\{pending \? `\$\{pending\.label\}…` : "is digging…"\}<\/span>/);
   assert.match(messages, /<FoundBy trail=\{m\.trail\} \/>/);
   assert.match(messages, /onClick=\{\(\) => onNarrow\(text\)\}/);
-  assert.match(read('src/components/chat-page/ChatView.jsx'), /pending=\{chat\.pending\}\s*onNarrow=\{send\}/);
+  assert.match(read('src/components/chat-page/ChatView.jsx'), /pending=\{chat\.pending\}\s*onNarrow=\{chat\.isSending \? undefined : send\}/);
 });

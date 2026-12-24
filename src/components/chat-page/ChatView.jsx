@@ -62,7 +62,7 @@ export default function ChatView({ fontClassName = "" }) {
 
   // SHARED-001 (R-257): /chat?c=<id> opens that conversation once, so
   // "Continue in Scout" on a shared chat lands on the copy it just made.
-  const { setMessages } = chat;
+  const { openMessages } = chat;
   const openedFromLink = useRef(false);
   useEffect(() => {
     if (!user?.id || openedFromLink.current) return;
@@ -71,9 +71,9 @@ export default function ChatView({ fontClassName = "" }) {
     openedFromLink.current = true;
     router.replace("/chat");
     loadConversation(id).then((conv) => {
-      if (conv) setMessages(conv.messages || []);
+      if (conv) openMessages(conv.id, conv.messages || []);
     });
-  }, [user?.id, loadConversation, router, setMessages]);
+  }, [user?.id, loadConversation, router, openMessages]);
 
   useEffect(() => {
     if (!user) return;
@@ -103,22 +103,26 @@ export default function ChatView({ fontClassName = "" }) {
     if (!conv) {
       conv = await handleNewChat();
       if (!conv) return;
-      chat.setMessages([]);
+      chat.openMessages(conv.id, []);
     }
     chat.handleSend(conv, setCurrentConversation, setConversations, conversations, offered);
   };
 
   const newChat = () => {
     setCurrentConversation(null);
-    chat.setMessages([]);
+    chat.openMessages(null, []);
     chat.setInput("");
     setDrawerOpen(false);
   };
 
   const openConversation = async (id) => {
     const conv = await loadConversation(id);
-    if (conv) chat.setMessages(conv.messages || []);
+    if (conv) chat.openMessages(conv.id, conv.messages || []);
     setDrawerOpen(false);
+  };
+
+  const deleteChat = async (id) => {
+    if (await handleDelete(id)) chat.closeMessages(id);
   };
 
   const signOutNow = async () => {
@@ -174,7 +178,7 @@ export default function ChatView({ fontClassName = "" }) {
     onNew: newChat,
     onOpen: openConversation,
     onPin: handlePin,
-    onDelete: handleDelete,
+    onDelete: deleteChat,
     onClearAll: () => setClearOpen(true),
     user,
     userProfile,
@@ -236,9 +240,9 @@ export default function ChatView({ fontClassName = "" }) {
               <div className={`${styles.column} min-h-full pt-8`}>
                 <ChatMessages
                   messages={chat.messages}
-                  isSending={chat.isSending}
+                  isSending={chat.answeringHere}
                   pending={chat.pending}
-                  onNarrow={send}
+                  onNarrow={chat.isSending ? undefined : send}
                   user={user}
                   userProfile={userProfile}
                   editingMessageId={chat.editingMessageId}
@@ -289,7 +293,7 @@ export default function ChatView({ fontClassName = "" }) {
         title="Clear all chats?"
         description="This permanently deletes all your conversations. It can't be undone."
         onConfirm={async () => {
-          if (await handleClearAll()) chat.setMessages([]);
+          if (await handleClearAll()) chat.openMessages(null, []);
           setClearOpen(false);
         }}
         confirmText="Clear all"

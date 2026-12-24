@@ -8,7 +8,9 @@ const stubs = {
       const hook = globalThis.__chat.hook;
       const i = hook.next++;
       return [i in hook.values ? hook.values[i] : initial, (v) => hook.set?.(i, v)];
-    }`,
+    }
+    export const useRef = (initial) => globalThis.__chat.hook.ref?.(initial) ?? { current: initial };
+    export const useCallback = (fn) => fn;`,
   sonner: `export const toast = { error: (...a) => globalThis.__chat.toast(...a), success() {} };`,
   '@/lib/supabase/conversations': `
     const c = (name) => (...a) => globalThis.__chat[name](...a);

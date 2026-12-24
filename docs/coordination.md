@@ -106,8 +106,29 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R326 (2026-12-25) on branch `claude/bug-r326-topic-language` (base `a396e20`).
+- **Active writer:** none. Claude Code released BUG-R299 batch 1 (2026-12-25) on branch `claude/bug-r299-chat-saves` (base `57bf1b0`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R299 batch 1, chat does not wait for the database, R-299 (Claude Code, 2026-12-25)
+
+**Batch 1 complete; committed, not merged or deployed.** The owner said "start R-299", got a plan in batches, and answered "Start batch 1", which includes keeping an answer that cannot be saved. Owner Claude Code; no reviewer. Branch `claude/bug-r299-chat-saves`, base `57bf1b0`, resulting commit: the commit that adds this record. **Batch 2 is not approved yet.**
+
+What changed, all in the browser:
+
+- The question shows at once, and Scout is asked while it is saved. The answer shows once it has arrived and the question is saved; its own save follows.
+- All changes to messages go through one queue, because each reads and writes the whole conversation. Without it a quick next message would lose the answer before it. Two tabs can still do that to each other (R-011, deferred).
+- A send that gets no answer, or whose question cannot be saved, is undone as R-236 asks, without waiting for the database. In the second case one AI request is wasted.
+- An answer that cannot be saved is tried again once, then stays, marked "not saved" (R-329). `addMessage` skips a message that is already there, so trying again cannot store it twice.
+- Messages, progress and names belong to one chat (R-328). The box stays blocked in every chat while one is being answered, as before.
+- Changes to a conversation answer with its id, not with the whole row.
+
+Changed: `src/hooks/chat/useChatMessages.js`; `src/lib/supabase/conversations.js`; `src/components/chat-page/{ChatView,ChatMessages}.jsx`; new `scripts/contracts/{chat-saves,conversation-writes}.test.mjs`; `scripts/contracts/{chat-first-reply,chat-conversation-load,scout-chat}.test.mjs` and `chat-stub-loader.mjs` follow the new names and order; `docs/bug-register.md` (R-299 in part; R-328 and R-329 added, fixed); this file.
+
+Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; `npm run build` passed with placeholder Supabase settings. Ten tests added; 12 safeguards broken on purpose were each caught, two of them only after the tests were tightened. Timed with stand-ins (300 ms per database trip, a 1 second answer), one run each: question on screen 624 ms before and 1 ms after; Scout asked 648 and 1; answer on screen 2,274 and 1,003. In the built-in browser on the dev server, with a made-up user and an in-memory database at 1 second per trip: quick messages in a row, opening another chat during an answer and coming back, and an answer that could not be saved. Not run: a real account, real Scout answers, real database timing, editing in a browser.
+
+Risk to know: closing the page in the moment between an answer showing and its save ending loses that answer; before, it was not shown until saved.
+
+Next bounded task: batch 2 of R-299 (editing an old message becomes one write), once the owner says yes. Also open from the review: R-295, R-300.
 
 ## Handoff: BUG-R326 a Home topic also matches the language, R-326 (Claude Code, 2026-12-25)
 

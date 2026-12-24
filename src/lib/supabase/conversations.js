@@ -128,7 +128,10 @@ export async function getConversation(conversationId, userId) {
 }
 
 /**
- * Add a message to a conversation
+ * Add a message to a conversation, once: trying again after a reply that got
+ * lost does not store it twice. This and the other changes to messages write
+ * the whole list, so two at the same time lose one of them (R-011). They
+ * answer with the id only; the list can be long and nobody needs it back.
  */
 export async function addMessage(conversationId, userId, message) {
   // First, get the current messages
@@ -144,6 +147,10 @@ export async function addMessage(conversationId, userId, message) {
     throw fetchError;
   }
 
+  if (conversation.messages.some((msg) => msg.id === message.id)) {
+    return { id: conversationId };
+  }
+
   // Add the new message
   const updatedMessages = [...conversation.messages, message];
 
@@ -153,7 +160,7 @@ export async function addMessage(conversationId, userId, message) {
     .update({ messages: updatedMessages })
     .eq("id", conversationId)
     .eq("user_id", userId)
-    .select()
+    .select("id")
     .single();
 
   if (error) {
@@ -177,7 +184,7 @@ export async function updateConversationTitle(
     .update({ title: newTitle })
     .eq("id", conversationId)
     .eq("user_id", userId)
-    .select()
+    .select("id")
     .single();
 
   if (error) {
@@ -197,7 +204,7 @@ export async function toggleConversationPin(conversationId, userId, isPinned) {
     .update({ is_pinned: isPinned })
     .eq("id", conversationId)
     .eq("user_id", userId)
-    .select()
+    .select("id")
     .single();
 
   if (error) {
@@ -217,7 +224,7 @@ export async function archiveConversation(conversationId, userId) {
     .update({ status: "archived" })
     .eq("id", conversationId)
     .eq("user_id", userId)
-    .select()
+    .select("id")
     .single();
 
   if (error) {
@@ -410,7 +417,7 @@ export async function updateMessage(
     .update({ messages: updatedMessages })
     .eq("id", conversationId)
     .eq("user_id", userId)
-    .select()
+    .select("id")
     .single();
 
   if (error) {
@@ -449,7 +456,7 @@ export async function deleteMessage(conversationId, userId, messageId) {
     .update({ messages: updatedMessages })
     .eq("id", conversationId)
     .eq("user_id", userId)
-    .select()
+    .select("id")
     .single();
 
   if (error) {
