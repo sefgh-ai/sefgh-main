@@ -417,10 +417,11 @@ Source: `src/app/api/github/search/route.js`; consumers are `src/hooks/search/us
 
 Open findings, recorded and not fixed:
 
-- The search navbar sends `sort=stars` and `sort=updated`, names the API does not know, so "Most Stars" and "Recently Updated" silently behave as `all`. Pinned as `defect` cases awaiting an owner decision. The `SearchFilters` panel uses the API's own names and works.
+- Fixed (SCOUT-002, contract version 6, 2026-12-24): `sort=stars` and `sort=updated` sort (R-015), the Updated filter goes by the last push (R-318), and a reply GitHub did not finish says so (R-322). `contracts/github-search/controls.json` ties every menu choice to what GitHub is asked. Deployment pending.
 - Fixed in Go (BUG-039, R-016, 2026-10-29): `monthly` and `yearly` add UTC creation cutoffs 30/365 fixed days before the injected clock; contract v5 retains rollback Next.js URLs separately. Deployment pending.
-- The navbar's advanced filters (license, date range, topics, forks, wiki, issues) are held in UI state and never sent to the API.
-- The UI offers "load more" while it holds fewer results than `total_count`, but GitHub serves only the first 1000. Requests past that now answer 400 where they used to answer 500.
+- License, date, topics and forks reach GitHub since contract version 4 (R-017).
+- GitHub serves only the first 1000 results. The page buttons stop there; a request past that answers 400.
+- The page sends what was submitted (`src/lib/search/search-request.js`), not what the box holds by then: page 2, Back and Scout's list all go by it (R-320, R-321).
 
 ## Data access outside API routes
 
