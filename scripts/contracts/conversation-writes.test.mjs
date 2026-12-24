@@ -16,6 +16,10 @@ const client = createClient('https://contract-supabase.invalid', 'public-key', {
 } } });
 globalThis.__browserClient = () => client;
 const db = await import('../../src/lib/supabase/conversations.js');
+// The chat hook on that same real module; only React, Scout and the toasts are stand-ins.
+register('./chat-stub-loader.mjs', import.meta.url);
+const { useChatMessages } = await import('../../src/hooks/chat/useChatMessages.js');
+const Page = () => useChatMessages({ id: 'u1' }, { id: 'c1' }, () => {});
 
 test('a message is added once, however often it is tried', async () => {
   await db.addMessage('c1', 'u1', { id: 'm1', content: 'one' });
@@ -35,4 +39,23 @@ test('no change to a conversation asks for its messages back', async () => {
   const changes = asked.filter(([method]) => method === 'PATCH');
   assert.deepEqual(changes, Array(6).fill(['PATCH', 'id']));
   assert.deepEqual(stored.map((m) => m.content), ['uno', 'three']);
+});
+
+test('editing a question is one read and one write, however many messages follow', async () => {
+  for (const following of [1, 40]) {
+    const chat = Array.from({ length: following + 1 }, (_, i) => ({ id: `m${i}`, role: i % 2 ? 'assistant' : 'user', content: `${i}` }));
+    stored = [...chat, { id: 'x', role: 'user', content: 'from another tab' }];
+    asked = [];
+    let requests;
+    const values = { 0: chat, 4: 'edited' };
+    globalThis.__chat = {
+      ...db, hook: { next: 0, values }, toast: assert.fail,
+      askScout: async () => { requests = [...asked]; return { content: 'again' }; },
+    };
+    await Page().handleEditMessage('m0');
+    assert.deepEqual(requests, [['GET', 'messages'], ['PATCH', 'id']], 'before Scout is asked');
+    assert.equal(asked.length, 4, 'and saving the answer is two more');
+    assert.deepEqual(stored.map((m) => [m.content, m.edited]), [['edited', true], ['from another tab', undefined], ['again', undefined]]);
+  }
+  delete globalThis.__chat;
 });

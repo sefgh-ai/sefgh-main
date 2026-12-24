@@ -33,7 +33,7 @@ function mount(rows = { a: [], b: [] }, { before = async () => {}, title = null,
     createMessage: (role, content) => ({ id: `${role}-${++ids}`, role, content }),
     addMessage: change('add', (list, m) => (list.some((x) => x.id === m.id) ? list : [...list, m])),
     deleteMessage: change('delete', (list, id) => list.filter((m) => m.id !== id)),
-    updateMessage: change('update', (list, id, content) => list.map((m) => (m.id === id ? { ...m, content } : m))),
+    updateMessage: change('update', (list, id, content, _about, gone = []) => list.filter((m) => !gone.includes(m.id)).map((m) => (m.id === id ? { ...m, content } : m))),
     updateConversationTitle: async (id, _u, title) => { named.push([id, title]); },
     postChat: async (body) => (await title, Response.json({ title: `about ${body.messages[0].content}` })),
     askScout: async (_error, history, onEvent) => { asked.push(history.map((m) => m.content)); return { content: await answer(history, onEvent), model: 'm' }; },
@@ -43,7 +43,9 @@ function mount(rows = { a: [], b: [] }, { before = async () => {}, title = null,
   const show = (id, list = rows[id] ?? []) => { open = id && { id }; Page().openMessages(id, list); };
   const send = (text, id = open.id) => Page().handleSend({ id }, (f) => { open = f(open); }, () => {}, [], text);
   const words = (list) => list.map((m) => m.content);
-  return { page: Page, show, send, rows, toasts, asked, named, open: () => open, box: () => values[1], onScreen: () => words(Page().messages), stored: (id) => words(rows[id]) };
+  return { page: Page, show, send, rows, toasts, asked, named, open: () => open, box: () => values[1], onScreen: () => words(Page().messages), stored: (id) => words(rows[id]),
+    edit: (id, text) => { Page().startEditing(Page().messages.find((m) => m.id === id)); Page().setEditContent(text); return Page().handleEditMessage(id); },
+    editor: () => [Page().editingMessageId, Page().editContent] };
 }
 
 test('the question shows, and Scout is asked, before anything is saved', async () => {
@@ -166,4 +168,82 @@ test('editing asks again, shows the answer before it is saved, and saves in orde
   await app.page().handleEditMessage(edited.id);
   assert.deepEqual([app.onScreen(), app.stored('a')], [['uno', 're: uno'], ['uno', 're: uno']]);
   assert.equal(app.page().isSending, false);
+});
+
+/** A chat of `turns` questions and answers: q0, a0, q1, a1 and so on. */
+const longChat = (turns) => Array.from({ length: turns }, (_, i) => ['user', 'assistant'].map((role) => ({ id: `${role[0]}${i}`, role, content: `${role} ${i}` }))).flat();
+
+test('editing near the top of a long chat is one change, which keeps what this page never showed', async () => {
+  const changes = [];
+  const app = mount({ a: longChat(30) }, { before: (what, m) => { changes.push([what, m.id ?? m]); } });
+  app.show('a');
+  app.rows.a = [...app.rows.a, { id: 'x', role: 'user', content: 'from another tab' }];
+  await app.edit('u1', ' uno ');
+  assert.deepEqual(changes, [['update', 'u1'], ['add', 'assistant-1']]);
+  assert.deepEqual(app.stored('a'), ['user 0', 'assistant 0', 'uno', 'from another tab', 're: uno']);
+  assert.deepEqual([app.onScreen(), app.asked], [['user 0', 'assistant 0', 'uno', 're: uno'], [['user 0', 'assistant 0', 'uno']]]);
+  assert.deepEqual([app.page().messages[2].edited, app.editor()[0], app.toasts], [true, null, []]);
+});
+
+test('an edit that cannot be saved changes nothing, keeps the editor open and asks nobody', async () => {
+  const app = mount({ a: longChat(3) }, { before: (what) => { if (what === 'update') throw new Error('down'); } });
+  app.show('a');
+  const before = app.page().messages;
+  await app.edit('u0', 'uno');
+  assert.deepEqual([app.page().messages, app.rows.a], [before, longChat(3)]);
+  assert.deepEqual([app.editor(), app.toasts, app.asked, app.page().isSending], [['u0', 'uno'], ['Failed to edit message'], [], false]);
+});
+
+test('an edit waits for the save before it, and shows once it is saved', async () => {
+  const adding = later(), updating = later(), changes = [];
+  const app = mount(undefined, { before: (what, m) => { changes.push(what); return m.role === 'assistant' && changes.length === 2 ? adding.promise : what === 'update' ? updating.promise : undefined; } });
+  app.show('a');
+  const sent = app.send('one');
+  await flush();
+  const edited = app.edit(app.page().messages[0].id, 'uno');
+  await flush();
+  assert.deepEqual([changes, app.onScreen()], [['add', 'add'], ['one', 're: one']]);
+  adding.resolve();
+  await flush();
+  assert.deepEqual([changes, app.onScreen(), app.asked.length], [['add', 'add', 'update'], ['one', 're: one'], 1]);
+  updating.resolve();
+  await Promise.all([sent, edited]);
+  assert.deepEqual([app.onScreen(), app.stored('a')], [['uno', 're: uno'], ['uno', 're: uno']]);
+});
+
+test('an edit stays in its own chat when another is opened meanwhile', async () => {
+  const updating = later(), answer = later();
+  const app = mount({ a: longChat(2), b: [{ id: 'x', role: 'user', content: 'other' }] }, { before: (what) => (what === 'update' ? updating.promise : undefined), answer: () => answer.promise });
+  app.show('a');
+  const edited = app.edit('u0', 'uno');
+  await flush();
+  app.show('b');
+  app.page().startEditing(app.page().messages[0]);
+  updating.resolve();
+  await flush();
+  assert.deepEqual([app.onScreen(), app.editor(), app.page().answeringHere], [['other'], ['x', 'other'], false], 'nor is the editor there closed');
+  answer.resolve('found it');
+  await edited;
+  assert.deepEqual([app.onScreen(), app.stored('b'), app.stored('a')], [['other'], ['other'], ['uno', 'found it']]);
+  app.show('a');
+  assert.deepEqual(app.onScreen(), ['uno', 'found it']);
+});
+
+test('what an edit removed does not come back with a look at another chat', async () => {
+  const app = mount();
+  app.show('a');
+  await app.send('one');
+  await app.send('two');
+  await app.edit(app.page().messages[0].id, 'uno');
+  app.show('b');
+  app.show('a');
+  assert.deepEqual(app.onScreen(), ['uno', 're: uno']);
+});
+
+test('editing an answer changes that answer only, and asks nobody', async () => {
+  const app = mount({ a: longChat(2) });
+  app.show('a');
+  await app.edit('a0', 'better');
+  assert.deepEqual([app.onScreen(), app.stored('a')], Array(2).fill(['user 0', 'better', 'user 1', 'assistant 1']));
+  assert.deepEqual([app.asked, app.editor()[0], app.page().isSending], [[], null, false]);
 });
