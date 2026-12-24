@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   addMessage,
@@ -16,6 +16,13 @@ import { askScout, ScoutError } from "@/lib/ai/scout-request";
 import { FIRST_STEP, pendingAfter } from "@/lib/chat/pending-answer";
 import { withCheckedRepos } from "@/lib/parse-repos";
 
+/**
+ * The messages of the open chat, and sending, editing and deleting them.
+ *
+ * A message shows at once and is saved behind the scenes (R-299). Everything
+ * here belongs to one chat: an answer that arrives after another chat was
+ * opened is saved in its own and shows when that one is opened again.
+ */
 export function useChatMessages(
   user,
   currentConversation,
@@ -23,20 +30,90 @@ export function useChatMessages(
 ) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
-  const [isSending, setIsSending] = useState(false);
+  const [sendingIn, setSendingIn] = useState(null); // the chat being answered
   const [editingMessageId, setEditingMessageId] = useState(null);
   const [editContent, setEditContent] = useState("");
   const [regeneratingMessageId, setRegeneratingMessageId] = useState(null);
   // What Scout has found and written so far for the answer being made.
   const [pending, setPending] = useState(null);
 
+  const openId = useRef(currentConversation?.id ?? null); // whose messages are shown
+  const latest = useRef(null); // { id, messages } of the last send, saved or not
+  const asking = useRef(null); // the answer that `pending` is about
+  const saves = useRef(Promise.resolve());
+
+  const isSending = sendingIn !== null;
+
+  // Each change writes the whole conversation, so they run one at a time.
+  const save = (change) => {
+    const done = saves.current.then(change);
+    saves.current = done.catch(() => {});
+    return done;
+  };
+
+  const changeIn = (id, change) => {
+    if (openId.current === id) setMessages(change);
+  };
+
+  /** Shows a chat. What was sent in it a moment ago may not be in `list` yet. */
+  const openMessages = useCallback((id, list) => {
+    openId.current = id;
+    const own = latest.current?.id === id ? latest.current.messages : [];
+    setMessages([...list, ...own.filter((m) => !list.some((saved) => saved.id === m.id))]);
+  }, []);
+
+  /** A deleted chat's messages must not go along with the next one's. */
+  const closeMessages = (id) => {
+    if (openId.current === id) openMessages(null, []);
+  };
+
+  const showMessage = (id, message) => {
+    const own = latest.current?.id === id ? latest.current.messages : [];
+    latest.current = { id, messages: [...own, message] };
+    changeIn(id, (prev) => [...prev, message]);
+  };
+
+  const hideMessage = (id, messageId) => {
+    const without = (list) => list.filter((m) => m.id !== messageId);
+    if (latest.current?.id === id) latest.current = { id, messages: without(latest.current.messages) };
+    changeIn(id, without);
+  };
+
+  // Shows an answer, then saves it. One that cannot be saved stays, and says so.
+  const showAnswer = async (id, answer) => {
+    const message = createMessage("assistant", answer.content, {
+      model: answer.model,
+      tokens: answer.content.split(" ").length,
+      metadata: answer.metadata,
+    });
+    showMessage(id, message);
+    setSendingIn(null);
+    const store = () => addMessage(id, user.id, message);
+    try {
+      await save(() => store().catch(store));
+    } catch (error) {
+      console.error("Error saving answer:", error);
+      const mark = (list) => list.map((m) => (m.id === message.id ? { ...m, unsaved: true } : m));
+      if (latest.current?.id === id) latest.current = { id, messages: mark(latest.current.messages) };
+      changeIn(id, mark);
+      toast.error("This answer could not be saved", {
+        description: "Copy it if you need it. It will be gone when the page is loaded again.",
+      });
+    }
+  };
+
   // The answer to a conversation: from Scout, which searches GitHub, or from
   // plain chat where Scout's route is not switched on (SCOUT-001).
   const getAnswer = async (history) => {
-    setPending(FIRST_STEP);
+    const mine = {};
+    asking.current = mine;
+    const progress = (next) => {
+      if (asking.current === mine) setPending(next);
+    };
+    progress(FIRST_STEP);
     try {
       const scout = await askScout(history, (event) =>
-        setPending((now) => pendingAfter(now ?? FIRST_STEP, event))
+        progress((now) => pendingAfter(now ?? FIRST_STEP, event))
       );
       if (scout) {
         return {
@@ -45,7 +122,7 @@ export function useChatMessages(
           metadata: { narrow: scout.narrow, trail: scout.trail },
         };
       }
-      setPending(null);
+      progress(null);
       const aiResponse = await postChat({ messages: history });
       if (!aiResponse.ok) {
         throw new Error("Failed to get AI response");
@@ -55,7 +132,7 @@ export function useChatMessages(
       const checked = await withCheckedRepos(assistantResponse(await aiResponse.json()));
       return { content: assistantResponse({ response: checked }), model: "unreported", metadata: {} };
     } finally {
-      setPending(null);
+      progress(null);
     }
   };
 
@@ -84,101 +161,88 @@ export function useChatMessages(
       return;
     }
 
+    const id = conv.id;
     const isFirstMessage = messages.length === 0;
-    setIsSending(true);
+    const userMsg = createMessage("user", userMessageContent, {
+      tokens: userMessageContent.split(" ").length,
+    });
 
-    // R-236 (owner, 2026-12-05): a send that gets no answer is undone. The
-    // saved user message is removed and its text goes back in the composer,
-    // so a failure never leaves an unanswered message behind.
-    let userMsg = null;
-    let userSaved = false;
-    let answered = false;
+    latest.current = null;
+    showMessage(id, userMsg);
+    setSendingIn(id);
 
-    try {
-      // Add user message
-      userMsg = createMessage("user", userMessageContent, {
-        tokens: userMessageContent.split(" ").length,
-      });
-
-      await addMessage(conv.id, user.id, userMsg);
-      userSaved = true;
-      setMessages((prev) => [...prev, userMsg]);
-
+    // Saved while the answer is being made, not before it is asked for.
+    const stored = save(() => addMessage(id, user.id, userMsg)).then(() => {
       // Save chat query to search history (async, non-blocking)
       saveSearchHistory(user.id, userMessageContent, "chat", {
-        filters: { conversationId: conv.id },
+        filters: { conversationId: id },
         resultsCount: 1,
       });
+    });
 
-      // Name the chat from its first message. The answer is asked for at
-      // the same time, not after the name (bug register R-009); the name
-      // and the messages are different columns of the conversation row.
-      const naming = isFirstMessage
-        ? (async () => {
-            try {
-              const titleResponse = await postChat({
-                messages: [{ role: "user", content: userMessageContent }],
-                action: "generate_title",
-              });
+    // Name the chat from its first message. The answer is asked for at
+    // the same time, not after the name (bug register R-009); the name
+    // and the messages are different columns of the conversation row.
+    const naming = isFirstMessage
+      ? (async () => {
+          try {
+            const titleResponse = await postChat({
+              messages: [{ role: "user", content: userMessageContent }],
+              action: "generate_title",
+            });
 
-              if (titleResponse.ok) {
-                const { title } = await titleResponse.json();
-                await updateConversationTitle(conv.id, user.id, title);
-                setCurrentConversation((prev) => ({ ...prev, title }));
+            if (titleResponse.ok) {
+              const { title } = await titleResponse.json();
+              await updateConversationTitle(id, user.id, title);
+              // Another chat may be open by now.
+              setCurrentConversation((prev) => (prev?.id === id ? { ...prev, title } : prev));
 
-                // Update in conversations list
-                setConversations((prev) =>
-                  prev.map((c) => (c.id === conv.id ? { ...c, title } : c))
-                );
-              }
-            } catch (error) {
-              console.error("Error generating title:", error);
+              // Update in conversations list
+              setConversations((prev) =>
+                prev.map((c) => (c.id === id ? { ...c, title } : c))
+              );
             }
-          })()
-        : null;
+          } catch (error) {
+            console.error("Error generating title:", error);
+          }
+        })()
+      : null;
 
-      // Get AI response
+    let answer;
+    try {
       const chatHistory = [...messages, userMsg].map((m) => ({
         role: m.role,
         content: m.content,
       }));
-
-      const answer = await getAnswer(chatHistory);
-
-      const aiMsg = createMessage("assistant", answer.content, {
-        model: answer.model,
-        tokens: answer.content.split(" ").length,
-        metadata: answer.metadata,
-      });
-
-      await addMessage(conv.id, user.id, aiMsg);
-      answered = true;
-      setMessages((prev) => [...prev, aiMsg]);
-      setIsSending(false);
-
-      // Reload conversations once the name is saved, so the list does not
-      // bring back the old name.
-      await naming;
-      await refreshConversations();
+      [answer] = await Promise.all([getAnswer(chatHistory), stored]);
     } catch (error) {
+      // R-236 (owner, 2026-12-05): a send that gets no answer is undone. The
+      // saved user message is removed and its text goes back in the composer,
+      // so a failure never leaves an unanswered message behind.
       console.error("Error sending message:", error);
-      if (!answered) {
-        if (userSaved) {
-          setMessages((prev) => prev.filter((m) => m.id !== userMsg.id));
-          try {
-            await deleteMessage(conv.id, user.id, userMsg.id);
-          } catch (deleteError) {
-            console.error("Error removing unanswered message:", deleteError);
-          }
-        }
-        // Keep anything typed while the send was pending.
-        setInput((prev) => (prev.trim() ? prev : userMessageContent));
-      }
+      asking.current = null;
+      setPending(null);
+      hideMessage(id, userMsg.id);
+      // Keep anything typed while the send was pending.
+      setInput((prev) => (prev.trim() ? prev : userMessageContent));
       toast.error(explains(error) ? error.message : "Failed to send message", {
-        description: answered ? error.message : "Your message is back in the box. Try sending it again.",
+        description: "Your message is back in the box. Try sending it again.",
       });
-      setIsSending(false);
+      setSendingIn(null);
+      const wasSaved = await stored.then(() => true, () => false);
+      if (wasSaved) {
+        await save(() => deleteMessage(id, user.id, userMsg.id)).catch((deleteError) =>
+          console.error("Error removing unanswered message:", deleteError)
+        );
+      }
+      return;
     }
+
+    await showAnswer(id, answer);
+    // Reload conversations once the name is saved, so the list does not
+    // bring back the old name.
+    await naming;
+    await refreshConversations();
   };
 
   // Copy message
@@ -191,20 +255,17 @@ export function useChatMessages(
   const handleEditMessage = async (messageId) => {
     if (!editContent.trim()) return;
 
+    const id = currentConversation.id;
     try {
-      await updateMessage(
-        currentConversation.id,
-        user.id,
-        messageId,
-        editContent.trim()
-      );
+      await save(() => updateMessage(id, user.id, messageId, editContent.trim()));
+      latest.current = null;
 
       const updatedMessages = messages.map((msg) =>
         msg.id === messageId
           ? { ...msg, content: editContent.trim(), edited: true }
           : msg
       );
-      setMessages(updatedMessages);
+      changeIn(id, () => updatedMessages);
 
       setEditingMessageId(null);
       setEditContent("");
@@ -223,14 +284,14 @@ export function useChatMessages(
         const messagesToDelete = messages.slice(editedMessageIndex + 1);
         for (const msg of messagesToDelete) {
           try {
-            await deleteMessage(currentConversation.id, user.id, msg.id);
+            await save(() => deleteMessage(id, user.id, msg.id));
           } catch (error) {
             console.error("Error deleting message:", error);
           }
         }
 
-        setMessages(messagesUpToEdit);
-        setIsSending(true);
+        changeIn(id, () => messagesUpToEdit);
+        setSendingIn(id);
 
         try {
           const chatHistory = messagesUpToEdit.map((m) => ({
@@ -238,21 +299,11 @@ export function useChatMessages(
             content: m.content,
           }));
 
-          const answer = await getAnswer(chatHistory);
-
-          const aiMsg = createMessage("assistant", answer.content, {
-            model: answer.model,
-            tokens: answer.content.split(" ").length,
-            metadata: answer.metadata,
-          });
-
-          await addMessage(currentConversation.id, user.id, aiMsg);
-          setMessages((prev) => [...prev, aiMsg]);
+          await showAnswer(id, await getAnswer(chatHistory));
         } catch (error) {
           console.error("Error getting AI response:", error);
           toast.error(explains(error) ? error.message : "Failed to get AI response");
-        } finally {
-          setIsSending(false);
+          setSendingIn(null);
         }
       }
     } catch (error) {
@@ -264,8 +315,9 @@ export function useChatMessages(
   // Delete message
   const handleDeleteMessage = async (messageId) => {
     try {
-      await deleteMessage(currentConversation.id, user.id, messageId);
-      setMessages((prev) => prev.filter((msg) => msg.id !== messageId));
+      const { id } = currentConversation;
+      await save(() => deleteMessage(id, user.id, messageId));
+      hideMessage(id, messageId);
       toast.success("Message deleted");
     } catch (error) {
       toast.error("Failed to delete message");
@@ -275,6 +327,7 @@ export function useChatMessages(
   // Regenerate response
   const handleRegenerateResponse = async (messageId) => {
     setRegeneratingMessageId(messageId);
+    const { id } = currentConversation;
     try {
       const messageIndex = messages.findIndex((msg) => msg.id === messageId);
       const chatHistory = messages.slice(0, messageIndex).map((m) => ({
@@ -285,8 +338,8 @@ export function useChatMessages(
       const answer = await getAnswer(chatHistory);
       const about = { narrow: undefined, trail: undefined, ...answer.metadata, model: answer.model };
 
-      await updateMessage(currentConversation.id, user.id, messageId, answer.content, about);
-      setMessages((prev) =>
+      await save(() => updateMessage(id, user.id, messageId, answer.content, about));
+      changeIn(id, (prev) =>
         prev.map((msg) =>
           msg.id === messageId ? { ...msg, ...about, content: answer.content } : msg
         )
@@ -309,10 +362,12 @@ export function useChatMessages(
 
   return {
     messages,
-    setMessages,
+    openMessages,
+    closeMessages,
     input,
     setInput,
     isSending,
+    answeringHere: isSending && sendingIn === currentConversation?.id,
     pending,
     editingMessageId,
     setEditingMessageId,

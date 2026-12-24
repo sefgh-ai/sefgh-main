@@ -35,7 +35,7 @@ test('the answer does not wait for the name, and the list waits for both', async
 
   // Let every settled promise run. The name request is still unanswered.
   await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(events, ['saved user', 'asked for name', 'asked for answer', 'saved assistant']);
+  assert.deepEqual(events, ['asked for name', 'saved user', 'asked for answer', 'saved assistant']);
 
   answerTitle();
   await sent;

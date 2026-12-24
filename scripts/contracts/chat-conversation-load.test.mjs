@@ -13,7 +13,7 @@ const wrapperStart = page.indexOf('  const openConversation =');
 const wrapperEnd = page.indexOf('  const signOutNow', wrapperStart);
 assert.ok(wrapperStart > 0 && wrapperEnd > wrapperStart, 'find actual selection wrapper');
 const openConversation = new Function('loadConversation', 'chat', 'setDrawerOpen', page.slice(wrapperStart, wrapperEnd) + '\nreturn openConversation;');
-const wrapper = (loadConversation, setMessages, setDrawerOpen) => openConversation(loadConversation, { setMessages }, setDrawerOpen);
+const wrapper = (loadConversation, setMessages, setDrawerOpen) => openConversation(loadConversation, { openMessages: (_id, list) => setMessages(list) }, setDrawerOpen);
 // Execute the old effect too if it is reintroduced: one selection must not
 // perform a second snapshot load after currentConversation changes.
 const effectComment = page.indexOf('// Load conversation messages when selected.');

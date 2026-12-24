@@ -203,6 +203,7 @@ export default function ChatMessages({
               )}
               <span className="font-semibold text-[var(--l-muted)]">{mine ? "You" : "Scout"}</span>
               {m.edited && <span>· edited</span>}
+              {m.unsaved && <span>· not saved</span>}
             </div>
 
             {editingMessageId === m.id ? (
