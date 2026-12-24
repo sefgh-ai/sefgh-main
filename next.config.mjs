@@ -47,7 +47,7 @@ const avatarGoRoutes = ["/api/upload-avatar"];
 // P7-08a search history and onboarding: their browser modules
 // (src/lib/supabase/) ask only Go, so the rewrite no longer has a switch.
 const browserDataGoRoutes = ["/api/search-history", "/api/search-history/:path*", "/api/onboarding"];
-// P7-09a topics is fixed; only AI routes retain route-name opt-ins.
+// P7-09a topics is fixed; only AI routes and Scout retain route-name opt-ins.
 const topicsGoRoutes = ["/api/trending/topics"];
 const goBackendRoutes = {
   "ai-suggestions": "/api/ai/suggestions",
@@ -55,6 +55,13 @@ const goBackendRoutes = {
   // Go accepts a Supabase bearer only, not the session cookie Next.js reads.
   // The browser sends the bearer (src/lib/ai/chat-request.js).
   "ai-chat": "/api/ai/chat",
+  // SCOUT-001: the chat that searches GitHub, which has only a Go
+  // implementation. Until it is named here the page asks ai-chat instead
+  // (src/lib/ai/scout-request.js).
+  "ai-scout": "/api/ai/scout",
+  // SCOUT-001 on the search page, for visitors too. It asks no AI model.
+  // Until it is named here the page shows GitHub's exact matches only.
+  "search-scout": "/api/search/scout",
 };
 
 // P7-08b the Go data proxy's areas (DATA-PROXY-001), from

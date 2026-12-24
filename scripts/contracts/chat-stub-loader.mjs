@@ -19,6 +19,10 @@ const stubs = {
     export const updateConversationTitle = c('updateConversationTitle');`,
   '@/lib/supabase/search-history': `export const saveSearchHistory = () => {};`,
   '@/lib/ai/chat-request': `export const postChat = (...a) => globalThis.__chat.postChat(...a);`,
+  // Without a stand-in, Scout's route is closed and plain chat answers.
+  '@/lib/ai/scout-request': `
+    export class ScoutError extends Error {}
+    export const askScout = async (...a) => globalThis.__chat.askScout ? globalThis.__chat.askScout(ScoutError, ...a) : null;`,
 };
 
 export async function resolve(specifier, context, nextResolve) {

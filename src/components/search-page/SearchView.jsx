@@ -11,6 +11,7 @@ import HomeShell from "@/components/home/HomeShell";
 import SearchBar from "./SearchBar";
 import { SearchFilterChips, UnderstoodAs } from "./SearchFilterChips";
 import SearchResultsViews, { ViewSwitch } from "./SearchResultsViews";
+import ScoutPicks from "./ScoutPicks";
 import styles from "@/components/home/home.module.css";
 
 const EXAMPLES = [
@@ -48,6 +49,8 @@ function usePlatformStats() {
  * (useGitHubSearch: /api/github/search, filters, pages, history, cache).
  * New: filter chips re-run the current search when changed, results switch
  * between Rows / Cards / Table (remembered). Links preserve results in this tab.
+ * A search that describes a project also gets Scout's list, above the exact
+ * matches (SCOUT-001, useScoutPicks).
  */
 export default function SearchView({ fontClassName = "" }) {
   const { user } = useAuth();
@@ -59,6 +62,7 @@ export default function SearchView({ fontClassName = "" }) {
   const hasResults = s.searchResults.length > 0;
   // A search has run (or was restored from the cache) once it has a time.
   const searched = hasResults || s.searchTime != null;
+  const showsResults = hasResults || Boolean(s.picks);
 
   // A filter the user changes re-runs the current search (the old navbar
   // needed a new search to apply it). Only user changes count: filters the
@@ -87,7 +91,7 @@ export default function SearchView({ fontClassName = "" }) {
     <div className={`dark min-h-screen shrink-0 ${styles.root} ${fontClassName}`}>
       <HomeShell user={user} showSearch={false} title="Search">
         <div className="mx-auto w-full max-w-[1100px] px-4 pb-28 pt-7 sm:px-8 md:pb-12">
-          {!hasResults && !s.loading && (
+          {!showsResults && !s.loading && (
             <div className={`${styles.over} mb-6 w-fit`}>
               <p className={styles.eyebrow}>Search</p>
               <h1 className={`mt-2.5 text-[28px] font-bold tracking-[-0.035em] sm:text-4xl ${styles.display}`}>Find a repository</h1>
@@ -101,10 +105,10 @@ export default function SearchView({ fontClassName = "" }) {
             loading={s.loading}
             mode={s.mode}
             setMode={s.setMode}
-            hasResults={hasResults}
-            autoFocus={!hasResults}
+            hasResults={showsResults}
+            autoFocus={!showsResults}
           >
-            {(hasResults || s.loading || searched) && (
+            {(showsResults || s.loading || searched) && (
               <SearchFilterChips
                 language={s.language}
                 setLanguage={byUser(s.setLanguage)}
@@ -122,6 +126,8 @@ export default function SearchView({ fontClassName = "" }) {
             )}
           </SearchBar>
 
+          {s.picks && <ScoutPicks picks={s.picks} />}
+
           {hasResults || s.loading ? (
             <div className="mt-4">
               <SearchResultsViews
@@ -132,7 +138,8 @@ export default function SearchView({ fontClassName = "" }) {
                         "Searching…"
                       ) : (
                         <>
-                          <b className="font-semibold text-[var(--l-ink)]">{formatNumber(s.totalCount)}</b> repositories
+                          <b className="font-semibold text-[var(--l-ink)]">{formatNumber(s.totalCount)}</b>{" "}
+                          {s.picks ? "with every word you typed" : "repositories"}
                           {s.searchTime ? <span className="hidden sm:inline">{` · ${s.searchTime}s`}</span> : null}
                         </>
                       )}
@@ -140,7 +147,7 @@ export default function SearchView({ fontClassName = "" }) {
                     <span className="order-last ml-auto sm:order-none sm:ml-auto lg:order-last">
                       <ViewSwitch view={view} onChange={setStoredView} />
                     </span>
-                    {hasResults && !s.loading && <UnderstoodAs query={s.searchQuery} />}
+                    {hasResults && !s.loading && !s.picks && <UnderstoodAs query={s.searchQuery} />}
                   </div>
                 }
                 view={view}
@@ -152,6 +159,9 @@ export default function SearchView({ fontClassName = "" }) {
                 onPageChange={s.handlePageChange}
               />
             </div>
+          ) : s.picks ? (
+            // Only when exact search did answer, and with nothing.
+            searched && <p className={`${styles.over} mt-4 w-fit text-[13px] text-[var(--l-muted)]`}>No repository has every word you typed.</p>
           ) : searched ? (
             <div className={`${styles.card} mt-4 px-6 py-16 text-center`}>
               <p className={`text-base font-bold ${styles.display}`}>No repositories found</p>

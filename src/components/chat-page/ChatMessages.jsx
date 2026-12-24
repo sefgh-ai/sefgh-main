@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import RepoLink from "@/components/RepoLink";
 import RepoTile from "@/components/RepoTile";
+import FoundBy from "@/components/FoundBy";
 import Image from "next/image";
 import { ArrowsClockwiseIcon, CopyIcon, PencilSimpleIcon, StarIcon, TrashIcon } from "@phosphor-icons/react";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
@@ -44,9 +45,20 @@ export function RepoTable({ repos }) {
                   <RepoTile name={r.fullName} size={28} />
                   {r.fullName}
                 </RepoLink>
+                {r.facts.length > 0 && <p className="mt-1 pl-[38px] text-xs text-[var(--l-quiet)]">{r.facts.join(" · ")}</p>}
               </td>
-              <td className="max-w-[320px] px-3 py-3 text-[var(--l-muted)]">
+              <td className="max-w-[340px] px-3 py-3 text-[var(--l-muted)]">
                 <span className="line-clamp-2">{r.why}</span>
+                {r.reason && <span className="mt-1 block text-xs leading-relaxed text-[var(--l-quiet)]">{r.reason}</span>}
+                {r.warnings.length > 0 && (
+                  <span className="mt-1.5 flex flex-wrap gap-1.5">
+                    {r.warnings.map((w) => (
+                      <span key={w} className="ui-status" data-tone="warn">
+                        {w}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </td>
               <td className={`whitespace-nowrap px-3 py-3 text-xs tabular-nums text-[var(--l-muted)] ${home.mono}`}>
                 <StarIcon className="mr-1 inline h-3 w-3" aria-hidden="true" />
@@ -91,6 +103,24 @@ export function Answer({ content, onOpenInCanvas }) {
   );
 }
 
+/** The answer so far. The repositories show before the words about them. */
+function PendingAnswer({ pending }) {
+  return (
+    <div className={styles.answer}>
+      {pending.text ? (
+        <MarkdownRenderer content={pending.text} className="text-[15px] leading-relaxed" />
+      ) : pending.repos.length > 0 ? (
+        <div className="space-y-2.5 py-1" aria-hidden="true">
+          <div className="ui-skeleton h-4 w-11/12" />
+          <div className="ui-skeleton h-4 w-4/5" />
+          <div className="ui-skeleton h-4 w-2/3" />
+        </div>
+      ) : null}
+      <RepoTable repos={pending.repos} />
+    </div>
+  );
+}
+
 function Action({ label, onClick, disabled, danger = false, children }) {
   return (
     <button
@@ -114,6 +144,8 @@ function Action({ label, onClick, disabled, danger = false, children }) {
 export default function ChatMessages({
   messages,
   isSending,
+  pending = null,
+  onNarrow,
   user,
   userProfile,
   editingMessageId,
@@ -186,7 +218,19 @@ export default function ChatMessages({
             ) : mine ? (
               <p className={`${styles.asked} text-[15px] leading-relaxed`}>{m.content}</p>
             ) : (
-              <Answer content={m.content} onOpenInCanvas={onOpenInCanvas} />
+              <>
+                <Answer content={m.content} onOpenInCanvas={onOpenInCanvas} />
+                <FoundBy trail={m.trail} />
+                {i === messages.length - 1 && !isSending && onNarrow && Array.isArray(m.narrow) && m.narrow.length > 0 && (
+                  <div className="mb-1 mt-4 flex flex-wrap gap-2" role="group" aria-label="Narrow the search">
+                    {m.narrow.map((text) => (
+                      <button key={text} type="button" onClick={() => onNarrow(text)} className="ui-chip h-8 text-xs">
+                        {text}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
 
             {editingMessageId !== m.id && (
@@ -216,8 +260,9 @@ export default function ChatMessages({
           <div className={`mb-2.5 flex items-center gap-2 text-xs text-[var(--l-quiet)] ${home.mono}`}>
             <Scout width={30} body={SCOUT_PURPLE} title="" />
             <span className="font-semibold text-[var(--l-muted)]">Scout</span>
-            <span>is digging…</span>
+            <span role="status">{pending ? `${pending.label}…` : "is digging…"}</span>
           </div>
+          {pending && <PendingAnswer pending={pending} />}
           <span className={styles.caret} aria-hidden="true" />
         </article>
       )}

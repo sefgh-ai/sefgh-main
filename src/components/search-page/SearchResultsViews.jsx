@@ -64,7 +64,8 @@ function ResultLink({ repo, className, children }) {
   );
 }
 
-function Rows({ repos }) {
+/** Results as rows. A repository Scout picked also says why, and what to look at first. */
+export function Rows({ repos }) {
   return (
     <ul>
       {repos.map((r, i) => (
@@ -80,6 +81,14 @@ function Rows({ repos }) {
                 <span className="flex items-center gap-1"><GitForkIcon className="h-3.5 w-3.5" aria-hidden="true" />{formatCompactNumber(r.forks_count || 0)}</span>
                 <span>updated {ago(r.updated_at)}</span>
               </span>
+              {r.reason && <span className="text-xs leading-relaxed text-[var(--l-quiet)]">{r.reason}</span>}
+              {r.warnings?.length > 0 && (
+                <span className="flex flex-wrap gap-1.5">
+                  {r.warnings.map((w) => (
+                    <span key={w} className="ui-status" data-tone="warn">{w}</span>
+                  ))}
+                </span>
+              )}
               {r.topics?.length > 0 && (
                 <span className="mt-1 flex flex-wrap gap-1.5">
                   {r.topics.slice(0, 5).map((t) => (
@@ -210,6 +219,23 @@ function Pagination({ currentPage, totalCount, onPageChange, pending = false }) 
   );
 }
 
+export function RowsLoading({ count }) {
+  return (
+    <div aria-busy="true" aria-label="Loading results">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className={`flex gap-4 p-[18px] ${i ? "border-t border-[var(--l-line)]" : ""}`}>
+          <div className="ui-skeleton h-10 w-10 rounded-[11px]" />
+          <div className="flex-1 space-y-2.5">
+            <div className="ui-skeleton h-4 w-1/3" />
+            <div className="ui-skeleton h-3 w-2/3" />
+            <div className="ui-skeleton h-3 w-1/2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * R1 rows, R2 cards, R3 table behind one switch, then pagination (as before).
  * `toolbar` (count, view switch) heads the same panel, so nothing but the
@@ -222,18 +248,7 @@ export default function SearchResultsViews({ view, repos, loading, pagePending =
     return (
       <div className={panel}>
         {head}
-        <div aria-busy="true" aria-label="Loading results">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className={`flex gap-4 p-[18px] ${i ? "border-t border-[var(--l-line)]" : ""}`}>
-              <div className="ui-skeleton h-10 w-10 rounded-[11px]" />
-              <div className="flex-1 space-y-2.5">
-                <div className="ui-skeleton h-4 w-1/3" />
-                <div className="ui-skeleton h-3 w-2/3" />
-                <div className="ui-skeleton h-3 w-1/2" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <RowsLoading count={5} />
       </div>
     );
   }
