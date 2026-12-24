@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -133,9 +134,11 @@ func TestAnUnacceptableReplyMovesOn(t *testing.T) {
 // Found in a browser on 2026-12-24: a plan that was not usable, or came too
 // late, put the only model to rest, and the answer went out without it.
 func TestTheOnlyModelStaysAfterABadOrLateReply(t *testing.T) {
-	slow := true
+	// The provider is still busy with the late reply when the test goes on.
+	var slow atomic.Bool
+	slow.Store(true)
 	p := &provider{reply: map[string]func(http.ResponseWriter, map[string]any){"only": func(w http.ResponseWriter, body map[string]any) {
-		if slow {
+		if slow.Load() {
 			time.Sleep(150 * time.Millisecond)
 		}
 		says("plain words")(w, body)
@@ -146,7 +149,7 @@ func TestTheOnlyModelStaysAfterABadOrLateReply(t *testing.T) {
 	if _, err := l.Ask(context.Background(), late); !errors.Is(err, ErrNoModel) || !l.Available() {
 		t.Fatalf("after a late reply: %v, available %t", err, l.Available())
 	}
-	slow = false
+	slow.Store(false)
 	picky := hello
 	picky.Accept = func(string) error { return errors.New("not a plan") }
 	if _, err := l.Ask(context.Background(), picky); !errors.Is(err, ErrNoModel) || !l.Available() {

@@ -133,7 +133,7 @@ Checkout `.claude/worktrees/bot-usefulness-bottlenecks-c23851`, branch `claude/b
 
 **Checks (all by this agent, on the final tree).** `go test -count=1 ./...`, `go vet ./...`, `gofmt -l .`: clean. `npm run lint`: 0. `npm run test:contracts`: 890 of 890. `npm run build`: passes with local stand-in settings. In the built-in browser on the production build, signed out: the page's own examples, a filter, going back, a plain keyword, a used-up allowance; signed in with an invented user: a chat answer. At 1440 and 390 pixels, no sideways scroll. The safeguards were broken on purpose, one at a time, and a test caught each.
 
-**Not verified.** Streaming through Vercel's Go runtime and the website's rewrite; a real signed-in account; Gemini; load; `go test -race` (no C compiler here). The AI part was tried with free OpenRouter models on an earlier build of the same day.
+**Not verified.** Streaming through Vercel's Go runtime and the website's rewrite; a real signed-in account; Gemini; load. `go test -race` needs a C compiler, so it runs only on GitHub: its first run found a race in a test of `internal/llm` (a plain variable shared with a fake server), fixed on this branch the same day; the product code was not involved. The AI part was tried with free OpenRouter models on an earlier build of the same day.
 
 **For the owner to decide.** The design choices in the ADR's log of 2026-12-24, above all the use of `GITHUB_PUBLIC_READ_TOKEN` for GraphQL reads; which models to pay for or not; the menus of R-313 and R-315.
 

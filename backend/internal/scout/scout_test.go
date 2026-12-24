@@ -407,34 +407,35 @@ func TestSignalsReadFromGitHub(t *testing.T) {
 // search page must stop at the lower one, and start again in the next hour.
 func TestPointsKeepTheLowestCount(t *testing.T) {
 	hour := time.Now().Add(time.Hour).Truncate(time.Second)
-	replies := []struct {
-		left  string
-		reset time.Time
-	}{{"3653", hour}, {"851", hour}, {"3652", hour}, {"", hour}}
-	at := 0
+	left := make(chan string, 1) // what the next reply says is left
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("X-RateLimit-Remaining", replies[at].left)
-		w.Header().Set("X-RateLimit-Reset", strconv.FormatInt(replies[at].reset.Unix(), 10))
-		at++
+		w.Header().Set("X-RateLimit-Remaining", <-left)
+		w.Header().Set("X-RateLimit-Reset", strconv.FormatInt(hour.Unix(), 10))
 		io.WriteString(w, `{"data":{"a0":{"repositoryCount":1,"nodes":[]}}}`)
 	}))
 	defer server.Close()
-	github := &GitHub{URL: server.URL}
+	github := &GitHub{URL: server.URL, Late: time.Minute} // never asks twice
 	if _, until := github.Points(); until.After(time.Now()) {
 		t.Fatal("a count before the first reply")
 	}
-	for i, want := range []int{3653, 851, 851, 851} {
+	for i, reply := range []struct {
+		says string
+		want int
+	}{{"3653", 3653}, {"851", 851}, {"3652", 851}, {"", 851}} {
+		left <- reply.says
 		if _, err := github.Count(context.Background(), []string{"word"}); err != nil {
 			t.Fatal(err)
 		}
-		if left, until := github.Points(); left != want || !until.Equal(hour) {
-			t.Fatalf("after reply %d: %d until %v", i+1, left, until)
+		if points, until := github.Points(); points != reply.want || !until.Equal(hour) {
+			t.Fatalf("after reply %d: %d until %v", i+1, points, until)
 		}
 	}
+	github.mu.Lock()
 	github.until = time.Now().Add(-time.Second) // the hour is over
-	replies, at = append(replies, replies[0]), len(replies)
+	github.mu.Unlock()
+	left <- "3653"
 	github.Count(context.Background(), []string{"word"})
-	if left, _ := github.Points(); left != 3653 {
-		t.Fatalf("in the next hour: %d", left)
+	if points, _ := github.Points(); points != 3653 {
+		t.Fatalf("in the next hour: %d", points)
 	}
 }
