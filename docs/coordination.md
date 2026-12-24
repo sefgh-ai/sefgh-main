@@ -106,8 +106,22 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R296 and its CI follow-up (2026-12-25) on branch `claude/bug-r296-search-race` (base `4af93dd`).
+- **Active writer:** none. Claude Code released BUG-R297 (2026-12-25) on branch `claude/bug-r297-home-preferences` (base `7409056`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R297 Home finds matches past the first page, R-297 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** Owner said "start R-297" after BUG-R296 merged (PR #39). Owner Claude Code; no reviewer. Branch `claude/bug-r297-home-preferences`, base `7409056`, resulting commit: the commit that adds this record.
+
+What: Home fetched 10 projects and then applied the topic and the preferences, so matches further down were not shown, and with none in the first 10 "Load more" was hidden too. Both filters now go to the database with the request (`or=` filters, one per condition), so each page holds only matches. The matching rules are unchanged; `useFilteredProjects` still checks rows that arrive live. Because a topic now asks again, answers for an earlier choice are dropped (the hook's one shared "mounted" flag did not do that), and the page shows placeholders, not "nothing matches", until the answer is in. Projects of the same moment are ordered by `id`, and a project added live no longer repeats a row on the next page.
+
+Changed: `src/lib/home/projectFilters.js` (new); `src/lib/home/projectPage.js`; `src/hooks/home/useProjects.js`; `src/components/home/HomeView.jsx`; `scripts/contracts/{home-projects.test.mjs,home-projects-loader.mjs}` (new); `scripts/contracts/redesign-bugfix.test.mjs` (the R-231 source check follows the new code); `docs/bug-register.md` (R-297 fixed; R-326, R-327 added); this file.
+
+Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; `npm run build` passed with placeholder Supabase settings. The old hook fails 7 of the 8 new tests; 11 parts broken on purpose, one at a time, were each caught. The live public list (`/api/data/home`, anonymous, read only) returned the expected number of rows for 8 filter combinations, names with quotes, commas and brackets included; `tags` is a Postgres text array. In the built-in browser on the dev server, signed out, with 25 made-up projects: a topic paged through its 12 matches, a quick switch settled on the last choice, and a saved preference found the one match, at row 21. Not run: a signed-in session, and live changes in a browser (Realtime was blocked there; see R-104). Timing was not measured.
+
+Remaining: live there were 6 projects on 2026-12-25, so the fault starts to matter from the 11th. Website only: the Go data proxy already passes these filters on, so there is no deploy order.
+
+Next bounded task: R-327 (Home is drawn twice with saved preferences), or R-326 once the owner decides whether a topic also matches the language. Also open from the review: R-295, R-299, R-300. Owner picks.
 
 ## Handoff: BUG-R296 a search ends when its page is left, R-296 (Claude Code, 2026-12-25)
 
