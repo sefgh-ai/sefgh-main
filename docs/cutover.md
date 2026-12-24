@@ -1,5 +1,7 @@
 # Cutover runbook: switching the website to the Go backend
 
+**SCOUT-001 (2026-12-24, not deployed):** two new names, `search-scout` and `ai-scout`, switch on the search that understands descriptions. See [Switching Scout on](#switching-scout-on).
+
 **Current boundary inventory (P7-10a, 2026-11-03):** [Next.js, Go and managed-service responsibilities](migration-boundaries.md). It supersedes earlier dated switch/fallback descriptions below. P7-07 and the AI part of P7-09 remain gated by R-038/R-213; Phase 7 stays open. Removing a retired route name cannot restore a deleted handler: rollback requires reverting the relevant commit and redeploying.
 
 P7-09a (2026-11-03): the trending-topics and playground-keys-v1 names are
@@ -146,7 +148,8 @@ These go on the Go project (`sefgh-api`), not the website. All are public values
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Every route or area that signs a user in or reads the database (everything except the public GitHub reads) |
 | `NEXT_PUBLIC_SITE_URL` | `conversation-share`: the start of share links. Without it the links can start with the wrong address |
-| `GITHUB_PUBLIC_READ_TOKEN` (no scopes) | Optional: GitHub reads for signed-out visitors, including `trending-topics`, under a higher rate limit |
+| `GITHUB_PUBLIC_READ_TOKEN` (no scopes) | GitHub reads for signed-out visitors, including `trending-topics`, under a higher rate limit. Optional there; `search-scout` and `ai-scout` need it |
+| `SEFGH_AI_LADDER` | Optional, for `ai-scout`: the models to try in order, such as `gemini:gemini-2.5-flash-lite, openrouter:nvidia/nemotron-3.5-lightning:free`. Each provider's key must be set |
 | `GITHUB_TOKEN`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | Only the three AI routes |
 
 ## Recommended order
@@ -171,6 +174,25 @@ From least risk to most. Within a step, the names can go together.
    - `activity`: do something that is logged, then check the activity grid.
    - `conversations` last, as it is used most: start a chat, send messages, rename, pin, archive and delete a conversation, and check the list updates by itself (Realtime).
 8. **AI routes last:** `ai-suggestions`, `ai-enhance-query`, `ai-chat`, with the AI keys on the Go project. Their per-user limits are counted in memory, by each copy of the Go server separately: on Vercel several copies may run, so the limits are looser than they read. Decide whether that is acceptable before switching them on.
+
+## Switching Scout on
+
+Scout (SCOUT-001) has no Next.js version, so until these names are set nothing changes: the search page shows exact matches only, and the chat answers as before. The two names are independent.
+
+1. Deploy the Go service with this code. `GITHUB_PUBLIC_READ_TOKEN` must be set on it. Check, on the Go service itself:
+
+   ```text
+   curl -N "https://sefgh-api.vercel.app/api/search/scout?q=self-hosted+photo+backup"
+   ```
+
+   Lines of JSON should appear **one after another**, not all at the end. If they come together, the pages still work but show no progress; streaming through Vercel's Go runtime was not tested before this was written. A 503 means the token is missing.
+2. On the website, for Preview first, add `search-scout` to `SEFGH_GO_ROUTES` and redeploy. **Check**, signed out: on `/search`, click "a game engine built with C++ and Lua". Scout's list appears above the exact matches within about ten seconds. Then search for `react`: only the exact matches show.
+3. Add `ai-scout` and redeploy. **Check**, signed in: ask the chat for "self-hosted photo backup", then "only Go projects", then "compare the first two". Every repository opens, and its facts match GitHub.
+4. Optional: set `SEFGH_AI_LADDER` on the Go service. Without any model that answers, Scout writes its own short text from GitHub's facts.
+
+**Rolling back:** remove the name and redeploy the website. Nothing is stored that the old chat cannot read. While a name is off, a page asks its route once in ten minutes and gets a 404; that is expected.
+
+**Cost:** GitHub points only, one for each request and about 33 for a search, of the token's 5,000 an hour. The search page stops asking when fewer than 1,500 are left, and shows exact matches until the hour is over. AI models are asked by the chat only.
 
 ## What behaves differently through Go
 

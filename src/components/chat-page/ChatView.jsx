@@ -98,14 +98,15 @@ export default function ChatView({ fontClassName = "" }) {
     else openCode(code ?? "", language);
   };
 
-  const send = async () => {
+  // Sends what is in the box, or a message Scout offered to narrow a search.
+  const send = async (offered = null) => {
     let conv = currentConversation;
     if (!conv) {
       conv = await handleNewChat(model);
       if (!conv) return;
       chat.setMessages([]);
     }
-    chat.handleSend(model, conv, setCurrentConversation, setConversations, conversations);
+    chat.handleSend(model, conv, setCurrentConversation, setConversations, conversations, offered);
   };
 
   const newChat = () => {
@@ -156,7 +157,7 @@ export default function ChatView({ fontClassName = "" }) {
     <ChatComposer
       value={chat.input}
       onChange={chat.setInput}
-      onSend={send}
+      onSend={() => send()}
       sending={chat.isSending}
       placeholder={currentConversation ? "Reply to Scout…" : "Ask Scout about a project you need…"}
       model={model}
@@ -242,6 +243,8 @@ export default function ChatView({ fontClassName = "" }) {
                 <ChatMessages
                   messages={chat.messages}
                   isSending={chat.isSending}
+                  pending={chat.pending}
+                  onNarrow={send}
                   user={user}
                   userProfile={userProfile}
                   editingMessageId={chat.editingMessageId}

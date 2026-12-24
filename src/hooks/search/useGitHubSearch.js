@@ -7,6 +7,8 @@ import { saveSearchHistory } from "@/lib/supabase/search-history";
 import { lastSearchPage } from "@/lib/github/search-pages";
 import { appendAdvancedFilters } from "@/lib/search/advanced-filters";
 import { mountSearchAction } from "@/lib/search/restore";
+import { describes, scoutFilters, worthAnotherLook } from "@/lib/search/scout-search";
+import { useScoutPicks } from "./useScoutPicks";
 
 const CACHE_KEY = "sefgh_search_cache";
 const CACHE_EXPIRY_MS = 30 * 60 * 1000; // 30 minutes
@@ -61,6 +63,7 @@ function setCachedResults(data) {
  * @returns {Function} result.setStars - Set stars filter
  * @returns {Function} result.handleSearch - Execute search (async)
  * @returns {Function} result.handleClearFilters - Clear all filters
+ * @returns {Object|null} result.picks - Scout's list for a search that describes a project (SCOUT-001)
  */
 export function useGitHubSearch(userId) {
   const searchParams = useSearchParams();
@@ -79,6 +82,8 @@ export function useGitHubSearch(userId) {
   const [searchTime, setSearchTime] = useState(null);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const { picks, ask: askScout, show: showPicks } = useScoutPicks();
+  const donePicks = useRef(null); // the current search's finished list, for the cache
 
   const [advancedFilters, setAdvancedFilters] = useState({
     license: "",
@@ -100,6 +105,21 @@ export function useGitHubSearch(userId) {
       }
 
       setLoading(true);
+      // Exact search needs every word to match, so a description finds little
+      // or nothing there. Scout looks for what it means, at the same time.
+      const filters = scoutFilters({ language, stars, advancedFilters });
+      const described = Boolean(filters) && describes(query);
+      const lookFurther = () =>
+        askScout(query, filters, (list) => {
+          donePicks.current = list;
+          const cached = getCachedResults();
+          if (cached?.query === query) setCachedResults({ ...cached, picks: list });
+        });
+      donePicks.current = null;
+      if (described) lookFurther();
+      else showPicks(null);
+
+      setSearchTime(null); // no answer yet for this search
       const startTime = performance.now();
       try {
         const params = new URLSearchParams({
@@ -121,7 +141,9 @@ export function useGitHubSearch(userId) {
           setTotalCount(data.total_count || 0);
           setSearchTime(timeTaken);
           setCurrentPage(1);
-          toast.success(`Found ${data.total_count} repositories`);
+          // "Found 0" would be wrong while Scout is still looking.
+          if (data.total_count > 0 || !described) toast.success(`Found ${data.total_count} repositories`);
+          if (filters && !described && worthAnotherLook(query, data.total_count)) lookFurther();
 
           // Cache the results
           setCachedResults({
@@ -134,6 +156,7 @@ export function useGitHubSearch(userId) {
             sort,
             stars,
             view,
+            picks: donePicks.current,
           });
 
           // Log search activity
@@ -162,7 +185,7 @@ export function useGitHubSearch(userId) {
         setLoading(false);
       }
     },
-    [searchQuery, sort, language, stars, advancedFilters, view, userId]
+    [searchQuery, sort, language, stars, advancedFilters, view, userId, askScout, showPicks]
   );
 
   // On mount, either restore the cached search or run the URL query, never
@@ -185,10 +208,12 @@ export function useGitHubSearch(userId) {
       setSort(cached.sort || "all");
       setStars(cached.stars || "");
       setView(cached.view || "grid");
+      donePicks.current = cached.picks || null;
+      showPicks(donePicks.current);
     } else if (action === "search") {
       handleSearch();
     }
-  }, [initialQuery, handleSearch]);
+  }, [initialQuery, handleSearch, showPicks]);
 
   const handleClearFilters = useCallback(() => {
     setLanguage("");
@@ -241,6 +266,7 @@ export function useGitHubSearch(userId) {
           sort,
           stars,
           view,
+          picks: donePicks.current,
         });
       } else {
         throw new Error(data.error || "Failed to load more");
@@ -290,6 +316,7 @@ export function useGitHubSearch(userId) {
             sort,
             stars,
             view,
+            picks: donePicks.current,
           });
 
           // Scroll to top of results
@@ -336,5 +363,6 @@ export function useGitHubSearch(userId) {
     searchTime,
     totalCount,
     currentPage,
+    picks,
   };
 }

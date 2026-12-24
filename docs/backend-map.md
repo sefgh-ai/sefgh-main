@@ -1,5 +1,14 @@
 # SEFGH backend map
 
+SCOUT-001 (2026-12-24, not deployed): two Go-only routes find repositories by
+what they do. `GET /api/search/scout` (name `search-scout`) feeds the search
+page beside `/api/github/search`; `POST /api/ai/scout` (name `ai-scout`)
+answers the chat instead of `/api/ai/chat`. Both ask GitHub's GraphQL API with
+`GITHUB_PUBLIC_READ_TOKEN`; only the chat may ask an AI model. With the names
+off, both pages work as before. Method, measurements and limits:
+[research/scout-2026/report.md](research/scout-2026/report.md). Contract:
+`../contracts/scout/README.md`.
+
 **Current boundary inventory (P7-10a, 2026-11-03):** [Next.js, Go and managed-service responsibilities](migration-boundaries.md). It supersedes earlier dated switch/fallback descriptions below. P7-07 and the AI part of P7-09 remain gated by R-038/R-213; Phase 7 stays open. Removing a retired route name cannot restore a deleted handler: rollback requires reverting the relevant commit and redeploying.
 
 P7-09a (2026-11-03): the trending-topics and playground-keys-v1 names are
@@ -380,6 +389,8 @@ Paths below are relative to `/api`; corresponding source is `src/app/api/<path>/
 | `ai/chat` | POST | Chat or `action: generate_title`; `{response}` or `{title}`; no handler auth check |
 | `ai/suggestions` | POST | Predefined terms and AI fallback; `{suggestions, source?}`; no handler auth check |
 | `ai/enhance-query` | POST | Basic fallback, OpenAI or Anthropic; `{enhancedQuery, source}`; no handler auth check |
+| `ai/scout` | POST | Go only (SCOUT-001): the chat's answer from repositories found on GitHub; signed-in; a stream of JSON lines |
+| `search/scout` | GET | Go only (SCOUT-001): Scout's list for the search page; anyone; no AI model; a stream of JSON lines |
 | `repo/vote` | POST, GET | User vote mutation; public/user-aware aggregate reads; RPC with count fallback |
 | `repo/rating` | POST, GET, DELETE | User rating mutations and aggregate reads |
 | `repo/comments` | POST, GET, PATCH, DELETE | Comments/replies; owner-scoped edits and soft deletion; public read enrichment |

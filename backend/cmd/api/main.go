@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -32,10 +33,12 @@ import (
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/githubrepos"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/githubsearch"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/githubtrending"
+	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/llm"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/onboarding"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/publicrepo"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/publictoken"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/rating"
+	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/scout"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/searchhistory"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/shares"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/sharetoken"
@@ -123,6 +126,9 @@ func newHandler(logger *slog.Logger) http.Handler {
 	// The separate runtime is disabled unless explicitly configured.
 	top.Handle("/api/v1/", keysMux(logger))
 	top.Handle("/api/ai/", aiMux(logger, verifier))
+	scoutRoutes := scoutMux(logger, verifier)
+	top.Handle("/api/ai/scout", scoutRoutes)
+	top.Handle("/api/search/scout", scoutRoutes)
 	top.Handle("/api/activity", activityMux(logger, verifier))
 	starredRoutes := starredMux(logger, verifier, public)
 	top.Handle("/api/repo/starred", starredRoutes)
@@ -233,6 +239,69 @@ func aiMux(logger *slog.Logger, verifier githubaccess.Verifier) *http.ServeMux {
 	})
 	return mux
 }
+
+// scoutMux serves the grounded chat and Scout's list on the search page
+// (SCOUT-001). Chat's rules about who may call hold for the first; the second
+// is open to visitors, as exact search is, and never asks a model.
+//
+// Both search GitHub with the server's public read token, on a transport of
+// their own: GraphQL needs a token for any read, and no other handler may
+// post with it. Without that token they answer 503, and the pages go on with
+// /api/ai/chat and exact search. The models are optional: without one, Scout
+// still finds repositories and says what GitHub says about them.
+func scoutMux(logger *slog.Logger, verifier githubaccess.Verifier) *http.ServeMux {
+	mux := http.NewServeMux()
+	handler := &scout.Handler{SignIn: verifier.SignedInUser, Limiter: ailimit.New(ailimit.Requests, ailimit.Window), Logger: logger}
+	mux.Handle("POST /api/ai/scout", handler)
+	finder := &scout.Finder{Limiter: ailimit.New(ailimit.Requests, ailimit.Window), Logger: logger}
+	mux.Handle("GET /api/search/scout", finder)
+
+	base, token := strings.TrimRight(envOr("GITHUB_API_URL", githubsearch.DefaultBaseURL), "/"), os.Getenv("GITHUB_PUBLIC_READ_TOKEN")
+	if token == "" {
+		return mux
+	}
+	github := &scout.GitHub{URL: base + "/graphql", HTTP: &http.Client{Timeout: scoutSearchTimeout, Transport: &publictoken.Transport{
+		Token: token, Origin: publictoken.Origin(base), Queries: true, Logger: logger,
+	}}}
+	index := &scout.Cache{Index: github, For: 10 * time.Minute, Most: 5000}
+	finder.Answerer, finder.Points = &scout.Answerer{Engine: &scout.Engine{Index: index}}, github.Points
+	engine := &scout.Engine{Index: index}
+	handler.Answerer = &scout.Answerer{Engine: engine, OnDropped: func(why []string) {
+		// Only the reasons: the sentences themselves answer a person.
+		reasons := map[string]int{}
+		for _, line := range why {
+			reason, _, _ := strings.Cut(line, ": ")
+			reasons[reason]++
+		}
+		logger.Info("scout_guard", "dropped", reasons)
+	}}
+
+	rungs, err := aiprovider.Ladder(os.Getenv)
+	if err != nil {
+		logger.Error("scout_models", "error", err)
+		return mux
+	}
+	models := &llm.Ladder{HTTP: &http.Client{}, OnFailure: func(m llm.Model, err error) {
+		logger.Warn("scout_model", "provider", m.Provider, "model", m.Name, "error", err)
+	}}
+	for _, r := range rungs {
+		models.Models = append(models.Models, llm.Model{Provider: r.Name, Endpoint: r.Endpoint, Key: r.Key, Name: r.Model, Reasoning: r.Reasoning})
+	}
+	logger.Info("scout_models", "count", len(models.Models))
+	if len(models.Models) > 0 {
+		handler.Answerer.Models = models
+		engine.Plan, engine.PlanWait = scout.Planner(models, scoutPlanPatience), scoutPlanWait
+	}
+	return mux
+}
+
+const (
+	scoutSearchTimeout = 10 * time.Second
+	// A plan is asked for when the search starts and is worth waiting for
+	// only a little once the first results are in.
+	scoutPlanPatience = 6 * time.Second
+	scoutPlanWait     = 3 * time.Second
+)
 
 // dataMux carries the browser's own database calls for the areas in
 // dataproxy's policy (DATA-PROXY-001): each request is checked against the

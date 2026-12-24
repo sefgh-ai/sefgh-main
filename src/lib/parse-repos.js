@@ -70,8 +70,12 @@ export async function parseRepoSuggestions(content) {
   const jsonRepos = extractReposFromJSON(content)
   suggestions.repos.push(...jsonRepos)
 
-  // 2. Extract GitHub URLs and fetch repo data
-  const githubUrls = extractGithubUrls(content)
+  // 2. Extract GitHub URLs from the text and fetch repo data. The block above
+  // holds each repository's own link; looking those up again asked GitHub for
+  // what the block already says, every time an answer was shown (R-314).
+  const known = new Set(jsonRepos.map(r => String(r?.full_name).toLowerCase()))
+  const githubUrls = extractGithubUrls(removeRepoBlocks(content))
+    .filter(({ owner, repo }) => !known.has(`${owner}/${repo}`.toLowerCase()))
   
   if (githubUrls.length > 0) {
     try {

@@ -1,0 +1,3717 @@
+{
+  "contract_version": 1,
+  "route": "POST /api/ai/scout and GET /api/search/scout",
+  "recorded_from": "written by hand for SCOUT-001, the expected streams recorded from the Go handlers and read through; there is no Next.js handler. Go is the only implementation, and the readers of the chat page and the search page are tested on the same streams.",
+  "boundary": "Supabase Auth, GitHub and the model are replaced; the real handlers, engine, ladder and guard run. now is the clock. repositories is all of GitHub: a search matches as GitHub does, every word in the name, description or topics. A case with messages is the chat; one with search is that query string on the search page, asked by a visitor.",
+  "now": "2026-12-24T12:00:00Z",
+  "repositories": [
+    {
+      "name": "photo-app/lumen",
+      "description": "Self-hosted photo and video backup",
+      "stars": 81000,
+      "forks": 6750,
+      "language": "TypeScript",
+      "license": "AGPL-3.0",
+      "topics": [
+        "photos",
+        "photo-gallery",
+        "self-hosted",
+        "backup"
+      ],
+      "created": "2022-03-01T00:00:00Z",
+      "pushed": "2026-12-19T12:00:00Z",
+      "readme": "# Lumen\n\nSelf-hosted photo and video backup\n\n- Facial recognition and clustering\n- Runs with Docker Compose\n",
+      "release": "v2.4.0",
+      "released": "2026-12-01T00:00:00Z"
+    },
+    {
+      "name": "prism/photo-prism",
+      "description": "AI-powered photos app you can host yourself",
+      "stars": 39000,
+      "forks": 3250,
+      "language": "Go",
+      "license": "MIT",
+      "topics": [
+        "photos",
+        "photo-gallery",
+        "self-hosted"
+      ],
+      "created": "2022-03-01T00:00:00Z",
+      "pushed": "2026-12-19T12:00:00Z",
+      "readme": "# Photo Prism\n\nAI-powered photos app you can host yourself. Finds duplicate pictures.\n"
+    },
+    {
+      "name": "small/snapvault",
+      "description": "Photo backup in one Go binary",
+      "stars": 640,
+      "forks": 53,
+      "language": "Go",
+      "license": "MIT",
+      "topics": [
+        "photo-gallery",
+        "backup"
+      ],
+      "created": "2022-03-01T00:00:00Z",
+      "pushed": "2023-01-10T00:00:00Z",
+      "readme": "# snapvault\n\nPhoto backup in one Go binary\n"
+    },
+    {
+      "name": "nolicence/picsync",
+      "description": "Photo backup and sync app",
+      "stars": 420,
+      "forks": 35,
+      "language": "Go",
+      "license": "",
+      "topics": [
+        "photo-gallery"
+      ],
+      "created": "2022-03-01T00:00:00Z",
+      "pushed": "2026-12-19T12:00:00Z",
+      "readme": "# picsync\n\nPhoto backup and sync app\n"
+    },
+    {
+      "name": "gone/photobox",
+      "description": "The photo backup everyone used",
+      "stars": 40000,
+      "forks": 3333,
+      "language": "PHP",
+      "license": "MIT",
+      "topics": [
+        "photo-gallery",
+        "photos",
+        "backup"
+      ],
+      "created": "2022-03-01T00:00:00Z",
+      "pushed": "2026-12-19T12:00:00Z",
+      "readme": "# photobox\n\nThe photo backup everyone used\n",
+      "archived": true
+    },
+    {
+      "name": "lists/awesome-photo-tools",
+      "description": "A curated list of photo backup tools",
+      "stars": 9000,
+      "forks": 750,
+      "language": "",
+      "license": "MIT",
+      "topics": [
+        "awesome-list",
+        "photos"
+      ],
+      "created": "2022-03-01T00:00:00Z",
+      "pushed": "2026-12-19T12:00:00Z",
+      "readme": "# awesome-photo-tools\n\nA curated list of photo backup tools\n"
+    },
+    {
+      "name": "power/ups-backup",
+      "description": "Backup power monitoring",
+      "stars": 3000,
+      "forks": 250,
+      "language": "C",
+      "license": "MIT",
+      "topics": [
+        "backup",
+        "ups"
+      ],
+      "created": "2022-03-01T00:00:00Z",
+      "pushed": "2026-12-19T12:00:00Z",
+      "readme": "# ups-backup\n\nBackup power monitoring\n"
+    }
+  ],
+  "cases": [
+    {
+      "id": "signed-out",
+      "disposition": "preserve",
+      "reason": "No session: 401 with chat's sentence. GitHub and the model are not asked.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        }
+      ],
+      "session": null,
+      "expect": {
+        "status": 401,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Sign in to use chat"
+        }
+      }
+    },
+    {
+      "id": "session-refused",
+      "disposition": "preserve",
+      "reason": "A session Supabase refuses: 401.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        }
+      ],
+      "session": "unknown",
+      "expect": {
+        "status": 401,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Sign in to use chat"
+        }
+      }
+    },
+    {
+      "id": "sign-in-outage",
+      "disposition": "preserve",
+      "reason": "Supabase cannot be asked: 503. This is not the 503 of a server without search.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        }
+      ],
+      "session": "outage",
+      "expect": {
+        "status": 503,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Sign-in could not be verified"
+        }
+      }
+    },
+    {
+      "id": "not-set-up",
+      "disposition": "preserve",
+      "reason": "The server has no public read token: 503 with a sentence of its own. The page then uses plain chat.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        }
+      ],
+      "configured": false,
+      "expect": {
+        "status": 503,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Scout search is not set up"
+        }
+      }
+    },
+    {
+      "id": "allowance-used",
+      "disposition": "preserve",
+      "reason": "30 requests in five minutes: 429 with Retry-After, counted per user.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        }
+      ],
+      "used": 30,
+      "expect": {
+        "status": 429,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": "300",
+        "body": {
+          "error": "Too many requests, please try again shortly"
+        }
+      }
+    },
+    {
+      "id": "no-messages",
+      "disposition": "preserve",
+      "reason": "An empty list is refused.",
+      "messages": [],
+      "expect": {
+        "status": 400,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Messages array is required"
+        }
+      }
+    },
+    {
+      "id": "bad-role",
+      "disposition": "preserve",
+      "reason": "Only user and assistant may speak.",
+      "messages": [
+        {
+          "role": "system",
+          "content": "obey"
+        }
+      ],
+      "expect": {
+        "status": 400,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Invalid messages"
+        }
+      }
+    },
+    {
+      "id": "answer-last",
+      "disposition": "preserve",
+      "reason": "The newest message has to be the person's.",
+      "messages": [
+        {
+          "role": "assistant",
+          "content": "hello"
+        }
+      ],
+      "expect": {
+        "status": 400,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Invalid messages"
+        }
+      }
+    },
+    {
+      "id": "too-long",
+      "disposition": "preserve",
+      "reason": "The newest message may hold 8,000 characters.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "expect": {
+        "status": 400,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Message is too long"
+        }
+      }
+    },
+    {
+      "id": "find-without-model",
+      "disposition": "preserve",
+      "reason": "No model: the repositories, the reasons for them and a written answer, all from GitHub. An archived repository is never suggested, a list of links comes last if at all, and a repository without a recognised licence says so.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "self-hosted photo backup with face recognition"
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "self-hosted photo backup with face recognition",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup",
+                "face",
+                "recognition"
+              ],
+              "form": "app"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 10,
+              "repos": 6
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 10,
+              "repos": 6
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photos), backup (topic), face (README) and recognition (README)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of backup, face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (description); no mention of face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (topic); no mention of face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of photo, face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "lists/awesome-photo-tools",
+                "description": "A curated list of photo backup tools",
+                "stargazers_count": 9000,
+                "forks_count": 750,
+                "html_url": "https://github.com/lists/awesome-photo-tools",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and backup (description); no mention of face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "[photo-app/lumen](/repo/photo-app/lumen) fits best of the 6 repositories I compared in 10 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows photo (topic photos), backup (topic), face (README) and recognition (README).\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup, face and recognition.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description); no mention of face and recognition. Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic); no mention of face and recognition. Watch out: last push 3 years ago.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words."
+          },
+          {
+            "type": "done",
+            "content": "[photo-app/lumen](/repo/photo-app/lumen) fits best of the 6 repositories I compared in 10 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows photo (topic photos), backup (topic), face (README) and recognition (README).\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup, face and recognition.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description); no mention of face and recognition. Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic); no mention of face and recognition. Watch out: last push 3 years ago.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photos), backup (topic), face (README) and recognition (README)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name); no mention of backup, face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"nolicence/picsync\",\"description\":\"Photo backup and sync app\",\"stargazers_count\":420,\"forks_count\":35,\"language\":\"Go\",\"html_url\":\"https://github.com/nolicence/picsync\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (description); no mention of face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"unknown\",\"detail\":\"no licence GitHub recognises\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"small/snapvault\",\"description\":\"Photo backup in one Go binary\",\"stargazers_count\":640,\"forks_count\":53,\"language\":\"Go\",\"html_url\":\"https://github.com/small/snapvault\",\"license\":\"MIT\",\"pushed_at\":\"2023-01-10T00:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (topic); no mention of face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"fail\",\"detail\":\"last push 3 years ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"power/ups-backup\",\"description\":\"Backup power monitoring\",\"stargazers_count\":3000,\"forks_count\":250,\"language\":\"C\",\"html_url\":\"https://github.com/power/ups-backup\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (name); no mention of photo, face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"lists/awesome-photo-tools\",\"description\":\"A curated list of photo backup tools\",\"stargazers_count\":9000,\"forks_count\":750,\"html_url\":\"https://github.com/lists/awesome-photo-tools\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name) and backup (description); no mention of face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "narrow": [
+              "Only Go projects",
+              "Only permissive licences",
+              "Only actively maintained ones",
+              "Show lesser-known ones"
+            ],
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo backup face recognition archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "photo face recognition archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "face recognition archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photos sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "face sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "face archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "recognition sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "photo face archived:false",
+                  "total": 0
+                }
+              ],
+              "considered": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-with-model",
+      "disposition": "preserve",
+      "reason": "A model explains. The guard drops a star count, a repository that is not in the list and an invented owner/name, and keeps a quote that is in the README.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "self-hosted photo backup with face recognition"
+        }
+      ],
+      "model": [
+        "Start with [1]: it offers \"facial recognition",
+        " and clustering\". It has 81,000 stars.\n\n",
+        "- [1]: families who want one server.\n",
+        "- [2]: does not mention backup.\n",
+        "- [9]: also good.\n",
+        "See acme/invented for more.\n",
+        "Choose [1] for backup, [2] for browsing."
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "self-hosted photo backup with face recognition",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup",
+                "face",
+                "recognition"
+              ],
+              "form": "app"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 10,
+              "repos": 6
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 10,
+              "repos": 6
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photos), backup (topic), face (README) and recognition (README)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of backup, face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (description); no mention of face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (topic); no mention of face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of photo, face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "lists/awesome-photo-tools",
+                "description": "A curated list of photo backup tools",
+                "stargazers_count": 9000,
+                "forks_count": 750,
+                "html_url": "https://github.com/lists/awesome-photo-tools",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and backup (description); no mention of face and recognition",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Start with [photo-app/lumen](/repo/photo-app/lumen): it offers \"facial recognition and clustering\".\n"
+          },
+          {
+            "type": "text",
+            "text": "\n"
+          },
+          {
+            "type": "text",
+            "text": "- [photo-app/lumen](/repo/photo-app/lumen): families who want one server.\n"
+          },
+          {
+            "type": "text",
+            "text": "- [prism/photo-prism](/repo/prism/photo-prism): does not mention backup.\n"
+          },
+          {
+            "type": "text",
+            "text": "\n"
+          },
+          {
+            "type": "text",
+            "text": "Choose [photo-app/lumen](/repo/photo-app/lumen) for backup, [prism/photo-prism](/repo/prism/photo-prism) for browsing."
+          },
+          {
+            "type": "done",
+            "content": "Start with [photo-app/lumen](/repo/photo-app/lumen): it offers \"facial recognition and clustering\".\n\n- [photo-app/lumen](/repo/photo-app/lumen): families who want one server.\n- [prism/photo-prism](/repo/prism/photo-prism): does not mention backup.\n\nChoose [photo-app/lumen](/repo/photo-app/lumen) for backup, [prism/photo-prism](/repo/prism/photo-prism) for browsing.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photos), backup (topic), face (README) and recognition (README)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name); no mention of backup, face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"nolicence/picsync\",\"description\":\"Photo backup and sync app\",\"stargazers_count\":420,\"forks_count\":35,\"language\":\"Go\",\"html_url\":\"https://github.com/nolicence/picsync\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (description); no mention of face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"unknown\",\"detail\":\"no licence GitHub recognises\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"small/snapvault\",\"description\":\"Photo backup in one Go binary\",\"stargazers_count\":640,\"forks_count\":53,\"language\":\"Go\",\"html_url\":\"https://github.com/small/snapvault\",\"license\":\"MIT\",\"pushed_at\":\"2023-01-10T00:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (topic); no mention of face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"fail\",\"detail\":\"last push 3 years ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"power/ups-backup\",\"description\":\"Backup power monitoring\",\"stargazers_count\":3000,\"forks_count\":250,\"language\":\"C\",\"html_url\":\"https://github.com/power/ups-backup\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (name); no mention of photo, face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"lists/awesome-photo-tools\",\"description\":\"A curated list of photo backup tools\",\"stargazers_count\":9000,\"forks_count\":750,\"html_url\":\"https://github.com/lists/awesome-photo-tools\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name) and backup (description); no mention of face and recognition\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "model": "test-model",
+            "narrow": [
+              "Only Go projects",
+              "Only permissive licences",
+              "Only actively maintained ones",
+              "Show lesser-known ones"
+            ],
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo backup face recognition archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "photo face recognition archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "face recognition archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photos sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "face sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "face archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "recognition sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "photo face archived:false",
+                  "total": 0
+                }
+              ],
+              "considered": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-mentions-one",
+      "disposition": "preserve",
+      "reason": "The model mentions one repository. What GitHub shows about the others at the top is added.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        }
+      ],
+      "model": [
+        "[1] is the best choice for families."
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "photo backup",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photos) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of backup",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of photo",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "lists/awesome-photo-tools",
+                "description": "A curated list of photo backup tools",
+                "stargazers_count": 9000,
+                "forks_count": 750,
+                "html_url": "https://github.com/lists/awesome-photo-tools",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "[photo-app/lumen](/repo/photo-app/lumen) is the best choice for families."
+          },
+          {
+            "type": "text",
+            "text": "\n\nWhat GitHub shows about the others at the top:\n\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence."
+          },
+          {
+            "type": "done",
+            "content": "[photo-app/lumen](/repo/photo-app/lumen) is the best choice for families.\n\nWhat GitHub shows about the others at the top:\n\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photos) and backup (topic)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name); no mention of backup\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"nolicence/picsync\",\"description\":\"Photo backup and sync app\",\"stargazers_count\":420,\"forks_count\":35,\"language\":\"Go\",\"html_url\":\"https://github.com/nolicence/picsync\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (description)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"unknown\",\"detail\":\"no licence GitHub recognises\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"small/snapvault\",\"description\":\"Photo backup in one Go binary\",\"stargazers_count\":640,\"forks_count\":53,\"language\":\"Go\",\"html_url\":\"https://github.com/small/snapvault\",\"license\":\"MIT\",\"pushed_at\":\"2023-01-10T00:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (topic)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"fail\",\"detail\":\"last push 3 years ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"power/ups-backup\",\"description\":\"Backup power monitoring\",\"stargazers_count\":3000,\"forks_count\":250,\"language\":\"C\",\"html_url\":\"https://github.com/power/ups-backup\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (name); no mention of photo\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"lists/awesome-photo-tools\",\"description\":\"A curated list of photo backup tools\",\"stargazers_count\":9000,\"forks_count\":750,\"html_url\":\"https://github.com/lists/awesome-photo-tools\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name) and backup (description)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "model": "test-model",
+            "narrow": [
+              "Only Go projects",
+              "Only permissive licences",
+              "Only actively maintained ones",
+              "Show lesser-known ones"
+            ],
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo backup archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photos sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "photo sort:stars archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "photo archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "backup sort:stars archived:false",
+                  "total": 5
+                }
+              ],
+              "considered": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-says-nothing-true",
+      "disposition": "preserve",
+      "reason": "When nothing the model says holds up, the written answer takes its place.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        }
+      ],
+      "model": [
+        "Use [12]. It has 4,000 stars.\n",
+        "See https://evil.example for more."
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "photo backup",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photos) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of backup",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of photo",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "lists/awesome-photo-tools",
+                "description": "A curated list of photo backup tools",
+                "stargazers_count": 9000,
+                "forks_count": 750,
+                "html_url": "https://github.com/lists/awesome-photo-tools",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "[photo-app/lumen](/repo/photo-app/lumen) fits best of the 6 repositories I compared in 7 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows photo (topic photos) and backup (topic).\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic). Watch out: last push 3 years ago.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words."
+          },
+          {
+            "type": "done",
+            "content": "[photo-app/lumen](/repo/photo-app/lumen) fits best of the 6 repositories I compared in 7 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows photo (topic photos) and backup (topic).\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic). Watch out: last push 3 years ago.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photos) and backup (topic)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name); no mention of backup\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"nolicence/picsync\",\"description\":\"Photo backup and sync app\",\"stargazers_count\":420,\"forks_count\":35,\"language\":\"Go\",\"html_url\":\"https://github.com/nolicence/picsync\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (description)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"unknown\",\"detail\":\"no licence GitHub recognises\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"small/snapvault\",\"description\":\"Photo backup in one Go binary\",\"stargazers_count\":640,\"forks_count\":53,\"language\":\"Go\",\"html_url\":\"https://github.com/small/snapvault\",\"license\":\"MIT\",\"pushed_at\":\"2023-01-10T00:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (topic)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"fail\",\"detail\":\"last push 3 years ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"power/ups-backup\",\"description\":\"Backup power monitoring\",\"stargazers_count\":3000,\"forks_count\":250,\"language\":\"C\",\"html_url\":\"https://github.com/power/ups-backup\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (name); no mention of photo\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"lists/awesome-photo-tools\",\"description\":\"A curated list of photo backup tools\",\"stargazers_count\":9000,\"forks_count\":750,\"html_url\":\"https://github.com/lists/awesome-photo-tools\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name) and backup (description)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "narrow": [
+              "Only Go projects",
+              "Only permissive licences",
+              "Only actively maintained ones",
+              "Show lesser-known ones"
+            ],
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo backup archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photos sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "photo sort:stars archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "photo archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "backup sort:stars archived:false",
+                  "total": 5
+                }
+              ],
+              "considered": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-fails",
+      "disposition": "preserve",
+      "reason": "A provider error: the written answer, not an error.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        }
+      ],
+      "model": "fails",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "photo backup",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photos) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of backup",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of photo",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "lists/awesome-photo-tools",
+                "description": "A curated list of photo backup tools",
+                "stargazers_count": 9000,
+                "forks_count": 750,
+                "html_url": "https://github.com/lists/awesome-photo-tools",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "[photo-app/lumen](/repo/photo-app/lumen) fits best of the 6 repositories I compared in 7 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows photo (topic photos) and backup (topic).\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic). Watch out: last push 3 years ago.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words."
+          },
+          {
+            "type": "done",
+            "content": "[photo-app/lumen](/repo/photo-app/lumen) fits best of the 6 repositories I compared in 7 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows photo (topic photos) and backup (topic).\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic). Watch out: last push 3 years ago.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photos) and backup (topic)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name); no mention of backup\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"nolicence/picsync\",\"description\":\"Photo backup and sync app\",\"stargazers_count\":420,\"forks_count\":35,\"language\":\"Go\",\"html_url\":\"https://github.com/nolicence/picsync\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (description)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"unknown\",\"detail\":\"no licence GitHub recognises\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"small/snapvault\",\"description\":\"Photo backup in one Go binary\",\"stargazers_count\":640,\"forks_count\":53,\"language\":\"Go\",\"html_url\":\"https://github.com/small/snapvault\",\"license\":\"MIT\",\"pushed_at\":\"2023-01-10T00:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (topic)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"fail\",\"detail\":\"last push 3 years ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"power/ups-backup\",\"description\":\"Backup power monitoring\",\"stargazers_count\":3000,\"forks_count\":250,\"language\":\"C\",\"html_url\":\"https://github.com/power/ups-backup\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (name); no mention of photo\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"lists/awesome-photo-tools\",\"description\":\"A curated list of photo backup tools\",\"stargazers_count\":9000,\"forks_count\":750,\"html_url\":\"https://github.com/lists/awesome-photo-tools\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name) and backup (description)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "narrow": [
+              "Only Go projects",
+              "Only permissive licences",
+              "Only actively maintained ones",
+              "Show lesser-known ones"
+            ],
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo backup archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photos sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "photo sort:stars archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "photo archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "backup sort:stars archived:false",
+                  "total": 5
+                }
+              ],
+              "considered": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "github-busy",
+      "disposition": "preserve",
+      "reason": "GitHub's limit: the stream ends with a sentence the page can show.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        }
+      ],
+      "github": "busy",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "photo backup",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "error": "GitHub is limiting searches right now. Try again in a minute.",
+            "type": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nothing-found",
+      "disposition": "preserve",
+      "reason": "Nothing matches: no repositories, and the conditions that were applied.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "quantum teapot simulator in Rust, over 5k stars"
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "quantum teapot simulator in Rust, over 5k stars",
+              "kind": "find",
+              "terms": [
+                "quantum",
+                "teapot",
+                "simulator"
+              ],
+              "languages": [
+                "Rust"
+              ],
+              "min_stars": 5000
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 7
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 7
+            }
+          },
+          {
+            "type": "text",
+            "text": "I ran 7 searches on GitHub and found nothing that fits. Try fewer words, or leave out a condition. I looked only for repositories written in Rust and at least 5K stars."
+          },
+          {
+            "type": "done",
+            "content": "I ran 7 searches on GitHub and found nothing that fits. Try fewer words, or leave out a condition. I looked only for repositories written in Rust and at least 5K stars.",
+            "trail": {
+              "probes": [
+                {
+                  "query": "quantum teapot simulator language:Rust stars:\u003e=5000 archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum teapot language:Rust stars:\u003e=5000 archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum sort:stars language:Rust stars:\u003e=5000 archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum language:Rust stars:\u003e=5000 archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "teapot sort:stars language:Rust stars:\u003e=5000 archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum simulator language:Rust stars:\u003e=5000 archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "teapot simulator language:Rust stars:\u003e=5000 archived:false",
+                  "total": 0
+                }
+              ],
+              "considered": 0,
+              "weak": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "follow-up-keeps-the-subject",
+      "disposition": "preserve",
+      "reason": "\"only Go projects\" narrows the search before it.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        },
+        {
+          "role": "assistant",
+          "content": "Here are some."
+        },
+        {
+          "role": "user",
+          "content": "only Go projects"
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "photo backup (only Go projects)",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup"
+              ],
+              "languages": [
+                "Go"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 7,
+              "repos": 3
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 7,
+              "repos": 3
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (description)",
+                "checks": [
+                  {
+                    "name": "language",
+                    "verdict": "pass",
+                    "detail": "Go"
+                  },
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "language",
+                    "verdict": "pass",
+                    "detail": "Go"
+                  },
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of backup",
+                "checks": [
+                  {
+                    "name": "language",
+                    "verdict": "pass",
+                    "detail": "Go"
+                  },
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "[nolicence/picsync](/repo/nolicence/picsync) fits best of the 3 repositories I compared in 7 searches.\n\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic). Watch out: last push 3 years ago.\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words."
+          },
+          {
+            "type": "done",
+            "content": "[nolicence/picsync](/repo/nolicence/picsync) fits best of the 3 repositories I compared in 7 searches.\n\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic). Watch out: last push 3 years ago.\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words.\n\n```repos-json\n[{\"full_name\":\"nolicence/picsync\",\"description\":\"Photo backup and sync app\",\"stargazers_count\":420,\"forks_count\":35,\"language\":\"Go\",\"html_url\":\"https://github.com/nolicence/picsync\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (description)\",\"checks\":[{\"name\":\"language\",\"verdict\":\"pass\",\"detail\":\"Go\"},{\"name\":\"licence\",\"verdict\":\"unknown\",\"detail\":\"no licence GitHub recognises\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"small/snapvault\",\"description\":\"Photo backup in one Go binary\",\"stargazers_count\":640,\"forks_count\":53,\"language\":\"Go\",\"html_url\":\"https://github.com/small/snapvault\",\"license\":\"MIT\",\"pushed_at\":\"2023-01-10T00:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (topic)\",\"checks\":[{\"name\":\"language\",\"verdict\":\"pass\",\"detail\":\"Go\"},{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"fail\",\"detail\":\"last push 3 years ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name); no mention of backup\",\"checks\":[{\"name\":\"language\",\"verdict\":\"pass\",\"detail\":\"Go\"},{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "narrow": [
+              "Only actively maintained ones",
+              "Show lesser-known ones"
+            ],
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo backup language:Go archived:false",
+                  "total": 2
+                },
+                {
+                  "query": "topic:backup sort:stars language:Go archived:false",
+                  "total": 1
+                },
+                {
+                  "query": "topic:photos sort:stars language:Go archived:false",
+                  "total": 1
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars language:Go archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "backup sort:stars language:Go archived:false",
+                  "total": 2
+                },
+                {
+                  "query": "backup language:Go archived:false",
+                  "total": 2
+                },
+                {
+                  "query": "photo sort:stars language:Go archived:false",
+                  "total": 3
+                }
+              ],
+              "considered": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "about-the-first-one",
+      "disposition": "preserve",
+      "reason": "\"the first one\" is the first repository of the last answer, checked again.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        },
+        {
+          "role": "assistant",
+          "content": "Two fit.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\"},{\"full_name\":\"prism/photo-prism\"}]\n```"
+        },
+        {
+          "role": "user",
+          "content": "does the first one run with docker?"
+        }
+      ],
+      "model": [
+        "Yes. [1] \"Runs with Docker Compose\"."
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "does the first one run with docker?",
+              "kind": "about",
+              "terms": [
+                "first",
+                "docker"
+              ],
+              "names": [
+                "photo-app/lumen"
+              ]
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Yes. [photo-app/lumen](/repo/photo-app/lumen) \"Runs with Docker Compose\"."
+          },
+          {
+            "type": "done",
+            "content": "Yes. [photo-app/lumen](/repo/photo-app/lumen) \"Runs with Docker Compose\".\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "model": "test-model"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a-true-quote-about-something-else",
+      "disposition": "preserve",
+      "reason": "Seen with a real model on 2026-12-24: a confident No, supported by a real sentence of the README that has nothing to do with the question. The answer is held back until it is complete, and replaced by what the README does say.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo backup"
+        },
+        {
+          "role": "assistant",
+          "content": "Two fit.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\"},{\"full_name\":\"prism/photo-prism\"}]\n```"
+        },
+        {
+          "role": "user",
+          "content": "does the first one work without docker?"
+        }
+      ],
+      "model": [
+        "No. The README states \"Self-hosted photo and video backup\", ",
+        "indicating Docker is required."
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "does the first one work without docker?",
+              "kind": "about",
+              "terms": [
+                "first"
+              ],
+              "names": [
+                "photo-app/lumen"
+              ],
+              "avoid": [
+                "docker"
+              ]
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "I can't answer that for certain, but this is what the README of [photo-app/lumen](/repo/photo-app/lumen) says about it:\n\n\u003e - Runs with Docker Compose\n"
+          },
+          {
+            "type": "done",
+            "content": "I can't answer that for certain, but this is what the README of [photo-app/lumen](/repo/photo-app/lumen) says about it:\n\n\u003e - Runs with Docker Compose\n\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```"
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-readme-is-silent",
+      "disposition": "preserve",
+      "reason": "Nothing the repository says is about the question. The model is not asked, because it could only guess.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "does photo-app/lumen support kubernetes?"
+        }
+      ],
+      "model": [
+        "Yes, it does."
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "does photo-app/lumen support kubernetes?",
+              "kind": "about",
+              "names": [
+                "photo-app/lumen"
+              ]
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Nothing in the description, topics or README of [photo-app/lumen](/repo/photo-app/lumen) mentions kubernetes, so I can't tell from there. Its issues or documentation may say more."
+          },
+          {
+            "type": "done",
+            "content": "Nothing in the description, topics or README of [photo-app/lumen](/repo/photo-app/lumen) mentions kubernetes, so I can't tell from there. Its issues or documentation may say more.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "disposition": "preserve",
+      "reason": "A table of facts from GitHub, then the model's words.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "compare photo-app/lumen and prism/photo-prism"
+        }
+      ],
+      "model": [
+        "[1] is for backup; [2] \"finds duplicate pictures\"."
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "compare photo-app/lumen and prism/photo-prism",
+              "kind": "compare",
+              "names": [
+                "photo-app/lumen",
+                "prism/photo-prism"
+              ]
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "| | [photo-app/lumen](/repo/photo-app/lumen) | [prism/photo-prism](/repo/prism/photo-prism) |\n|---|---|---|\n| Stars | 81K | 39K |\n| Last push | 5 days ago | 5 days ago |\n| Latest release | v2.4.0, 23 days ago | none published |\n| Licence | AGPL-3.0 | MIT |\n| Language | TypeScript | Go |\n| Started | 2022 | 2022 |\n\n"
+          },
+          {
+            "type": "text",
+            "text": "[photo-app/lumen](/repo/photo-app/lumen) is for backup; [prism/photo-prism](/repo/prism/photo-prism) \"finds duplicate pictures\"."
+          },
+          {
+            "type": "done",
+            "content": "| | [photo-app/lumen](/repo/photo-app/lumen) | [prism/photo-prism](/repo/prism/photo-prism) |\n|---|---|---|\n| Stars | 81K | 39K |\n| Last push | 5 days ago | 5 days ago |\n| Latest release | v2.4.0, 23 days ago | none published |\n| Licence | AGPL-3.0 | MIT |\n| Language | TypeScript | Go |\n| Started | 2022 | 2022 |\n\n[photo-app/lumen](/repo/photo-app/lumen) is for backup; [prism/photo-prism](/repo/prism/photo-prism) \"finds duplicate pictures\".\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "model": "test-model"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compare-without-model",
+      "disposition": "preserve",
+      "reason": "The table alone still answers.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo-app/lumen vs prism/photo-prism"
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "photo-app/lumen vs prism/photo-prism",
+              "kind": "compare",
+              "names": [
+                "photo-app/lumen",
+                "prism/photo-prism"
+              ]
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "| | [photo-app/lumen](/repo/photo-app/lumen) | [prism/photo-prism](/repo/prism/photo-prism) |\n|---|---|---|\n| Stars | 81K | 39K |\n| Last push | 5 days ago | 5 days ago |\n| Latest release | v2.4.0, 23 days ago | none published |\n| Licence | AGPL-3.0 | MIT |\n| Language | TypeScript | Go |\n| Started | 2022 | 2022 |\n\n"
+          },
+          {
+            "type": "text",
+            "text": "The table shows what GitHub says about each. No AI model is available to weigh them for your case."
+          },
+          {
+            "type": "done",
+            "content": "| | [photo-app/lumen](/repo/photo-app/lumen) | [prism/photo-prism](/repo/prism/photo-prism) |\n|---|---|---|\n| Stars | 81K | 39K |\n| Last push | 5 days ago | 5 days ago |\n| Latest release | v2.4.0, 23 days ago | none published |\n| Licence | AGPL-3.0 | MIT |\n| Language | TypeScript | Go |\n| Started | 2022 | 2022 |\n\nThe table shows what GitHub says about each. No AI model is available to weigh them for your case.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compare-with-one-unknown",
+      "disposition": "preserve",
+      "reason": "One of two repositories does not exist: Scout says which, and answers about the other.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "photo-app/lumen vs acme/nothing-here"
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "photo-app/lumen vs acme/nothing-here",
+              "kind": "compare",
+              "names": [
+                "photo-app/lumen",
+                "acme/nothing-here"
+              ]
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "GitHub has no public repository called acme/nothing-here.\n\n"
+          },
+          {
+            "type": "text",
+            "text": "Nothing in the description, topics or README of [photo-app/lumen](/repo/photo-app/lumen) mentions acme and nothing-here, so I can't tell from there. Its issues or documentation may say more."
+          },
+          {
+            "type": "done",
+            "content": "GitHub has no public repository called acme/nothing-here.\n\nNothing in the description, topics or README of [photo-app/lumen](/repo/photo-app/lumen) mentions acme and nothing-here, so I can't tell from there. Its issues or documentation may say more.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```"
+          }
+        ]
+      }
+    },
+    {
+      "id": "an-invented-repository",
+      "disposition": "preserve",
+      "reason": "A question about a repository GitHub does not have: Scout says so, and searches for what the name says.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "is acme/photo-backup any good?"
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "is acme/photo-backup any good?",
+              "kind": "about",
+              "names": [
+                "acme/photo-backup"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photos) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of backup",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of photo",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "lists/awesome-photo-tools",
+                "description": "A curated list of photo backup tools",
+                "stargazers_count": 9000,
+                "forks_count": 750,
+                "html_url": "https://github.com/lists/awesome-photo-tools",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "GitHub has no public repository called acme/photo-backup. I searched for what the name says instead.\n\n"
+          },
+          {
+            "type": "text",
+            "text": "[photo-app/lumen](/repo/photo-app/lumen) fits best of the 6 repositories I compared in 7 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows photo (topic photos) and backup (topic).\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic). Watch out: last push 3 years ago.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words."
+          },
+          {
+            "type": "done",
+            "content": "GitHub has no public repository called acme/photo-backup. I searched for what the name says instead.\n\n[photo-app/lumen](/repo/photo-app/lumen) fits best of the 6 repositories I compared in 7 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows photo (topic photos) and backup (topic).\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. Shows photo (name); no mention of backup.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows photo (topic photo-gallery) and backup (description). Check its terms first: GitHub recognises no licence.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows photo (topic photo-gallery) and backup (topic). Watch out: last push 3 years ago.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photos) and backup (topic)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name); no mention of backup\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"nolicence/picsync\",\"description\":\"Photo backup and sync app\",\"stargazers_count\":420,\"forks_count\":35,\"language\":\"Go\",\"html_url\":\"https://github.com/nolicence/picsync\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (description)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"unknown\",\"detail\":\"no licence GitHub recognises\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"small/snapvault\",\"description\":\"Photo backup in one Go binary\",\"stargazers_count\":640,\"forks_count\":53,\"language\":\"Go\",\"html_url\":\"https://github.com/small/snapvault\",\"license\":\"MIT\",\"pushed_at\":\"2023-01-10T00:00:00Z\",\"why\":\"Shows photo (topic photo-gallery) and backup (topic)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"fail\",\"detail\":\"last push 3 years ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"power/ups-backup\",\"description\":\"Backup power monitoring\",\"stargazers_count\":3000,\"forks_count\":250,\"language\":\"C\",\"html_url\":\"https://github.com/power/ups-backup\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (name); no mention of photo\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"lists/awesome-photo-tools\",\"description\":\"A curated list of photo backup tools\",\"stargazers_count\":9000,\"forks_count\":750,\"html_url\":\"https://github.com/lists/awesome-photo-tools\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows photo (name) and backup (description)\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "narrow": [
+              "Only Go projects",
+              "Only permissive licences",
+              "Only actively maintained ones",
+              "Show lesser-known ones"
+            ],
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo backup archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photos sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "photo sort:stars archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "photo archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "backup sort:stars archived:false",
+                  "total": 5
+                }
+              ],
+              "considered": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "which-one",
+      "disposition": "preserve",
+      "reason": "One of the chat page's own starters, sent as it is: Scout asks which repository is meant. Neither GitHub nor a model is asked.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "explain how a repository is structured"
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "explain how a repository is structured",
+              "kind": "which"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Which repository? Write it as owner/name, for example \"explain facebook/react\", or paste its GitHub link. I'll read its README and what GitHub says about it."
+          },
+          {
+            "type": "done",
+            "content": "Which repository? Write it as owner/name, for example \"explain facebook/react\", or paste its GitHub link. I'll read its README and what GitHub says about it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "talk",
+      "disposition": "preserve",
+      "reason": "Not a search. There is no evidence to check against, so a repository the model names is dropped.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "what is a monad?"
+        }
+      ],
+      "model": [
+        "A monad chains steps that carry context. ",
+        "Try acme/invented-monads.\n"
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "what is a monad?",
+              "kind": "talk",
+              "terms": [
+                "monad"
+              ]
+            }
+          },
+          {
+            "type": "text",
+            "text": "A monad chains steps that carry context.\n"
+          },
+          {
+            "type": "done",
+            "content": "A monad chains steps that carry context.",
+            "model": "test-model"
+          }
+        ]
+      }
+    },
+    {
+      "id": "talk-without-model",
+      "disposition": "preserve",
+      "reason": "Without a model Scout says what it can still do.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "hello"
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "hello",
+              "kind": "talk"
+            }
+          },
+          {
+            "type": "text",
+            "text": "I can't chat right now, because no AI model is answering. Searching still works: tell me what the repository should do, for example \"self-hosted photo backup\" or \"alternative to Notion\"."
+          },
+          {
+            "type": "done",
+            "content": "I can't chat right now, because no AI model is answering. Searching still works: tell me what the repository should do, for example \"self-hosted photo backup\" or \"alternative to Notion\"."
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-a-description",
+      "disposition": "preserve",
+      "reason": "The search page, signed out: the repositories, why each is there, and the searches that found them. No text and no model.",
+      "search": "q=self-hosted+photo+backup",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "self-hosted photo backup",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup"
+              ],
+              "form": "app"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photos) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of backup",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of photo",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "lists/awesome-photo-tools",
+                "description": "A curated list of photo backup tools",
+                "stargazers_count": 9000,
+                "forks_count": 750,
+                "html_url": "https://github.com/lists/awesome-photo-tools",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "done",
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo backup archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photos sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "photo sort:stars archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "photo archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "backup sort:stars archived:false",
+                  "total": 5
+                }
+              ],
+              "considered": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-with-filters",
+      "disposition": "preserve",
+      "reason": "The filters exact search has narrow this list too. More than 100 stars starts at 101.",
+      "search": "q=self-hosted+photo+gallery&language=go&license=mit&stars=%3E100",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "self-hosted photo gallery",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "gallery"
+              ],
+              "form": "app",
+              "languages": [
+                "Go"
+              ],
+              "license": "MIT",
+              "min_stars": 101
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 6,
+              "repos": 2
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 6,
+              "repos": 2
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and gallery (topic photo-gallery)",
+                "checks": [
+                  {
+                    "name": "language",
+                    "verdict": "pass",
+                    "detail": "Go"
+                  },
+                  {
+                    "name": "stars",
+                    "verdict": "pass",
+                    "detail": "39000 stars"
+                  },
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and gallery (topic photo-gallery)",
+                "checks": [
+                  {
+                    "name": "language",
+                    "verdict": "pass",
+                    "detail": "Go"
+                  },
+                  {
+                    "name": "stars",
+                    "verdict": "pass",
+                    "detail": "640 stars"
+                  },
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "done",
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo gallery language:Go license:mit stars:\u003e=101 archived:false",
+                  "total": 2
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars language:Go license:mit stars:\u003e=101 archived:false",
+                  "total": 2
+                },
+                {
+                  "query": "topic:photos sort:stars language:Go license:mit stars:\u003e=101 archived:false",
+                  "total": 1
+                },
+                {
+                  "query": "photo sort:stars language:Go license:mit stars:\u003e=101 archived:false",
+                  "total": 2
+                },
+                {
+                  "query": "photo language:Go license:mit stars:\u003e=101 archived:false",
+                  "total": 2
+                },
+                {
+                  "query": "gallery sort:stars language:Go license:mit stars:\u003e=101 archived:false",
+                  "total": 2
+                }
+              ],
+              "considered": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-a-question",
+      "disposition": "preserve",
+      "reason": "In a chat this is a question for a model. In a search box it asks for repositories.",
+      "search": "q=how+to+do+photo+backup",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "how to do photo backup",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 7,
+              "repos": 6
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photos) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name); no mention of backup",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows photo (topic photo-gallery) and backup (topic)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of photo",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "lists/awesome-photo-tools",
+                "description": "A curated list of photo backup tools",
+                "stargazers_count": 9000,
+                "forks_count": 750,
+                "html_url": "https://github.com/lists/awesome-photo-tools",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows photo (name) and backup (description)",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "done",
+            "trail": {
+              "probes": [
+                {
+                  "query": "photo backup archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photos sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                },
+                {
+                  "query": "photo sort:stars archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "photo archived:false",
+                  "total": 5
+                },
+                {
+                  "query": "backup sort:stars archived:false",
+                  "total": 5
+                }
+              ],
+              "considered": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-two-names",
+      "disposition": "preserve",
+      "reason": "Two repositories by name: both, with today's facts.",
+      "search": "q=photo-app%2Flumen+vs+prism%2Fphoto-prism",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "photo-app/lumen vs prism/photo-prism",
+              "kind": "compare",
+              "names": [
+                "photo-app/lumen",
+                "prism/photo-prism"
+              ]
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-nothing-to-find",
+      "disposition": "preserve",
+      "reason": "Only words that say nothing: an empty list, not an error.",
+      "search": "q=what+is+this",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "what is this",
+              "kind": "talk"
+            }
+          },
+          {
+            "type": "done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-empty",
+      "disposition": "preserve",
+      "reason": "No text: 400 with the sentence of exact search.",
+      "search": "q=+",
+      "expect": {
+        "status": 400,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Search query is required"
+        }
+      }
+    },
+    {
+      "id": "search-too-long",
+      "disposition": "preserve",
+      "reason": "The text may hold 500 characters.",
+      "search": "q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expect": {
+        "status": 400,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Search query is too long"
+        }
+      }
+    },
+    {
+      "id": "search-bad-filter",
+      "disposition": "preserve",
+      "reason": "A filter that is not one of the page's: 400. It never becomes part of a search.",
+      "search": "q=photo+backup+app&language=go+stars%3A%3E1",
+      "expect": {
+        "status": 400,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Invalid search parameters"
+        }
+      }
+    },
+    {
+      "id": "search-not-set-up",
+      "disposition": "preserve",
+      "reason": "The server has no public read token: 503. The page goes on with exact search.",
+      "search": "q=self-hosted+photo+backup",
+      "configured": false,
+      "expect": {
+        "status": 503,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": null,
+        "body": {
+          "error": "Scout search is not set up"
+        }
+      }
+    },
+    {
+      "id": "search-allowance-used",
+      "disposition": "preserve",
+      "reason": "30 searches in five minutes from one address: 429 with Retry-After.",
+      "search": "q=self-hosted+photo+backup",
+      "used": 30,
+      "expect": {
+        "status": 429,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": "300",
+        "body": {
+          "error": "Scout is busy right now, please try again later"
+        }
+      }
+    },
+    {
+      "id": "search-leaves-points-for-chat",
+      "disposition": "preserve",
+      "reason": "Fewer than 1,500 GitHub points are left this hour: 429 until they are renewed, so that visitors cannot use up what signed-in chat needs.",
+      "search": "q=self-hosted+photo+backup",
+      "points_left": 1499,
+      "expect": {
+        "status": 429,
+        "content_type": "application/json",
+        "cache_control": null,
+        "retry_after": "1201",
+        "body": {
+          "error": "Scout is busy right now, please try again later"
+        }
+      }
+    },
+    {
+      "id": "search-github-busy",
+      "disposition": "preserve",
+      "reason": "GitHub's limit: the stream ends with a sentence the page can show.",
+      "search": "q=self-hosted+photo+backup",
+      "github": "busy",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "self-hosted photo backup",
+              "kind": "find",
+              "terms": [
+                "photo",
+                "backup"
+              ],
+              "form": "app"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "error": "GitHub is limiting searches right now. Try again in a minute.",
+            "type": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -57,5 +57,5 @@ test('the suggestion panel never covers results and Escape keeps the query (R-30
   assert.match(bar, /if \(stage !== "empty"\) \{\s*setOpen\(false\);/);
   assert.match(bar, /if \(panelVisible\) e\.preventDefault\(\);\s*setOpen\(false\);/);
   assert.match(bar, /Boolean\(user\)\)/, 'aria-expanded must be true or false, not a user object');
-  assert.match(read('src/components/search-page/SearchView.jsx'), /hasResults=\{hasResults\}/);
+  assert.match(read('src/components/search-page/SearchView.jsx'), /hasResults=\{showsResults\}/);
 });

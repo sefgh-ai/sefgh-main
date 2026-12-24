@@ -58,6 +58,8 @@ test('AI routing stays opt-in, exact, and independently reversible', async () =>
       'ai-suggestions': '/api/ai/suggestions',
       'ai-enhance-query': '/api/ai/enhance-query',
       'ai-chat': '/api/ai/chat',
+      'ai-scout': '/api/ai/scout',
+      'search-scout': '/api/search/scout',
     };
     for (const [name, path] of Object.entries(routes)) {
       process.env.SEFGH_GO_ROUTES = ` unknown, ${name}, ${name} `;
