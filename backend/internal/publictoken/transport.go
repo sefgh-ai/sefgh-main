@@ -14,7 +14,9 @@
 //     sent again without the token, so data read with a private-capable token
 //     is never served.
 //   - Only GET requests to the GitHub API origin that carry no Authorization
-//     of their own get the token.
+//     of their own get the token. With Queries set, so do POST requests to
+//     its GraphQL address: that is how GraphQL is read, and a token without
+//     scopes can change nothing there (SCOUT-001).
 //
 // The token itself is never logged.
 package publictoken
@@ -46,9 +48,13 @@ type Transport struct {
 	Token string
 	// Origin is the GitHub API origin, such as https://api.github.com.
 	Origin string
-	Base   http.RoundTripper
-	Now    func() time.Time
-	Logger *slog.Logger
+	// Queries also gives the token to GraphQL reads. Only Scout's client
+	// sets it; its queries are fixed text, and what people type travels as
+	// variables.
+	Queries bool
+	Base    http.RoundTripper
+	Now     func() time.Time
+	Logger  *slog.Logger
 
 	mu       sync.Mutex
 	usable   bool
@@ -81,13 +87,21 @@ func originOf(u *url.URL) string {
 }
 
 func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
-	if t.Token == "" || req.Method != http.MethodGet || req.Header.Get("Authorization") != "" ||
+	if t.Token == "" || !t.reads(req) || req.Header.Get("Authorization") != "" ||
 		originOf(req.URL) != t.Origin || !t.isUsable(req.Context()) {
 		return t.base().RoundTrip(req)
 	}
 	// A RoundTripper must not change the caller's request, so the token goes
-	// on a copy. A GET has no body, so the original can be sent again.
+	// on a copy. A GET has no body, and a query can make its body again, so
+	// the original can still be sent.
 	withToken := req.Clone(req.Context())
+	if req.GetBody != nil {
+		body, err := req.GetBody()
+		if err != nil {
+			return nil, err
+		}
+		withToken.Body = body
+	}
 	withToken.Header.Set("Authorization", "Bearer "+t.Token)
 	resp, err := t.base().RoundTrip(withToken)
 	if err != nil {
@@ -109,6 +123,12 @@ func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	t.mu.Unlock()
 	t.log(why)
 	return t.base().RoundTrip(req)
+}
+
+// reads reports a request the token is for.
+func (t *Transport) reads(req *http.Request) bool {
+	return req.Method == http.MethodGet ||
+		t.Queries && req.Method == http.MethodPost && req.URL.Path == "/graphql" && req.GetBody != nil
 }
 
 // isUsable answers from the last check while it counts. Otherwise one caller

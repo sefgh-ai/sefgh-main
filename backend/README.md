@@ -193,6 +193,7 @@ The current Next playground key route has its own [version2 contract](../contrac
 | `POST /api/ai/suggestions` | `internal/aisuggestions` | `../contracts/ai-suggestions/` |
 | `POST /api/ai/enhance-query` | `internal/aienhance` | `../contracts/ai-enhance-query/` |
 | `POST /api/ai/chat` | `internal/aichat` | `../contracts/ai-chat/` |
+| `POST /api/ai/scout`, `GET /api/search/scout` | `internal/scout` | `../contracts/scout/` (Go only) |
 | `GET /api/activity` | `internal/activity` | `../contracts/activity/` |
 | `GET /api/repo/starred` | `internal/starred` | `../contracts/repo-starred/`, `../contracts/public-repository-reads/` |
 | `GET /api/repo/starred/count` | `internal/starred` (`CountHandler`) | `../contracts/repo-starred-count/` |
@@ -233,6 +234,7 @@ go run ./cmd/api
 | `SEFGH_AI_MODEL` | the provider's default | Replaces the model name; required for OpenRouter and `custom`. Free model names change, so this needs no code change |
 | `SEFGH_AI_REASONING_EFFORT` | `none` for OpenRouter, unset otherwise | Sent as OpenAI's `reasoning_effort` on the AI routes' provider calls (BUG-071, R-214): `none`, `minimal`, `low`, `medium`, `high` or `xhigh`; `default` sends no field. A reasoning model counts its hidden thinking in `max_tokens`, and enhance-query allows 100, so without `none` a model such as `nvidia/nemotron-3-ultra-550b-a55b:free` answers `null` and the helper falls back. Not sent to a paid `OPENAI_API_KEY`. Do not set it for GitHub Models' `gpt-4o`, which does not reason. Any other value is logged as `ai_provider` and the routes use their fallbacks |
 | `SEFGH_AI_URL`, `SEFGH_AI_KEY` | none | Any other OpenAI-compatible service (`custom`): its full chat-completions address and key |
+| `SEFGH_AI_LADDER` | the provider above, then every other one that has a key and a default model | Models Scout tries one after another, as `provider:model, provider:model`. For Scout only. Each provider named needs its key; a mistake is logged as `scout_models` and Scout then answers without a model. `github` is ignored, since GitHub Models is gone (R-220) |
 | `GITHUB_TOKEN` | none | The credential for GitHub Models, used by the AI routes only, as in `src/lib/ai/github.js`. It is never sent to a GitHub API route: those get no token for callers without credentials, and a test fails if that changes |
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | none | Keys for enhance-query. OpenAI is used when its key is set, otherwise Anthropic, otherwise the AI routes' provider when it has a key (AI-PROVIDER-001), otherwise the built-in word lists and no provider |
 | `SEFGH_AI_MODELS_URL`, `SEFGH_OPENAI_URL`, `SEFGH_ANTHROPIC_URL` | the providers' real addresses | For pointing the three AI providers at a stub in tests and in the forwarding probe |
@@ -240,7 +242,7 @@ go run ./cmd/api
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | none | Public anon key; no service-role key needed |
 | `NEXT_PUBLIC_SITE_URL` | none | The start of a conversation's share link, as in Next.js. Set it wherever this server runs behind a proxy: without it the link starts with the forwarded host and scheme (`X-Forwarded-Host`, `X-Forwarded-Proto`), and Next.js's own proxy forwards only the host |
 | `GITHUB_API_URL` | `https://api.github.com` | GitHub API origin, for pointing at a stub |
-| `GITHUB_PUBLIC_READ_TOKEN` | none | Optional token for GitHub reads made for signed-out callers. Used only if GitHub confirms it is a classic token with no scopes; see "Public read token" below |
+| `GITHUB_PUBLIC_READ_TOKEN` | none | Token for GitHub reads made for signed-out callers, and for all of Scout's. Optional for the first; without it Scout answers 503. Used only if GitHub confirms it is a classic token with no scopes; see "Public read token" below |
 
 Go does not read `.env.local`. Set variables in the shell that starts the server.
 
@@ -457,6 +459,50 @@ conversation every time. The sign-in check (4 seconds) and one provider call
 keeps it so. The fallback title is cut at 30 UTF-16 units as JavaScript cuts
 it, which can leave half an emoji; `jscompat.UTF16` writes that half as
 JavaScript does.
+
+## Scout (SCOUT-001)
+
+Opt-in names: `ai-scout` (the chat) and `search-scout` (the search page), both
+off by default and independent. Scout finds repositories for a need written in
+plain words. The method and its measurements are in
+`../docs/research/scout-2026/report.md`, the promise to the pages in
+`../contracts/scout/README.md`.
+
+| File in `internal/scout` | What it does |
+|---|---|
+| `need.go`, `words.go` | Read the request by rules: subject, language, licence, "alternative to X", what to avoid |
+| `probe.go` | The small searches, and what a hit count says about a word |
+| `scout.go` | The search itself: probe, look closer, learn, probe again, read, rank |
+| `rank.go` | Evidence and quality; every number is in `Params` |
+| `check.go` | Pass, fail or unknown for licence, upkeep, language and stars |
+| `plan.go`, `guard.go`, `answer.go`, `plain.go` | What a model may add, what it may not say, and the answer without one |
+| `finder.go`, `handler.go` | The two routes |
+| `github.go`, `cache.go` | GitHub's GraphQL API, and ten minutes of its answers |
+
+Good to know before changing it:
+
+- **No model is needed.** Without one Scout finds and explains from GitHub's
+  facts alone. A model adds leads, which GitHub has to confirm, and words,
+  which the guard checks. The search page's route never asks one.
+- **GitHub's points are the budget**: one for each request, 5,000 an hour for
+  the token. The search page stops at 1,500 left. GitHub keeps more than one
+  count for a token, so `GitHub.Points` remembers the lowest it was told.
+- **GraphQL reads use `GITHUB_PUBLIC_READ_TOKEN`** on a transport of their own
+  (`publictoken.Transport` with `Queries`), so no other handler can post with
+  the token. `cmd/api/scout_wiring_test.go` checks which credential goes where.
+- **Late replies are asked for twice** (after 1.8 s) and given up after 5 s. A
+  stage without an answer is skipped, not failed.
+
+`cmd/scoutbench` runs the same engine on lists other people curate:
+
+```
+GITHUB_PUBLIC_READ_TOKEN=... node ../scripts/scout-benchmark.mjs --out=/tmp/scout --baseline
+GITHUB_PUBLIC_READ_TOKEN=... go run ./cmd/scoutbench -queries /tmp/scout/queries.json -answers /tmp/scout/answers.gob
+GITHUB_PUBLIC_READ_TOKEN=... go run ./cmd/scoutbench -queries /tmp/scout/queries.json -ask "a terminal file manager"
+```
+
+It uses the `tune` half unless told otherwise. Change a number in `Params` by
+looking at that half only; the `test` half is for one look at the end.
 
 ## Avatar upload (AVATAR-001a/b)
 
@@ -679,7 +725,8 @@ without it the test skips.
 `GITHUB_PUBLIC_READ_TOKEN` lets signed-out reads of search, repository
 summary, detail, contents, trending and trending developers use a server
 token instead of sharing GitHub's 60 requests an hour per address. Unset, it
-changes nothing.
+changes nothing for them. Scout (SCOUT-001) reads through it for everyone,
+because GitHub's GraphQL API answers nobody without a token.
 
 It must be a classic personal access token with no scopes selected.
 `internal/publictoken` asks GitHub (`GET /user`) before using it and uses it
