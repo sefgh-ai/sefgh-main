@@ -149,6 +149,16 @@ test('the database and the page agree on what matches', async () => {
   assert.deepEqual(projectFilters({ category: 'All', names: [], mode: 'OR' }), []);
 });
 
+test('R-326: a topic finds a project by its language, as a preference does', async () => {
+  const app = mount([row('in Go', { category: 'AI', tags: ['Docker'], language: 'Go' }), row('tagged', { tags: ['Go'] }), row('other')]);
+  app.page({ category: 'Go' });
+  await flush();
+  assert.deepEqual(app.page().ids, ['in Go', 'tagged']);
+  app.page({ category: 'All', names: ['Go'] });
+  await flush();
+  assert.deepEqual(app.page().ids, ['in Go', 'tagged']);
+});
+
 test('a late answer for another choice is dropped', async () => {
   const waiting = {};
   const app = mount([...many(12), ...many(12, 100, { category: 'AI' })], (a) => new Promise((done) => { waiting[`${a.choice.category}/${a.from}`] = done; }));

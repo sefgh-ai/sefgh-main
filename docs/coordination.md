@@ -106,8 +106,22 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R327 (2026-12-25) on branch `claude/bug-r327-home-hydration` (base `af8bbf8`).
+- **Active writer:** none. Claude Code released BUG-R326 (2026-12-25) on branch `claude/bug-r326-topic-language` (base `a396e20`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R326 a Home topic also matches the language, R-326 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The question for the owner was whether a topic should also match a project's language. The agent recommended yes, and the owner answered "start R-326" after BUG-R327 merged (PR #41). Owner Claude Code; no reviewer. Branch `claude/bug-r326-topic-language`, base `a396e20`, resulting commit: the commit that adds this record.
+
+What: choosing a topic on Home matched a project's category and tags but not its language, while a preference of the same name matched all three. A topic now matches all three as well, in the database request and in the check for projects that arrive live.
+
+Changed: `src/lib/home/projectFilters.js`; `src/hooks/home/useFilteredProjects.js`; `scripts/contracts/home-projects.test.mjs` (1 test added); `docs/bug-register.md` (R-326 fixed); this file.
+
+Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; `npm run build` passed with placeholder Supabase settings. The new test failed before the change, and undoing either half fails two tests. The live public list (anonymous, read only) gives 1 project for the topic "Go", which gave none before. Not run: a browser check.
+
+Remaining: nothing for R-326. The numbers beside the topics are the stored `usage_count`, not a count of matches; unchanged. Website only, no deploy order.
+
+Next bounded task: R-295, R-299 or R-300, the rest of the outside review. Owner picks.
 
 ## Handoff: BUG-R327 Home is drawn once with saved preferences, R-327 (Claude Code, 2026-12-25)
 
