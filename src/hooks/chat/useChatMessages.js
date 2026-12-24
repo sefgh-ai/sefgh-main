@@ -52,8 +52,8 @@ export function useChatMessages(
       }
       // The model lists repositories from memory. Its facts are not shown or
       // saved; GitHub's are. The route does not say which model answered.
-      const content = await withCheckedRepos(assistantResponse(await aiResponse.json()));
-      return { content, model: "unreported", metadata: {} };
+      const checked = await withCheckedRepos(assistantResponse(await aiResponse.json()));
+      return { content: assistantResponse({ response: checked }), model: "unreported", metadata: {} };
     } finally {
       setPending(null);
     }

@@ -439,3 +439,31 @@ func TestPointsKeepTheLowestCount(t *testing.T) {
 		t.Fatalf("in the next hour: %d", points)
 	}
 }
+
+// A repository found by its name did not pass GitHub's qualifiers, so the
+// filters are applied here.
+func TestFiltersHoldForRepositoriesFoundByName(t *testing.T) {
+	week := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	repo := func(change func(*Repo)) *Repo {
+		r := &Repo{Name: "a/b", Language: "Go", Stars: 100, Pushed: week}
+		change(r)
+		return r
+	}
+	need := Need{Languages: []string{"Go"}, MinStars: 100, PushedSince: week}
+	for name, c := range map[string]struct {
+		repo *Repo
+		want bool
+	}{
+		"just inside every limit": {repo(func(*Repo) {}), true},
+		"another language":        {repo(func(r *Repo) { r.Language = "Rust" }), false},
+		"one star short":          {repo(func(r *Repo) { r.Stars = 99 }), false},
+		"pushed a second earlier": {repo(func(r *Repo) { r.Pushed = week.Add(-time.Second) }), false},
+	} {
+		if got := fits(c.repo, need); got != c.want {
+			t.Errorf("%s: fits = %v, want %v", name, got, c.want)
+		}
+	}
+	if !fits(&Repo{Pushed: time.Date(2010, 1, 1, 0, 0, 0, 0, time.UTC)}, Need{}) {
+		t.Error("without filters, an old repository fits")
+	}
+}

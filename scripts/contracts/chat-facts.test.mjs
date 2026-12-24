@@ -52,9 +52,36 @@ test('an invented repository is left out, and the reader is told', async () => {
   github();
   const answer = model([{ full_name: 'acme/imaginary', stargazers_count: 12000 }, { full_name: 'acme/tool' }, { full_name: 'not a name' }]);
   const saved = await withCheckedRepos(answer);
-  assert.match(saved, /_GitHub has no public repository called acme\/imaginary or not a name, so it is left out of the list\._/);
+  assert.match(saved, /_GitHub has no public repository called `acme\/imaginary` or `not a name`\._/);
   assert.deepEqual(await shown(saved), [['acme/tool', 42, 'What GitHub says']]);
   assert.deepEqual(await shown(answer), [['acme/tool', 42, 'What GitHub says']]);
+});
+
+test('repositories a text only links to are checked the same way', async () => {
+  const asked = github();
+  const saved = await withCheckedRepos('Try **https://github.com/acme/tool**, [this](https://github.com/acme/ghost), or https://github.com/acme/tool.git. Pages such as https://github.com/features/actions are not repositories.');
+  assert.deepEqual(asked, ['acme/tool', 'acme/ghost'], 'each once, and not GitHub\'s own pages');
+  assert.match(saved, /_GitHub has no public repository called `acme\/ghost`\._/);
+  assert.deepEqual(await shown(saved), [['acme/tool', 42, 'What GitHub says']]);
+  assert.match(await withCheckedRepos('Try https://github.com/acme/ghost.'), /from memory\._$/, 'no list, so none was checked');
+});
+
+test('a list the model did not finish, or wrote its own way, is still only names', async () => {
+  github();
+  for (const answer of [
+    'Try this.\n\n```repos-json\n[{"full_name": "acme/tool", "stargazers_count": 99999, "descr',
+    'Try this.\n\n```repos-json\n[{"full_name": "acme/tool", "stargazers_count": 99999},]\n```',
+    model([{ name: 'tool', stargazers_count: 99999, html_url: 'https://github.com/acme/tool' }], 'Try this.'),
+  ]) {
+    assert.deepEqual(await shown(answer), [['acme/tool', 42, 'What GitHub says']]);
+    const saved = await withCheckedRepos(answer);
+    assert.doesNotMatch(saved, /99999|undefined/);
+    assert.deepEqual(await shown(saved), [['acme/tool', 42, 'What GitHub says']]);
+  }
+  // Text after a finished list stays, also after an empty one.
+  assert.equal((await parseRepoSuggestions('One.\n\n```repos-json\n```\nTwo.')).cleanedContent, 'One.\n\n\nTwo.');
+  // Nothing readable at all is an empty answer, and is treated as one.
+  assert.equal(await withCheckedRepos('```repos-json\n[{"stargazers_count": 99999'), '');
 });
 
 test('when GitHub cannot be asked, the name stands without facts', async () => {
@@ -65,6 +92,10 @@ test('when GitHub cannot be asked, the name stands without facts', async () => {
     const saved = await withCheckedRepos(answer);
     assert.match(saved, /GitHub could not be asked about all of it/);
     assert.doesNotMatch(saved, /99999|no public repository/);
+    // A link says no less than such a row would, so it gets none.
+    const link = await withCheckedRepos('Try https://github.com/acme/tool.');
+    assert.match(link, /GitHub could not be asked about all of it/);
+    assert.deepEqual(await shown(link), []);
     // Once GitHub answers again, so does the page.
     github();
     assert.deepEqual(await shown(saved), [['acme/tool', 42, 'What GitHub says']]);
@@ -85,6 +116,21 @@ test('a renamed repository shows its new name, a real zero stays zero, an unname
   assert.deepEqual([repos[0].full_name, repoRows(repos)[0].stars, repos[0].license], ['new/name', 0, undefined]);
 });
 
+test('a repository found under its old and its new name is one row', async () => {
+  GITHUB['new/name'] = GITHUB['old/name'];
+  github();
+  const answer = model([{ full_name: 'new/name' }, { full_name: 'old/name' }], 'See https://github.com/old/name.');
+  assert.deepEqual((await shown(answer)).map((r) => r[0]), ['new/name']);
+  assert.deepEqual((await shown(await withCheckedRepos(answer))).map((r) => r[0]), ['new/name']);
+});
+
+test('a lookup that hangs does not hold the answer up', async () => {
+  let limit;
+  globalThis.fetch = async (_path, init) => { limit = init.signal; return new Response('{}', { status: 504 }); };
+  await parseRepoSuggestions(model([{ full_name: 'acme/tool' }]));
+  assert.ok(limit instanceof AbortSignal);
+});
+
 test('one answer asks about ten repositories at most', async () => {
   const asked = github();
   const many = Array.from({ length: 30 }, (_, i) => ({ full_name: `acme/r${i}`, stargazers_count: 5 }));
@@ -100,5 +146,5 @@ test('an answer without a list stays as it is, and the raw list never shows', as
   assert.deepEqual(asked, []);
   const page = readFileSync(new URL('../../src/components/chat-page/ChatMessages.jsx', import.meta.url), 'utf8');
   assert.match(page, /: \{ repos: \[\], text: removeRepoBlocks\(content\) \};/, 'nor while GitHub is being asked');
-  assert.match(readFileSync(new URL('../../src/hooks/chat/useChatMessages.js', import.meta.url), 'utf8'), /await withCheckedRepos\(assistantResponse\(await aiResponse\.json\(\)\)\)/);
+  assert.match(readFileSync(new URL('../../src/hooks/chat/useChatMessages.js', import.meta.url), 'utf8'), /const checked = await withCheckedRepos\(assistantResponse\(await aiResponse\.json\(\)\)\);\s*return \{ content: assistantResponse\(\{ response: checked \}\)/);
 });
