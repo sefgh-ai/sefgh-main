@@ -9,6 +9,7 @@ register('./route-loader.mjs', import.meta.url);
 register('./home-projects-loader.mjs', import.meta.url);
 const { useProjects } = await import('../../src/hooks/home/useProjects.js');
 const { useFilteredProjects } = await import('../../src/hooks/home/useFilteredProjects.js');
+const { parsePreferences, useProjectPreferences } = await import('../../src/hooks/home/useProjectPreferences.js');
 const { projectFilters } = await import('../../src/lib/home/projectFilters.js');
 
 const original = { error: console.error, log: console.log };
@@ -59,6 +60,8 @@ function mount(rows, hold = () => null) {
       useRef(initial) { return (cells[cursor++] ??= { current: initial }); },
       useCallback: (fn, deps) => memo(() => fn, deps),
       useMemo: memo,
+      // `firstPaint` is the server's render, and the browser's first one.
+      useSyncExternalStore: (_, read, onServer) => (app.firstPaint ? onServer() : read()),
       useEffect(effect, deps) { const i = cursor++; if (!same(cells[i]?.deps, deps)) { const cell = { deps, end: cells[i]?.end }; cells[i] = cell; effects.push(cell); cell.run = effect; } },
     },
   };
@@ -72,7 +75,18 @@ function mount(rows, hold = () => null) {
     effects.forEach((cell) => { cell.end = cell.run(); });
     return { ...list, ids: shown.map((p) => p.id) };
   };
-  return { page: Page, asked, live: (event) => live(event) };
+  /** Home as HomeView puts it together: the preferences come from the browser's storage. */
+  const Home = () => {
+    cursor = 0; effects = [];
+    const { preferences, ready, save } = useProjectPreferences();
+    const list = useProjects('latest', 'All', preferences, ready);
+    choice = { ...choice, names: preferences.tags.map((t) => t.name), mode: preferences.mode };
+    effects.forEach((cell) => cell.end?.());
+    effects.forEach((cell) => { cell.end = cell.run(); });
+    return { ...list, preferences, save, ids: list.allProjects.map((p) => p.id) };
+  };
+  const app = { page: Page, home: Home, asked, live: (event) => live(event), firstPaint: false };
+  return app;
 }
 const row = (id, more = {}) => ({ id, category: 'Web', tags: ['React'], language: 'JavaScript', ...more });
 const many = (n, from = 1, more) => Array.from({ length: n }, (_, i) => row(from + i, more));
@@ -192,8 +206,55 @@ test('live changes keep to the choice, and do not show a project twice', async (
   assert.deepEqual(app.page().ids, ['new', ...many(10, 3).map((r) => r.id)]);
 });
 
+/** The browser's storage, as far as Home uses it. */
+function storage(t, stored) {
+  const kept = new Map(stored === undefined ? [] : [['projectPreferences', stored]]);
+  globalThis.window = { localStorage: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }, dispatchEvent() {}, addEventListener() {}, removeEventListener() {} };
+  t.after(() => { delete globalThis.window; });
+  return kept;
+}
+
+test('R-327: the first paint is the server\'s, and asks for nothing yet', async (t) => {
+  storage(t, '{"tags":[{"name":"Rust"}],"mode":"AND"}');
+  const app = mount([...many(10), row(11, { language: 'Rust' })]);
+  app.firstPaint = true;
+  const first = app.home();
+  assert.deepEqual([first.preferences, first.loading, first.hasMore], [{ tags: [], mode: 'OR' }, true, false]);
+  await flush();
+  assert.equal(app.asked.length, 0, 'the unfiltered list is never asked for');
+  app.firstPaint = false;
+  assert.deepEqual(app.home().preferences, { tags: [{ name: 'Rust' }], mode: 'AND' });
+  await flush();
+  assert.deepEqual([app.home().ids, app.asked.length], [[11], 1]);
+});
+
+test('R-327: without preferences the list is asked for once, after the first paint', async (t) => {
+  const kept = storage(t);
+  const app = mount(many(3));
+  app.firstPaint = true;
+  app.home();
+  await flush();
+  app.firstPaint = false;
+  app.home();
+  await flush();
+  assert.deepEqual([app.home().ids, app.asked.length], [[1, 2, 3], 1]);
+  app.home().save({ tags: [{ name: 'None' }], mode: 'OR' });
+  assert.equal(kept.get('projectPreferences'), '{"tags":[{"name":"None"}],"mode":"OR"}', 'as PreferencesDialog keeps them');
+  app.home();
+  await flush();
+  assert.deepEqual([app.home().ids, app.asked.length], [[], 2]);
+});
+
+test('broken stored preferences are none', () => {
+  const none = { tags: [], mode: 'OR' };
+  for (const text of [null, '', 'not read yet', '{', 'null', '[]', '7', '{}', '{"tags":"Rust"}', '{"tags":[null,{"name":7},{}]}']) assert.deepEqual(parsePreferences(text), none, String(text));
+  assert.deepEqual(parsePreferences('{"tags":[{"name":"Go","icon":"x"}]}'), { tags: [{ name: 'Go', icon: 'x' }], mode: 'OR' });
+});
+
 test('Home gives the list its topic and preferences', () => {
   const view = readFileSync(new URL('../../src/components/home/HomeView.jsx', import.meta.url), 'utf8');
-  assert.match(view, /useProjects\(selectedTab, selectedCategory, userPreferences\)/);
+  assert.match(view, /useProjects\(selectedTab, selectedCategory, userPreferences, ready\)/);
+  assert.match(view, /const selectedCategory = listed \? chosenCategory : "All";/);
+  assert.doesNotMatch(view, /localStorage/);
   assert.match(view, /loading=\{loading && projects\.length === 0\}/);
 });

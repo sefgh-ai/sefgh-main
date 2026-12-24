@@ -26,12 +26,16 @@ function readKey(key) {
   }
 }
 
-/** Returns [storedValue | null, set]. `null` means the user never chose. */
-export function useStoredChoice(key) {
+/**
+ * Returns [storedValue | null, set]. `null` means the user never chose.
+ * `unread` is the value until the browser's storage can be read: on the
+ * server, and in the first paint that has to match it.
+ */
+export function useStoredChoice(key, unread = null) {
   const value = useSyncExternalStore(
     subscribe,
     () => readKey(key),
-    () => null
+    () => unread
   );
   const set = useCallback(
     (next) => {
