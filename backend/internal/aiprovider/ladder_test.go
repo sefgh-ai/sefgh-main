@@ -14,9 +14,9 @@ func TestLadder(t *testing.T) {
 	}{
 		{"nothing set", nil, "", ""},
 		{"only the retired GitHub Models", map[string]string{"GITHUB_TOKEN": "g"}, "", ""},
-		{"one key", map[string]string{"GEMINI_API_KEY": "k"}, "gemini:gemini-2.5-flash", ""},
-		{"the chosen provider comes first, others with a key follow", map[string]string{"SEFGH_AI_PROVIDER": "groq", "GROQ_API_KEY": "k", "GEMINI_API_KEY": "k"}, "groq:llama-3.3-70b-versatile gemini:gemini-2.5-flash", ""},
-		{"a key without a model is not a rung", map[string]string{"GEMINI_API_KEY": "k", "OPENROUTER_API_KEY": "k"}, "gemini:gemini-2.5-flash", ""},
+		{"one key", map[string]string{"GEMINI_API_KEY": "k"}, "gemini:gemini-3.5-flash-lite", ""},
+		{"the chosen provider comes first, others with a key follow", map[string]string{"SEFGH_AI_PROVIDER": "groq", "GROQ_API_KEY": "k", "GEMINI_API_KEY": "k"}, "groq:openai/gpt-oss-120b gemini:gemini-3.5-flash-lite", ""},
+		{"a key without a model is not a rung", map[string]string{"GEMINI_API_KEY": "k", "OPENROUTER_API_KEY": "k"}, "gemini:gemini-3.5-flash-lite", ""},
 		{"a list keeps its order, and colons in a model's name", map[string]string{"OPENROUTER_API_KEY": "k", "GEMINI_API_KEY": "k", "SEFGH_AI_LADDER": "openrouter:a/b:free, gemini:g-lite,openrouter:a/b:free"}, "openrouter:a/b:free gemini:g-lite", ""},
 		{"a custom service", map[string]string{"SEFGH_AI_URL": "https://ai.test/v1", "SEFGH_AI_KEY": "k", "SEFGH_AI_LADDER": "custom:mine"}, "custom:mine", ""},
 		{"no model", map[string]string{"GEMINI_API_KEY": "k", "SEFGH_AI_LADDER": "gemini"}, "", "is not provider:model"},

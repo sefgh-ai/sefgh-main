@@ -25,14 +25,24 @@ type preset struct {
 	name, keyName, endpoint, model, reasoning string
 }
 
+// Defaults checked against the providers' own pages on 2026-12-24
+// (SCOUT-002): Google forwards gemini-2.5-flash to gemini-3.5-flash-lite
+// since 1 December, and Groq retired llama-3.3-70b-versatile on 16 August and
+// names gpt-oss-120b in its place. That model always reasons; "low" is the
+// least it accepts.
 var presets = []preset{
-	{"github", "GITHUB_TOKEN", DefaultEndpoint, "gpt-4o", ""},
-	{"gemini", "GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-2.5-flash", ""},
-	{"groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile", ""},
+	{"gemini", "GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-3.5-flash-lite", ""},
+	{"groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b", "low"},
 	// OpenRouter's free models come and go, so it has no default model. Many
 	// of them reason before they answer, so it asks for none (R-214).
 	{"openrouter", "OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "", "none"},
+	retired,
 }
+
+// GitHub Models ended on 2026-07-30 (R-220). It is last, so that a key for a
+// service that answers is used instead, and it is what "nothing set" means:
+// the AI routes then answer with their fallbacks.
+var retired = preset{"github", "GITHUB_TOKEN", DefaultEndpoint, "gpt-4o", ""}
 
 // provider is the preset with its key read from the environment.
 func (p preset) provider(getenv func(string) string) Provider {
@@ -42,8 +52,9 @@ func (p preset) provider(getenv func(string) string) Provider {
 // FromEnv chooses the provider. SEFGH_AI_PROVIDER names one: a preset, or
 // "custom" for any other OpenAI-compatible service (SEFGH_AI_URL and
 // SEFGH_AI_KEY). Without it, the first preset whose key is set wins, in the
-// order above, then custom. With nothing set it is GitHub Models without a
-// key, as before: the AI routes answer with their fallbacks.
+// order above, but a complete custom service goes before the retired GitHub
+// Models. With nothing set it is GitHub Models without a key, as before: the
+// AI routes answer with their fallbacks.
 func FromEnv(getenv func(string) string) (Provider, error) {
 	name := strings.ToLower(strings.TrimSpace(getenv("SEFGH_AI_PROVIDER")))
 	custom := Provider{Name: "custom", Endpoint: getenv("SEFGH_AI_URL"), Key: getenv("SEFGH_AI_KEY")}
@@ -63,16 +74,17 @@ func FromEnv(getenv func(string) string) (Provider, error) {
 		}
 	default:
 		for _, p := range presets {
+			if p == retired && custom.Endpoint != "" && custom.Key != "" {
+				chosen = custom
+				break
+			}
 			if getenv(p.keyName) != "" {
 				chosen = p.provider(getenv)
 				break
 			}
 		}
-		if chosen.Name == "" && custom.Endpoint != "" && custom.Key != "" {
-			chosen = custom
-		}
 		if chosen.Name == "" {
-			return presets[0].provider(func(string) string { return "" }), nil
+			return retired.provider(func(string) string { return "" }), nil
 		}
 	}
 	if model := strings.TrimSpace(getenv("SEFGH_AI_MODEL")); model != "" {
