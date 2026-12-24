@@ -32,7 +32,9 @@ export default function HomeView({ fontClassName = "" }) {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [userPreferences, setUserPreferences] = useState(getInitialPreferences);
 
-  const { allProjects, loading, loadingMore, hasMore, loadMore } = useProjects(selectedTab);
+  const { allProjects, loading, loadingMore, hasMore, loadMore } = useProjects(selectedTab, selectedCategory, userPreferences);
+  // The database filters the pages; this one is for live changes, and for the
+  // rows that stay on screen while the next list loads.
   const projects = useFilteredProjects(allProjects, selectedCategory, userPreferences);
   const activity = useHomeActivity(user?.id, userPreferences);
   const [sidebarChoice] = useStoredChoice("sefgh.homeSidebar");
@@ -100,7 +102,7 @@ export default function HomeView({ fontClassName = "" }) {
           />
           <HomeProjectTable
             projects={projects}
-            loading={loading}
+            loading={loading && projects.length === 0}
             loadingMore={loadingMore}
             hasMore={hasMore}
             onLoadMore={loadMore}

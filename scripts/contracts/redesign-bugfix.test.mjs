@@ -49,7 +49,7 @@ test('R-231: an empty first page replaces the previous tab rows', () => {
   const ten = Array.from({ length: 10 }, (_, id) => ({ id }));
   assert.deepEqual(firstProjectPage(ten, 10), { projects: ten, offset: 10, hasMore: true });
   assert.equal(firstProjectPage(ten.slice(0, 3), 10).hasMore, false);
-  assert.match(read('src/hooks/home/useProjects.js'), /const page = firstProjectPage\(data, PAGE_SIZE\);\s*setAllProjects\(page\.projects\);/);
+  assert.match(read('src/hooks/home/useProjects.js'), /setList\(\{ of: wanted, \.\.\.firstProjectPage\(data, PAGE_SIZE\) \}\);/);
 });
 
 test('R-230: Search either restores the cache or runs the URL query, never both', () => {
