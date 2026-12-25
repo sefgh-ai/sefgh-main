@@ -106,8 +106,22 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R300 (2026-12-25) on branch `claude/bug-r300-developers-cache` (base `7317d16`).
+- **Active writer:** none. Claude Code released BUG-R331 (2026-12-25) on branch `claude/bug-r331-developers-monthly` (base `bf5e0f1`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R331 Trending Developers opens on the month, R-331 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner answered "Open it on Monthly". Owner Claude Code; no reviewer. Branch `claude/bug-r331-developers-monthly`, base `bf5e0f1` (BUG-R300, PR #47, open), resulting commit: the commit that adds this record. **Merge after PR #47.**
+
+What: the Developers tab opened on "Today", which is nearly always empty. Each tab on Trending now keeps its own period: Developers opens on "This month", Repositories on "Today" as before. The other periods can still be chosen, and what a period lists is unchanged.
+
+Changed: `src/components/trending-page/TrendingView.jsx`; `scripts/contracts/trending-page.test.mjs` (1 test added, which reads the source); `docs/bug-register.md` (R-331 fixed); this file.
+
+Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; `npm run build` passed with placeholder Supabase settings. 3 safeguards broken on purpose were each caught. In Chromium on the production build, at 1280 and 390 px, with the live lists of 2026-12-25 as stand-in answers: Developers opens on "This month" with its list, each tab keeps its choice, each switch sends one request, no page errors. Not run: a deployment, a real phone.
+
+Remaining: nothing for R-331. Website only.
+
+Next bounded task: owner picks from the register.
 
 ## Handoff: BUG-R300 the CDN keeps Trending Developers, R-300 (Claude Code, 2026-12-25)
 
