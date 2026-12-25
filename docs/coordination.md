@@ -106,8 +106,33 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released SCOUT-WORDS-001 (2026-12-25) on branch `claude/scout-natural-wording` (base `2b5eb8e`).
+- **Active writer:** none. Claude Code released BUG-R333 (2026-12-25) on branch `claude/scout-small-fixes` (base `7a92ba4`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R333 Scout keeps phrases whole, R-333 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner said "start the small fixes", after the agent named this and the chat titles (R-215). Owner Claude Code; no reviewer. Branch `claude/scout-small-fixes`, base `7a92ba4`, resulting commit: the commit that adds this record.
+
+What: "template engine" was searched as "engine", "help desk" as "desk", "search engine" as "engine", because the other word is filler or names a kind of software. 24 such phrases are now joined with a hyphen, as topics are, and count as one word, with a few other names ("helpdesk", "templating", "ui"). Phrases whose other word says enough ("user authentication") are left apart, because joining them finds less.
+
+Live answers before the change, for comparison after deployment (first results):
+
+| Request | Read as | Found |
+|---|---|---|
+| template engine for Rust | engine | FyroxEngine/Fyrox, bevyengine/bevy, ggez/ggez |
+| help desk software | desk | galaxy-s10/billd-desk, Tianyu199509/DeskBox, rullerzhou-afk/clawd-on-desk |
+| search engine for documents | engine, documents | docmost/docmost, ether/etherpad, PDFMathTranslate/PDFMathTranslate |
+| package manager for C++ | manager | NixOS/nix, microsoft/winget-cli, mamba-org/mamba |
+| user interface library for Python | interface | zauberzeug/nicegui, gradio-app/gradio, akfamily/akshare |
+| error handling library for Go | error | xtaci/kcp-go, cockroachdb/errors, samber/oops |
+
+Changed: `backend/internal/scout/{need,words}.go`, `{need,scout}_test.go` (1 test and 11 cases added); `docs/research/scout-2026/summary.md`; `docs/bug-register.md` (R-333 added, fixed); this file.
+
+Checks: the Go checks, `npm run lint` and `npm run test:contracts` passed. 5 safeguards broken on purpose were each caught. `npm run build` was not run: no website code changed. Not run: `scoutbench` and any search on real GitHub with the new code; both need a GitHub token, which is not available here.
+
+Remaining: after deployment, ask the six requests above again. R-332 (Scout often answers without its AI model, High) is recorded only on the branch `claude/bug-r332-scout-no-model`; the owner has not merged it.
+
+Next bounded task: R-215, chat titles ask for `gpt-4o` whatever provider is used. Confirmed in code.
 
 ## Handoff: SCOUT-WORDS-001 Scout writes like a person, not a form (Claude Code, 2026-12-25)
 

@@ -467,3 +467,32 @@ func TestFiltersHoldForRepositoriesFoundByName(t *testing.T) {
 		t.Error("without filters, an old repository fits")
 	}
 }
+
+// R-333: half of a phrase is another subject. On the live site "template
+// engine for Rust" listed game engines, and "help desk software" desk toys.
+func TestAPhraseIsOneIdea(t *testing.T) {
+	github := &fakeGitHub{repos: []Repo{
+		repo("big/game-engine", "A refreshingly simple data-driven game engine.", 45000, "Rust", "game-engine", "engine", "gamedev"),
+		repo("big/query-engine", "An extensible query engine.", 9000, "Rust", "query-engine", "engine", "sql"),
+		repo("small/tera", "A template engine inspired by Jinja2.", 4000, "Rust", "template-engine", "templating"),
+		repo("small/askama", "Type-safe, compiled Jinja-like templates.", 3000, "Rust", "templating"),
+		repo("big/desk-pet", "A cute pet that lives on your desk.", 30000, "TypeScript", "desk", "desktop"),
+		repo("big/desk-organizer", "Keeps the icons on your desk tidy.", 20000, "TypeScript", "desk"),
+		repo("small/tickets", "Customer support for small teams.", 2500, "TypeScript", "helpdesk", "ticketing"),
+		repo("small/support", "Open help desk with a shared inbox.", 2000, "TypeScript", "help-desk"),
+	}}
+	for text, want := range map[string][]string{
+		"template engine for Rust": {"small/askama", "small/tera"},
+		"help desk software":       {"small/support", "small/tickets"},
+	} {
+		got := names(find(t, engine(github), text))
+		if len(got) < 2 {
+			t.Errorf("%q found only %v", text, got)
+			continue
+		}
+		first := slices.Sorted(slices.Values(got[:2]))
+		if !slices.Equal(first, want) {
+			t.Errorf("%q: first two %v of %v, want %v", text, first, got, want)
+		}
+	}
+}

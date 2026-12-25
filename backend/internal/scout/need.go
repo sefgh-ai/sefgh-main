@@ -347,7 +347,7 @@ func (n *Need) takeLanguage(text string) string {
 }
 
 func (n *Need) takeTerms(text string) {
-	all := tokens(text)
+	all := joinPhrases(tokens(text))
 	for i, token := range all {
 		for _, ending := range endings {
 			all[i] = strings.TrimSuffix(all[i], ending)
@@ -401,6 +401,26 @@ func (n *Need) takeTerms(text string) {
 			n.Pairs = append(n.Pairs, a+" "+b)
 		}
 	}
+}
+
+// joinPhrases makes one word of the words of a known phrase: user interfaces
+// is user-interface.
+func joinPhrases(all []string) []string {
+	var out []string
+	for i := 0; i < len(all); {
+		size := 1
+		for n := min(3, len(all)-i); n > 1; n-- {
+			if phrase := strings.TrimSuffix(strings.Join(all[i:i+n], " "), "s"); phrases[phrase] {
+				out, size = append(out, strings.ReplaceAll(phrase, " ", "-")), n
+				break
+			}
+		}
+		if size == 1 {
+			out = append(out, all[i])
+		}
+		i += size
+	}
+	return out
 }
 
 // tokens are the lower-cased words of a text. Marks inside a word stay when
