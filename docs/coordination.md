@@ -106,8 +106,22 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R299 batch 2 (2026-12-25) on branch `claude/bug-r299-edit-one-write` (base `451b432`).
+- **Active writer:** none. Claude Code released BUG-R330 (2026-12-25) on branch `claude/bug-r330-one-answer` (base `4258b07`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R330 Scout is asked once, R-330 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner said "Go for it" after PR #44 (BUG-R299 batch 2) was merged. Owner Claude Code; no reviewer. Branch `claude/bug-r330-one-answer`, base `4258b07`, resulting commit: the commit that adds this record.
+
+What: a question could be edited while an answer was being made, and Save could be clicked twice, so Scout was asked twice and both answers were added. Now there is one question at a time. While Scout is answering in any chat, or an edit is being saved, Save is disabled and the message box is blocked. A second click that comes before the page is drawn again does nothing. The editor can still be opened and typed in; Save works again when the answer is there.
+
+Changed: `src/hooks/chat/useChatMessages.js`; `src/components/chat-page/{ChatView,ChatMessages}.jsx`; `scripts/contracts/chat-saves.test.mjs` (3 tests added); `docs/bug-register.md` (R-330 fixed); this file.
+
+Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; `npm run build` passed with placeholder Supabase settings. 10 safeguards broken on purpose were each caught. Not run: a browser, a real account, a real database, real Scout answers.
+
+Remaining: nothing for R-330. "Regenerate" is not blocked by this; it replaces its own answer and adds none.
+
+Next bounded task: R-295 or R-300, the rest of the outside review. Owner picks.
 
 ## Handoff: BUG-R299 batch 2, editing a question is one database change, R-299 (Claude Code, 2026-12-25)
 

@@ -36,13 +36,22 @@ export function useChatMessages(
   const [regeneratingMessageId, setRegeneratingMessageId] = useState(null);
   // What Scout has found and written so far for the answer being made.
   const [pending, setPending] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const openId = useRef(currentConversation?.id ?? null); // whose messages are shown
   const latest = useRef(null); // { id, messages } of the last send, saved or not
   const asking = useRef(null); // the answer that `pending` is about
   const saves = useRef(Promise.resolve());
+  // One question at a time (R-330). A second click can come before React has
+  // drawn the first, so state alone does not stop it.
+  const busy = useRef(false);
 
-  const isSending = sendingIn !== null;
+  const isSending = sendingIn !== null || savingEdit;
+
+  const setAnswering = (id) => {
+    busy.current = id !== null;
+    setSendingIn(id);
+  };
 
   // Each change writes the whole conversation, so they run one at a time.
   const save = (change) => {
@@ -87,7 +96,7 @@ export function useChatMessages(
       metadata: answer.metadata,
     });
     showMessage(id, message);
-    setSendingIn(null);
+    setAnswering(null);
     const store = () => addMessage(id, user.id, message);
     try {
       await save(() => store().catch(store));
@@ -148,7 +157,7 @@ export function useChatMessages(
     // A message that was offered rather than typed; the box keeps its text.
     offered = null
   ) => {
-    if (!(offered ?? input).trim() || isSending) return;
+    if (!(offered ?? input).trim() || busy.current) return;
 
     const userMessageContent = (offered ?? input).trim();
     if (offered === null) setInput("");
@@ -169,7 +178,7 @@ export function useChatMessages(
 
     latest.current = null;
     showMessage(id, userMsg);
-    setSendingIn(id);
+    setAnswering(id);
 
     // Saved while the answer is being made, not before it is asked for.
     const stored = save(() => addMessage(id, user.id, userMsg)).then(() => {
@@ -228,7 +237,7 @@ export function useChatMessages(
       toast.error(explains(error) ? error.message : "Failed to send message", {
         description: "Your message is back in the box. Try sending it again.",
       });
-      setSendingIn(null);
+      setAnswering(null);
       const wasSaved = await stored.then(() => true, () => false);
       if (wasSaved) {
         await save(() => deleteMessage(id, user.id, userMsg.id)).catch((deleteError) =>
@@ -256,7 +265,7 @@ export function useChatMessages(
   // from another tab stays.
   const handleEditMessage = async (messageId) => {
     const content = editContent.trim();
-    if (!content) return;
+    if (!content || busy.current) return;
 
     const id = currentConversation.id;
     const index = messages.findIndex((msg) => msg.id === messageId);
@@ -267,13 +276,18 @@ export function useChatMessages(
         .filter((msg) => !removed.includes(msg.id))
         .map((msg) => (msg.id === messageId ? { ...msg, content, edited: true } : msg));
 
+    busy.current = true;
+    setSavingEdit(true);
     try {
       await save(() => updateMessage(id, user.id, messageId, content, {}, removed));
     } catch (error) {
       // Nothing has changed: the editor stays open with the text.
       console.error("Error editing message:", error);
       toast.error("Failed to edit message");
+      busy.current = false;
       return;
+    } finally {
+      setSavingEdit(false);
     }
 
     if (latest.current?.id === id) latest.current = { id, messages: edit(latest.current.messages) };
@@ -281,9 +295,9 @@ export function useChatMessages(
     // Another message may be in the editor by now; its text is left alone.
     setEditingMessageId((prev) => (prev === messageId ? null : prev));
     toast.success("Message updated!");
+    setAnswering(asksAgain ? id : null);
     if (!asksAgain) return;
 
-    setSendingIn(id);
     try {
       const chatHistory = edit(messages).map((m) => ({
         role: m.role,
@@ -293,7 +307,7 @@ export function useChatMessages(
     } catch (error) {
       console.error("Error getting AI response:", error);
       toast.error(explains(error) ? error.message : "Failed to get AI response");
-      setSendingIn(null);
+      setAnswering(null);
     }
   };
 
@@ -352,7 +366,7 @@ export function useChatMessages(
     input,
     setInput,
     isSending,
-    answeringHere: isSending && sendingIn === currentConversation?.id,
+    answeringHere: sendingIn !== null && sendingIn === currentConversation?.id,
     pending,
     editingMessageId,
     setEditingMessageId,

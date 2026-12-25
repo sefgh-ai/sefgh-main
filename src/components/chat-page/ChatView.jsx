@@ -241,6 +241,7 @@ export default function ChatView({ fontClassName = "" }) {
                 <ChatMessages
                   messages={chat.messages}
                   isSending={chat.answeringHere}
+                  busy={chat.isSending}
                   pending={chat.pending}
                   onNarrow={chat.isSending ? undefined : send}
                   user={user}

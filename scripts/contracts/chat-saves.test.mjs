@@ -247,3 +247,49 @@ test('editing an answer changes that answer only, and asks nobody', async () => 
   assert.deepEqual([app.onScreen(), app.stored('a')], Array(2).fill(['user 0', 'better', 'user 1', 'assistant 1']));
   assert.deepEqual([app.asked, app.editor()[0], app.page().isSending], [[], null, false]);
 });
+
+test('R-330: Save clicked twice, and a message sent while an edit is saved, ask Scout once', async () => {
+  const updating = later(), changes = [];
+  const app = mount({ a: longChat(1) }, { before: (what) => { changes.push(what); return what === 'update' ? updating.promise : undefined; } });
+  app.show('a');
+  app.page().startEditing(app.page().messages[0]);
+  app.page().setEditContent('uno');
+  const page = app.page(); // both clicks land on the same drawn page
+  const edits = [page.handleEditMessage('u0'), page.handleEditMessage('u0')];
+  await flush();
+  assert.deepEqual([app.page().isSending, app.page().answeringHere], [true, false]);
+  await app.send('two');
+  updating.resolve();
+  await Promise.all(edits);
+  assert.deepEqual([app.asked, changes, app.stored('a')], [[['uno']], ['update', 'add'], ['uno', 're: uno']]);
+});
+
+test('R-330: a question is not edited while an answer is being made, and can be after it', async () => {
+  const answer = later();
+  let first = true;
+  const app = mount(undefined, { answer: () => { const wait = first; first = false; return wait ? answer.promise : 'again'; } });
+  app.show('a');
+  const page = app.page(), send = () => page.handleSend({ id: 'a' }, () => {}, () => {}, [], 'one');
+  const sent = [send(), send()];
+  await flush();
+  await app.edit(app.page().messages[0].id, 'uno');
+  assert.deepEqual([app.onScreen(), app.asked.length, app.editor()[1]], [['one'], 1, 'uno'], 'the text stays in the editor');
+  answer.resolve('found it');
+  await Promise.all(sent);
+  await app.page().handleEditMessage(app.page().messages[0].id);
+  assert.deepEqual([app.onScreen(), app.stored('a'), app.asked.length], [['uno', 'again'], ['uno', 'again'], 2]);
+});
+
+test('R-330: after an edit that failed, or one of an answer, the chat can be used again', async () => {
+  let down = true;
+  const app = mount({ a: longChat(1) }, { before: (what) => { if (what === 'update' && down) throw new Error('down'); } });
+  app.show('a');
+  await app.edit('u0', 'uno');
+  down = false;
+  await app.edit('a0', 'better');
+  await app.send('two');
+  assert.deepEqual([app.stored('a'), app.page().isSending], [['user 0', 'better', 'two', 're: two'], false]);
+  const read = (file) => readFileSync(new URL(`../../src/components/chat-page/${file}.jsx`, import.meta.url), 'utf8');
+  assert.match(read('ChatView'), /busy=\{chat\.isSending\}/);
+  assert.match(read('ChatMessages'), /onEdit\(m\.id\)\} disabled=\{busy\}/);
+});
