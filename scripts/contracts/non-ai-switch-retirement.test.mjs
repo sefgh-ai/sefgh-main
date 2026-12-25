@@ -32,10 +32,12 @@ test('P7-09a v1 forwarding keeps exact UI and origin gates, without a route-name
 });
 test('P7-09a preserves exact opt-ins for all three AI routes', async t => {
   environment(t, 'https://go.example///', '', '1');
-  assert.deepEqual((await config.rewrites()).beforeFiles.filter(r => r.source.startsWith('/api/ai/')), []);
+  // Scout's chat is always forwarded since SCOUT-ON-002 (go-rewrites.test.mjs).
+  const switched = async () => (await config.rewrites()).beforeFiles.filter(r => r.source.startsWith('/api/ai/') && r.source !== '/api/ai/scout');
+  assert.deepEqual(await switched(), []);
   for (const [name, path] of Object.entries(aiRoutes)) {
     process.env.SEFGH_GO_ROUTES = ` unknown, ${name}, ${name} `;
-    assert.deepEqual((await config.rewrites()).beforeFiles.filter(r => r.source.startsWith('/api/ai/')), [{ source: path, destination: `https://go.example${path}` }]);
+    assert.deepEqual(await switched(), [{ source: path, destination: `https://go.example${path}` }]);
   }
 });
 test('P7-09a has no forwarding without origin and retains the legacy keys handler', async t => {

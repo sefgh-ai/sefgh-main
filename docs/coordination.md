@@ -106,8 +106,24 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released SCOUT-ON-001 (2026-12-25) on branch `claude/scout-search-on` (base `b91825c`).
+- **Active writer:** none. Claude Code released SCOUT-ON-002 (2026-12-25) on branch `claude/scout-chat-on` (base `078f4eb`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: SCOUT-ON-002 Scout is on in the chat (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner said "Turn on Scout chat" after SCOUT-ON-001 (PR #50) was live. Owner Claude Code; no reviewer. Branch `claude/scout-chat-on`, base `078f4eb`, resulting commit: the commit that adds this record.
+
+What: `/api/ai/scout` is forwarded to Go without the name `ai-scout`, so signed-in chat questions go to Scout, which searches GitHub. Where Scout is not set up or cannot be reached, the page asks plain chat, as before. When Scout answers that something went wrong, the page shows its sentence and puts the question back in the box.
+
+Changed: `next.config.mjs`; `scripts/contracts/{go-rewrites,internal-paths,non-ai-switch-retirement}.test.mjs`; `docs/cutover.md`; `docs/backend-map.md`; `backend/README.md`; this file.
+
+Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; the forwarding probe and the trending browser probe passed on a production build. A production build here with the real Go server behind it and stand-ins for Supabase, GitHub and the AI model: signed out is refused (401), signed in is answered line by line through the website's rewrite. On the live site SCOUT-ON-001 works: a list in about 5 seconds at 1280 and 390 px, progress line by line.
+
+Not run: a real signed-in chat, a real AI model, the chat page in a browser with Scout. Not known: which AI models the Go service has keys for; without one Scout writes its own short text from GitHub's facts.
+
+Remaining, by the owner, signed in on the live site: ask "self-hosted photo backup", then "only Go projects", then "compare the first two" (`docs/cutover.md`, "Switching Scout on", step 3).
+
+Next bounded task: whatever that check shows.
 
 ## Handoff: SCOUT-ON-001 Scout is on for the search page (Claude Code, 2026-12-25)
 

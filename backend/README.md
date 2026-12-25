@@ -464,8 +464,8 @@ JavaScript does.
 
 ## Scout (SCOUT-001)
 
-The search page has it without a setting since SCOUT-ON-001. The chat has the
-opt-in name `ai-scout`, off by default. Scout finds repositories for a need written in
+The search page and the chat have it without a setting since SCOUT-ON-001 and
+-002. Scout finds repositories for a need written in
 plain words. The method and its measurements are in
 `../docs/research/scout-2026/report.md`, the promise to the pages in
 `../contracts/scout/README.md`.
