@@ -40,6 +40,7 @@ type fixture struct {
 		Body       any     `json:"body"`
 		Calls      []call  `json:"calls"`
 		RetryAfter *string `json:"retry_after"`
+		Cache      *string `json:"cache_control"`
 	} `json:"expect"`
 }
 type roundTrip func(*http.Request) (*http.Response, error)
@@ -58,7 +59,7 @@ func TestContracts(t *testing.T) {
 	if err = json.Unmarshal(bytes, &contract); err != nil {
 		t.Fatal(err)
 	}
-	if contract.Version != 6 || len(contract.Cases) == 0 {
+	if contract.Version != 7 || len(contract.Cases) == 0 {
 		t.Fatalf("contract version %d with %d cases", contract.Version, len(contract.Cases))
 	}
 	for _, f := range contract.Cases {
@@ -160,7 +161,11 @@ func TestContracts(t *testing.T) {
 				if f.Expect.RetryAfter != nil {
 					wantRetry = *f.Expect.RetryAfter
 				}
-				if header.Get("Content-Type") != "application/json" || header.Get("Cache-Control") != "" || header.Get("Retry-After") != wantRetry {
+				wantCache := ""
+				if f.Expect.Cache != nil {
+					wantCache = *f.Expect.Cache
+				}
+				if header.Get("Content-Type") != "application/json" || header.Get("Cache-Control") != wantCache || header.Get("Retry-After") != wantRetry {
 					t.Fatalf("headers %v", header)
 				}
 			})

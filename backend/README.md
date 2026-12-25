@@ -410,6 +410,8 @@ known defects. Up to 20 enrichments run with four concurrent slots, 10-second
 per-call timeout and one 25-second request deadline; replies are capped at 2 MiB
 each. Workers are joined before responding and result order follows search order.
 These bounds deliberately differ from the unbounded Next Promise.all.
+Since BUG-R300 the CDN keeps a whole list for an hour, an empty or incomplete
+one for five minutes, and a failure not at all (`CacheComplete`, `CachePartial`).
 
 Trending and trending developers read GitHub's replies with `jscompat.DecodeJSON`
 and write one log record for a failed request: the stage and the cause, without

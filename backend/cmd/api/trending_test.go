@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/githubaccess"
+	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/githubdevelopers"
 )
 
 func TestTrendingStaysPublicWithoutForwardingCredentials(t *testing.T) {
@@ -33,6 +34,14 @@ func TestTrendingStaysPublicWithoutForwardingCredentials(t *testing.T) {
 		h.ServeHTTP(rec, req)
 		if rec.Code != 200 || rec.Body.String() != "[]\n" {
 			t.Fatalf("got %d %s", rec.Code, rec.Body.String())
+		}
+		// R-300: developers are shared by the CDN, whoever asks. This list is empty.
+		want := ""
+		if route == "/api/github/trending-developers" {
+			want = githubdevelopers.CachePartial
+		}
+		if got := rec.Header().Get("Cache-Control"); got != want {
+			t.Errorf("%s: Cache-Control %q, want %q", route, got, want)
 		}
 		select {
 		case call := <-seen:

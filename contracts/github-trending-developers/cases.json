@@ -1,5 +1,5 @@
 {
-  "contract_version": 6,
+  "contract_version": 7,
   "route": "GET /api/github/trending-developers",
   "recorded_from": "086a6dca2e1ca369a223ce9cdc2ce2b2fe735ee3",
   "cases": [
@@ -22,7 +22,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -55,7 +55,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -88,7 +88,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -121,7 +121,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -154,7 +154,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -187,7 +187,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -296,7 +296,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -329,7 +329,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -362,7 +362,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -395,7 +395,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -428,7 +428,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -491,7 +491,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -557,7 +557,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -628,7 +628,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -699,7 +699,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -769,7 +769,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -844,7 +844,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -926,7 +926,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -1003,7 +1003,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -1080,7 +1080,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -1143,7 +1143,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -1214,7 +1214,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -1284,7 +1284,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -1905,7 +1905,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -2186,7 +2186,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -2273,7 +2273,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -2344,7 +2344,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -2415,7 +2415,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -2486,7 +2486,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -2557,7 +2557,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -2651,7 +2651,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -2725,7 +2725,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -2791,7 +2791,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -2859,7 +2859,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -2927,7 +2927,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3073,7 +3073,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3311,7 +3311,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3367,7 +3367,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3426,7 +3426,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3472,7 +3472,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3526,7 +3526,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -3578,7 +3578,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3632,7 +3632,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3689,7 +3689,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3749,7 +3749,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3812,7 +3812,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3882,7 +3882,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3944,7 +3944,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -3985,7 +3985,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -4018,7 +4018,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -4051,7 +4051,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -4255,7 +4255,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -4344,7 +4344,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -4449,7 +4449,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -4558,7 +4558,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -4699,7 +4699,7 @@
         "status": 200,
         "body": [],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=300",
         "retry_after": null,
         "calls": [
           {
@@ -4877,7 +4877,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -5073,7 +5073,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -5565,7 +5565,7 @@
           }
         ],
         "content_type": "application/json",
-        "cache_control": null,
+        "cache_control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600",
         "retry_after": null,
         "calls": [
           {
@@ -5924,6 +5924,152 @@
           "body": []
         }
       ]
+    },
+    {
+      "id": "incomplete-search",
+      "disposition": "preserve",
+      "reason": "R-300: a search GitHub did not finish is kept for five minutes only.",
+      "request": "/api/github/trending-developers",
+      "now": "2026-10-13T12:00:00Z",
+      "timezone": "UTC",
+      "upstream": [
+        {
+          "status": 200,
+          "body": {
+            "items": [
+              {
+                "id": 1,
+                "login": "alice",
+                "avatar_url": "https://example.test/alice",
+                "html_url": "https://github.com/alice"
+              },
+              {
+                "id": 2,
+                "login": "bob",
+                "avatar_url": "https://example.test/bob",
+                "html_url": "https://github.com/bob"
+              },
+              {
+                "id": 3,
+                "login": "carol",
+                "avatar_url": "https://example.test/carol",
+                "html_url": "https://github.com/carol"
+              }
+            ],
+            "incomplete_results": true
+          }
+        },
+        {
+          "status": 200,
+          "body": [
+            {
+              "name": "slow",
+              "description": "A project"
+            }
+          ],
+          "delay_ms": 8
+        },
+        {
+          "status": 200,
+          "body": [
+            {
+              "name": "fast",
+              "description": "A project"
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "body": [
+            {
+              "name": "middle",
+              "description": "A project"
+            }
+          ],
+          "delay_ms": 2
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "body": [
+          {
+            "id": 1,
+            "rank": 1,
+            "name": "alice",
+            "username": "alice",
+            "avatar": "https://example.test/alice",
+            "popularRepo": {
+              "name": "slow",
+              "description": "A project"
+            },
+            "following": false,
+            "url": "https://github.com/alice"
+          },
+          {
+            "id": 2,
+            "rank": 2,
+            "name": "bob",
+            "username": "bob",
+            "avatar": "https://example.test/bob",
+            "popularRepo": {
+              "name": "fast",
+              "description": "A project"
+            },
+            "following": false,
+            "url": "https://github.com/bob"
+          },
+          {
+            "id": 3,
+            "rank": 3,
+            "name": "carol",
+            "username": "carol",
+            "avatar": "https://example.test/carol",
+            "popularRepo": {
+              "name": "middle",
+              "description": "A project"
+            },
+            "following": false,
+            "url": "https://github.com/carol"
+          }
+        ],
+        "content_type": "application/json",
+        "cache_control": "public, max-age=0, s-maxage=300",
+        "retry_after": null,
+        "calls": [
+          {
+            "url": "https://api.github.com/search/users?q=followers:>100+created:>2026-10-12T12:00:00Z&sort=followers&order=desc&per_page=30",
+            "wire_url": "https://api.github.com/search/users?q=followers:%3E100+created:%3E2026-10-12T12:00:00Z&sort=followers&order=desc&per_page=30",
+            "headers": {
+              "accept": "application/vnd.github.v3+json",
+              "user-agent": "SEFGH-AI-App"
+            }
+          },
+          {
+            "url": "https://api.github.com/users/alice/repos?per_page=100",
+            "wire_url": "https://api.github.com/users/alice/repos?per_page=100",
+            "headers": {
+              "accept": "application/vnd.github.v3+json",
+              "user-agent": "SEFGH-AI-App"
+            }
+          },
+          {
+            "url": "https://api.github.com/users/bob/repos?per_page=100",
+            "wire_url": "https://api.github.com/users/bob/repos?per_page=100",
+            "headers": {
+              "accept": "application/vnd.github.v3+json",
+              "user-agent": "SEFGH-AI-App"
+            }
+          },
+          {
+            "url": "https://api.github.com/users/carol/repos?per_page=100",
+            "wire_url": "https://api.github.com/users/carol/repos?per_page=100",
+            "headers": {
+              "accept": "application/vnd.github.v3+json",
+              "user-agent": "SEFGH-AI-App"
+            }
+          }
+        ]
+      }
     }
   ]
 }

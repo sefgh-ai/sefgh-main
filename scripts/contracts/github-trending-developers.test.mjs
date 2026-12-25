@@ -5,7 +5,7 @@ import { test } from 'node:test';
 const contract = JSON.parse(await readFile(new URL('../../contracts/github-trending-developers/cases.json', import.meta.url), 'utf8'));
 
 test('developer fixture integrity and credential boundaries', () => {
-  assert.equal(contract.contract_version,6);
+  assert.equal(contract.contract_version,7);
   assert.equal(new Set(contract.cases.map(c=>c.id)).size,contract.cases.length);
   for (const c of contract.cases) {
     assert.ok(['preserve','defect'].includes(c.disposition), c.id);
@@ -63,6 +63,16 @@ test('developer search rate-limit cases pin status and wait metadata (R-023)', (
       assert.deepEqual(c.expect.body.rate_limit, {remaining: headers['x-ratelimit-remaining'] ?? null, reset: headers['x-ratelimit-reset'] ?? null}, c.id);
       assert.equal(c.expect.retry_after, headers['retry-after'] ?? null, c.id);
     }
+  }
+});
+
+test('only a whole list is shared for an hour, and no failure is shared (R-300)', () => {
+  for (const c of contract.cases) {
+    const { status, body, cache_control: cache } = c.expect;
+    if (status !== 200) { assert.equal(cache, null, c.id); continue; }
+    const whole = body.length > 0 && !c.upstream[0].body?.incomplete_results &&
+      body.every((d) => d.popularRepo.name !== 'Repository unavailable');
+    assert.equal(cache, `public, max-age=0, s-maxage=${whole ? '3600, stale-while-revalidate=3600' : '300'}`, c.id);
   }
 });
 

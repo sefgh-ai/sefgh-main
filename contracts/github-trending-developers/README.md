@@ -10,6 +10,15 @@ Go's full suite still executes every case. Rollback requires reverting
 P7-02 and redeploying both projects, not changing a route switch.
 
 
+**Version 7** (BUG-R300, 2026-12-25): 76 cases. A 200 answer now says how long
+a shared cache (the CDN) may keep it, in `expect.cache_control`. A whole list is
+kept for an hour and served for one more while it is asked for again. An empty
+list, one with a `Repository unavailable` card, and one whose search GitHub
+marked `incomplete_results` are kept for five minutes. 400, 429 and 500 carry
+no cache header, as before. The answer never depends on the caller, so one copy
+serves everyone. New case `incomplete-search`; every other case keeps its
+status, body and requests.
+
 **Version 6** (BUG-045, R-027, 2026-10-30): 75 cases. Before repository URL
 construction, Go skips non-object users and absent/non-string/invalid logins.
 Accepted logins have 1..39 ASCII letters/digits with single internal hyphens,
