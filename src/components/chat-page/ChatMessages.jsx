@@ -152,6 +152,7 @@ function Action({ label, onClick, disabled, danger = false, children }) {
 export default function ChatMessages({
   messages,
   isSending,
+  busy = false, // a question is being answered or an edit saved, in any chat
   pending = null,
   onNarrow,
   user,
@@ -216,7 +217,7 @@ export default function ChatMessages({
                   className="ui-field h-auto min-h-[100px] w-full p-3 text-[15px] leading-relaxed"
                 />
                 <div className="mt-2 flex gap-2">
-                  <button type="button" onClick={() => onEdit(m.id)} className="ui-btn ui-btn-primary ui-btn-sm">
+                  <button type="button" onClick={() => onEdit(m.id)} disabled={busy} className="ui-btn ui-btn-primary ui-btn-sm">
                     Save
                   </button>
                   <button type="button" onClick={() => setEditingMessageId(null)} className="ui-btn ui-btn-secondary ui-btn-sm">
