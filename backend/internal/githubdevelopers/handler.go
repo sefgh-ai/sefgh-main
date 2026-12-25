@@ -24,6 +24,17 @@ const Timeout = 25 * time.Second
 const MaxConcurrent = 4
 const maxBodyBytes = 2 << 20
 
+// Cache headers (R-300). The answer is the same for every visitor and costs up
+// to 21 GitHub requests, so a shared cache (the CDN) may keep a whole one for an
+// hour, and serve it for one more while it asks again. One that is empty, or
+// that GitHub or a repository lookup left incomplete, is kept for five minutes.
+// Browsers always ask the CDN. Refusals and failures carry no cache header, so
+// the CDN does not keep them.
+const (
+	CacheComplete = "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600"
+	CachePartial  = "public, max-age=0, s-maxage=300"
+)
+
 var defaultClient = &http.Client{Timeout: 10 * time.Second}
 
 // Personal account logins: ASCII letters/digits and single internal hyphens.
@@ -155,6 +166,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		// One fixed summary, without upstream replies or request addresses.
 		logger.Warn("github developers repository lookup unavailable", "stage", "enrichment", "failed", failed)
+	}
+	// GitHub says incomplete_results when its search ran out of time.
+	if failed > 0 || len(results) == 0 || data["incomplete_results"] == true {
+		w.Header().Set("Cache-Control", CachePartial)
+	} else {
+		w.Header().Set("Cache-Control", CacheComplete)
 	}
 	write(w, 200, results)
 }

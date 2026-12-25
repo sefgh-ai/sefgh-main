@@ -106,8 +106,26 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R295 (2026-12-25) on branch `claude/bug-r295-repo-detail-together` (base `8b5de42`).
+- **Active writer:** none. Claude Code released BUG-R300 (2026-12-25) on branch `claude/bug-r300-developers-cache` (base `7317d16`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R300 the CDN keeps Trending Developers, R-300 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner said "Start R-300" after the agent proposed keeping the result for a while and measuring first. The agent chose the times below. Owner Claude Code; no reviewer. Branch `claude/bug-r300-developers-cache`, base `7317d16` (BUG-R295, PR #46, merged since), resulting commit: the commit that adds this record.
+
+What: every visit asked GitHub again, up to 21 times. The Go route now lets the CDN keep the answer, as `/api/trending/topics` does: a whole list for an hour, and one more while it asks again; an empty or incomplete list for five minutes; failures not at all. The list is public and the same for everyone, and no caller's credential is read.
+
+Measured on the live site before the change, from this session, two to four requests each: developers monthly 1.2 to 1.3 s (20 developers), weekly 0.4 to 0.5 s (3), daily 0.2 to 0.3 s after a first 1.2 s (0); repositories daily 0.5 to 0.6 s. The topics, which the CDN already keeps, took 1.3 s the first time and 0.1 to 0.2 s after, so the CDN's cache works through the website's address.
+
+Changed: `backend/internal/githubdevelopers/{handler,contract_test}.go`; `backend/cmd/api/{publictoken_wiring,trending}_test.go`; `contracts/github-trending-developers/` (version 7, 1 case added); `scripts/contracts/github-trending-developers.test.mjs` (1 test added); `backend/README.md`; `docs/backend-map.md`; `docs/bug-register.md` (R-300 fixed, R-331 added, open); this file.
+
+Checks: the Go checks, `npm run lint` and `npm run test:contracts` passed. 8 safeguards broken on purpose were each caught. `npm run build` was not run: no website code changed. Not run: the cached route on a deployment, a browser.
+
+Know: "Refresh" on the developers tab can show a list up to two hours old and still says "Trending updated"; the topics already behave so. A repository made private can keep its name and description on a card for as long.
+
+Remaining: after deployment, ask for `/api/github/trending-developers?since=monthly` twice; the second should say `x-vercel-cache: HIT`.
+
+Next bounded task: R-331, once the owner decides what the daily list should show. Of the outside review (R-293 to R-301), R-298 is partly fixed and the rest of R-299 waits with R-011.
 
 ## Handoff: BUG-R295 repository detail asks for languages and README together, R-295 (Claude Code, 2026-12-25)
 

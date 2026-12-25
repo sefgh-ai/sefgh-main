@@ -71,8 +71,8 @@ func TestPublicReadTokenGoesOnlyToSignedOutReads(t *testing.T) {
 				t.Errorf("%s signed out: %s, want the public read token", route, call)
 			}
 		}
-		if rec.Header().Get("Cache-Control") != "" {
-			t.Errorf("%s signed out: Cache-Control %q; a public read stays cacheable", route, rec.Header().Get("Cache-Control"))
+		if cache := rec.Header().Get("Cache-Control"); strings.Contains(cache, "private") || strings.Contains(cache, "no-store") {
+			t.Errorf("%s signed out: Cache-Control %q; a public read stays cacheable", route, cache)
 		}
 	}
 	for _, route := range callerTokenRoutes {

@@ -385,7 +385,7 @@ Paths below are relative to `/api`; corresponding source is `src/app/api/<path>/
 | `github/contents/[owner]/[repo]` | GET | Optional relative `path`; `{contents, rate_limit}` |
 | `github/languages` | GET | Local language catalogue |
 | `github/trending` | GET | GitHub search transformed into cards; `starsToday` is randomized |
-| `github/trending-developers` | GET | User search plus up to 20 repository lookups |
+| `github/trending-developers` | GET | User search plus up to 20 repository lookups; the CDN keeps a whole list for an hour (BUG-R300) |
 | `ai/chat` | POST | Chat or `action: generate_title`; `{response}` or `{title}`; no handler auth check |
 | `ai/suggestions` | POST | Predefined terms and AI fallback; `{suggestions, source?}`; no handler auth check |
 | `ai/enhance-query` | POST | Basic fallback, OpenAI or Anthropic; `{enhancedQuery, source}`; no handler auth check |
