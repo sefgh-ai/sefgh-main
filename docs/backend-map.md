@@ -381,7 +381,7 @@ Paths below are relative to `/api`; corresponding source is `src/app/api/<path>/
 |---|---|---|
 | `github/search` | GET | Public GitHub search; query/filter/page mapping; `{total_count, items, rate_limit}` |
 | `github/repo` | GET | Public `owner` + `name` lookup; selected repository fields; one-hour Next fetch cache (Go: ten minutes, dropped on 404, R-034) |
-| `github/repo/[owner]/[repo]` | GET | Repository, languages, README; `{repository, languages, readme, rate_limit}` |
+| `github/repo/[owner]/[repo]` | GET | Repository, then languages and README together (BUG-R295); `{repository, languages, readme, rate_limit}` |
 | `github/contents/[owner]/[repo]` | GET | Optional relative `path`; `{contents, rate_limit}` |
 | `github/languages` | GET | Local language catalogue |
 | `github/trending` | GET | GitHub search transformed into cards; `starsToday` is randomized |

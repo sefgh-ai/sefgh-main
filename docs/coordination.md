@@ -106,8 +106,24 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R330 (2026-12-25) on branch `claude/bug-r330-one-answer` (base `4258b07`).
+- **Active writer:** none. Claude Code released BUG-R295 (2026-12-25) on branch `claude/bug-r295-repo-detail-together` (base `8b5de42`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R295 repository detail asks for languages and README together, R-295 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner said "start R-295". Owner Claude Code; no reviewer. Branch `claude/bug-r295-repo-detail-together`, base `8b5de42`, resulting commit: the commit that adds this record.
+
+What: `GET /api/github/repo/{owner}/{repo}` asked GitHub for the repository, then the languages, then the README. Once the repository has answered, Go now asks for the last two together. The replies are the same: failed languages still give `{}` or 502 as before, and a README that cannot be read is still null.
+
+When the languages fail with a 502, the README request is cancelled and joined before the handler ends. GitHub may already have counted it, so that rare case can cost one more GitHub request than before, and logs one more line ("context canceled").
+
+Changed: `backend/internal/githubrepos/handler.go` and its `contract_test.go`, `http_test.go`, `deadline_test.go` (2 tests added); `contracts/github-repositories/README.md`; `docs/backend-map.md`; `docs/bug-register.md` (R-295 fixed); this file. No fixture changed and the contract version stays 6. The Go fixture runners now match requests by address, with the repository first, and allow that one unlisted README request; anything else unlisted still fails.
+
+Checks: the Go checks, `npm run lint` and `npm run test:contracts` passed; the package also passed under the race detector. 7 safeguards broken on purpose were each caught. Timed against a stand-in GitHub at 100 ms per call, mean of 10: 302 ms before, 201 ms after. `npm run build` was not run: no website code changed. Not run: live GitHub, a browser, real timing.
+
+Remaining: nothing for R-295. Backend only, no deploy order.
+
+Next bounded task: R-300 (Trending Developers asks GitHub up to 21 times on every request), the last of the outside review. Its register entry says to measure first.
 
 ## Handoff: BUG-R330 Scout is asked once, R-330 (Claude Code, 2026-12-25)
 

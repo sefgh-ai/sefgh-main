@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/githublimit"
@@ -22,9 +23,9 @@ const defaultBaseURL = "https://api.github.com"
 const maxBodyBytes = 16 << 20
 const upstreamTimeout = 10 * time.Second
 
-// DetailTimeout bounds the whole detail route, which makes three calls to
-// GitHub one after another. Each call has its own upstreamTimeout, so without
-// this the route could take 30 seconds. It must stay below the server's
+// DetailTimeout bounds the whole detail route, which asks GitHub for the
+// repository, then for its languages and README together. Each call has its own
+// upstreamTimeout; this also bounds the work around them. It must stay below the server's
 // write timeout, or a slow GitHub would get the caller a dropped connection
 // in place of a JSON reply. A test in cmd/api checks that.
 const DetailTimeout = 25 * time.Second
@@ -274,6 +275,21 @@ func (h *Handler) detail(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, 502, message)
 		return
 	}
+	// The README does not depend on the languages, so both are asked for at once
+	// (R-295). If the languages fail the route answers 502 without the README:
+	// its request is cancelled, and joined so that it does not outlive the reply.
+	var readmeReply upstreamReply
+	var readmeErr error
+	var reading sync.WaitGroup
+	reading.Add(1)
+	go func() {
+		defer reading.Done()
+		readmeReply, readmeErr = h.fetch(ctx, target+"/readme", "application/vnd.github.v3.raw", true)
+	}()
+	defer func() {
+		cancel()
+		reading.Wait()
+	}()
 	languagesReply, err := h.fetch(ctx, languagesURL, "application/vnd.github.v3+json", true)
 	if err != nil {
 		h.fail(w, 502, message)
@@ -293,8 +309,8 @@ func (h *Handler) detail(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var readme any
-	readmeReply, err := h.fetch(ctx, target+"/readme", "application/vnd.github.v3.raw", true)
-	if err == nil && readmeReply.ok() {
+	reading.Wait()
+	if readmeErr == nil && readmeReply.ok() {
 		// README files are not always UTF-8. Decode them as JavaScript's
 		// Response.text() does, so both backends return the same string.
 		readme = jscompat.DecodeUTF8(readmeReply.body)
