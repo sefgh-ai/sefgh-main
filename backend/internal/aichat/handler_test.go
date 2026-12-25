@@ -2,6 +2,7 @@ package aichat
 
 import (
 	"bytes"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
@@ -148,5 +149,23 @@ func TestAnswerNamesTheModelThatWasAsked(t *testing.T) {
 	}
 	if got := strings.TrimSpace(post(h, `{"action":"generate_title","messages":[{"role":"user","content":"hi"}]}`).Body.String()); got != `{"title":"Hello!"}` {
 		t.Errorf("title %s", got)
+	}
+}
+
+// R-215: a title is asked of the provider's own model. Before, every provider
+// was asked for gpt-4o, and each chat was named by its first four words.
+func TestTitleAsksTheProvidersModel(t *testing.T) {
+	for configured, want := range map[string]string{"gemini-test": "gemini-test", "": "gpt-4o"} {
+		var asked struct{ Model string }
+		models := &aiprovider.Client{Model: configured, HTTP: &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+			if err := json.NewDecoder(r.Body).Decode(&asked); err != nil {
+				t.Error(err)
+			}
+			return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{"choices":[{"message":{"content":"A Title"}}]}`))}, nil
+		})}}
+		rec := post(newHandler(models, io.Discard), `{"action":"generate_title","messages":[{"role":"user","content":"please help me find a parser"}]}`)
+		if asked.Model != want || strings.TrimSpace(rec.Body.String()) != `{"title":"A Title"}` {
+			t.Errorf("configured %q: asked %q, answered %s", configured, asked.Model, rec.Body)
+		}
 	}
 }

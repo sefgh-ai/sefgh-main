@@ -106,8 +106,22 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R333 (2026-12-25) on branch `claude/scout-small-fixes` (base `7a92ba4`).
+- **Active writer:** none. Claude Code released BUG-R215 (2026-12-25) on branch `claude/bug-r215-chat-titles` (base: the BUG-R333 commit).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R215 chat titles ask the provider's own model, R-215 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The second of the "small fixes" the owner asked for. Owner Claude Code; no reviewer. Branch `claude/bug-r215-chat-titles`, on top of `claude/scout-small-fixes` (BUG-R333), resulting commit: the commit that adds this record. **Merge after BUG-R333.**
+
+What: every title request named the model `gpt-4o`, which only the retired GitHub Models offered, so new chats were named by the first four words of the first message. The request now uses the configured model.
+
+**Side effect, for the owner to weigh:** a title request that works counts against the same AI allowance as Scout's answers, and is sent together with the first one. If R-332 (Scout often answers without its AI model) is a usage limit, this can make it a little worse until a larger allowance or a second key is set. The agent advised finding the cause of R-332 first.
+
+Changed: `backend/internal/aiprovider/title.go`; `backend/internal/aichat/handler_test.go` (1 test added); `docs/bug-register.md` (R-215 fixed); this file. The chat contract is unchanged.
+
+Checks: the Go checks, `npm run lint` and `npm run test:contracts` passed. The new test fails without the change. Not run: a real provider. A model that reasons before it answers may spend the 20 tokens of a title on that and leave it empty; the first four words are then used, as now.
+
+Next bounded task: R-332, with the logs of `sefgh-api`.
 
 ## Handoff: BUG-R333 Scout keeps phrases whole, R-333 (Claude Code, 2026-12-25)
 
