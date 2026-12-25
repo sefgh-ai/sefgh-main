@@ -21,9 +21,9 @@ const routedApis = await (async () => {
   const old = Object.fromEntries(names.map(name => [name, process.env[name]]));
   try {
     process.env.SEFGH_GO_API_URL = 'http://127.0.0.1:8787';
-    // Scout has only a Go implementation (SCOUT-001). While its names are off
-    // the pages carry on without it, which scout-search.test.mjs checks.
-    process.env.SEFGH_GO_ROUTES = 'ai-scout,search-scout';
+    // Scout has only a Go implementation (SCOUT-001). While its chat is off
+    // the page carries on without it, which scout-search.test.mjs checks.
+    process.env.SEFGH_GO_ROUTES = 'ai-scout';
     process.env.NEXT_PUBLIC_SEFGH_GO_DATA = '';
     return (await config.rewrites()).beforeFiles.map(route => ({
       path: route.source,

@@ -1,11 +1,11 @@
 # SEFGH backend map
 
-SCOUT-001 (2026-12-24, not deployed): two Go-only routes find repositories by
-what they do. `GET /api/search/scout` (name `search-scout`) feeds the search
+SCOUT-001 (2026-12-24; search page on since SCOUT-ON-001): two Go-only routes find repositories by
+what they do. `GET /api/search/scout` (always forwarded) feeds the search
 page beside `/api/github/search`; `POST /api/ai/scout` (name `ai-scout`)
 answers the chat instead of `/api/ai/chat`. Both ask GitHub's GraphQL API with
-`GITHUB_PUBLIC_READ_TOKEN`; only the chat may ask an AI model. With the names
-off, both pages work as before. Method, measurements and limits:
+`GITHUB_PUBLIC_READ_TOKEN`; only the chat may ask an AI model. With the name
+off, the chat works as before. Method, measurements and limits:
 [research/scout-2026/report.md](research/scout-2026/report.md). Contract:
 `../contracts/scout/README.md`.
 

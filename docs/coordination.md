@@ -106,8 +106,24 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R298 (2026-12-25) on branch `claude/bug-r298-chat-model` (base `8afcbd5`).
+- **Active writer:** none. Claude Code released SCOUT-ON-001 (2026-12-25) on branch `claude/scout-search-on` (base `b91825c`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: SCOUT-ON-001 Scout is on for the search page (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner asked for help turning Scout on, then said "Do it for me". That was offered as a change of `SEFGH_GO_ROUTES` in Vercel, but the Vercel connection cannot reach the team that owns the site. The agent therefore made the search route permanent in the code, as P7-09a did for the topics; **merging it is the owner's approval of that**. Owner Claude Code; no reviewer. Branch `claude/scout-search-on`, base `b91825c`, resulting commit: the commit that adds this record.
+
+What: `/api/search/scout` is forwarded to Go without the name `search-scout`. Scout's list then shows above the exact matches for a description; a plain name such as "react" still asks for exact matches only. The chat's `ai-scout` stays a switch and stays off.
+
+Changed: `next.config.mjs`; `scripts/contracts/{go-rewrites,internal-paths}.test.mjs` (1 test added); `docs/cutover.md`; `docs/backend-map.md`; `backend/README.md`; this file.
+
+Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; the forwarding probe and the trending browser probe passed on a production build. The live Go service, asked directly: three searches answered in 4 to 6 seconds, line by line. In Chromium on a production build here, with Scout's requests passed on to the live Go service, at 1280 and 390 px, signed out: the list shows, "react" does not ask Scout, no page errors, no sideways scrolling. Not run: the website's own deployment, whether lines still arrive one by one through the website's rewrite, a signed-in search.
+
+Cost: about 33 of the GitHub token's 5,000 points an hour for each search; under 1,500 left, the page shows exact matches only.
+
+Remaining: after deployment, search for a description on the live site. Then the chat: add `ai-scout` and check it signed in (`docs/cutover.md`, "Switching Scout on", step 3).
+
+Next bounded task: Scout in the chat, once the owner has seen the search work.
 
 ## Handoff: BUG-R298 plain chat says which model answered, R-298 (Claude Code, 2026-12-25)
 
