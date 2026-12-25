@@ -42,6 +42,7 @@ The first six fields of a card are the ones chat has always stored, so old pages
 
 - **Facts come from GitHub, never from a model.** Stars, licence, language and last push are what GitHub said a moment ago.
 - **A model can only point.** It refers to repositories by number, and the server writes their names. A sentence is dropped when it has a repository that is not in the list, a link, a star, fork or download count, or a number or quotation that is not in the repositories' own texts. If nothing is left, an answer made from the facts takes its place.
+- **The words are a colleague's, not a form's** (SCOUT-WORDS-001). The model is asked for whole sentences, and for a gap only when it is something the person asked for. Tone is an instruction, not a promise: no test runs a model.
 - **Silence is said out loud.** When nothing in a repository's description, topics or README is about the question, the answer says so and no model is asked.
 - **An archived repository is never suggested.** No recognised licence is `unknown`, not a failure, and is shown as something to check.
 - **A slow or missing part makes a thinner answer, not an error.** Only GitHub refusing the search altogether ends in `error`.

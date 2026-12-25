@@ -106,8 +106,24 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released SCOUT-ON-002 (2026-12-25) on branch `claude/scout-chat-on` (base `078f4eb`).
+- **Active writer:** none. Claude Code released SCOUT-WORDS-001 (2026-12-25) on branch `claude/scout-natural-wording` (base `2b5eb8e`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: SCOUT-WORDS-001 Scout writes like a person, not a form (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner said "make Scout's wording sound more natural". Owner Claude Code; no reviewer. Branch `claude/scout-natural-wording`, base `2b5eb8e`, resulting commit: the commit that adds this record.
+
+Why: the owner's screenshot of the live chat (2026-12-25, "self-hosted photo backup") read "Suits users wanting ..., limit: does not mention advanced AI tagging". The instructions to the model asked for "who it suits, and one limit" and gave the words "does not mention". The same screenshot shows that Scout works in the live chat for a signed-in user, and that a model answers.
+
+What: the instructions for explaining a search and for answering a question ask for whole, plain sentences, the best choice first, then when to pick another one instead, and a gap only when the person asked for it. A short example shows the tone; each of its lines has a quotation, so the guard removes it if a model copies it. What the guard checks, the facts, the search and the text written without a model are unchanged.
+
+Changed: `backend/internal/scout/answer.go`; new `backend/internal/scout/wording_test.go` (3 tests); `contracts/scout/README.md`; this file.
+
+Checks: the Go checks, `npm run lint` and `npm run test:contracts` passed. 4 safeguards broken on purpose were each caught. `npm run build` was not run: no website code changed. **Not run: a real model.** There is no AI key here, so how the live model follows the new instructions is not known; it has to be read on the live site. The follow-up questions "only Go projects" and "compare the first two" were not seen on the live site either.
+
+Remaining: after deployment, ask the chat the three questions of `docs/cutover.md`, "Switching Scout on", step 3, and read the wording. To undo, revert this commit.
+
+Next bounded task: whatever that reading shows.
 
 ## Handoff: SCOUT-ON-002 Scout is on in the chat (Claude Code, 2026-12-25)
 
