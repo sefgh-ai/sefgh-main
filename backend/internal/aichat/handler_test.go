@@ -135,3 +135,18 @@ func TestAllowanceFollowsTheUserNotTheAddress(t *testing.T) {
 		t.Errorf("%d provider calls, want %d", calls, ailimit.Requests)
 	}
 }
+
+// R-298: the answer names the model that was asked, which SEFGH_AI_MODEL can
+// change; a title does not.
+func TestAnswerNamesTheModelThatWasAsked(t *testing.T) {
+	calls := 0
+	models := provider(&calls, 200, `{"model":"what the provider calls it","choices":[{"message":{"content":"Hello!"}}]}`)
+	models.Model = "gemini-test"
+	h := newHandler(models, io.Discard)
+	if got := strings.TrimSpace(post(h, `{"messages":[{"role":"user","content":"hi"}]}`).Body.String()); got != `{"model":"gemini-test","response":"Hello!"}` {
+		t.Errorf("answer %s", got)
+	}
+	if got := strings.TrimSpace(post(h, `{"action":"generate_title","messages":[{"role":"user","content":"hi"}]}`).Body.String()); got != `{"title":"Hello!"}` {
+		t.Errorf("title %s", got)
+	}
+}

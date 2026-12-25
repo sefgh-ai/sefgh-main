@@ -13,7 +13,7 @@ const { chatLimiter } = await import('../../src/lib/ai/guard.js');
 const contract = JSON.parse(await readFile(new URL('../../contracts/ai-chat/cases.json', import.meta.url)));
 
 test('chat fixture integrity and provider boundary', () => {
-  assert.equal(contract.contract_version, 5);
+  assert.equal(contract.contract_version, 6);
   assert.equal(new Set(contract.cases.map((c) => c.id)).size, contract.cases.length);
   for (const c of contract.cases) {
     assert.ok(['preserve', 'defect'].includes(c.disposition), c.id);
@@ -25,6 +25,8 @@ test('chat fixture integrity and provider boundary', () => {
       assert.equal(c.expect.calls.length, 0, c.id);
     }
     if (c.expect.status === 429) assert.match(c.expect.retry_after, /^[1-9][0-9]*$/, c.id);
+    // R-298: an answer names the model that was asked; nothing else does.
+    assert.equal(c.expect.body.model, 'response' in c.expect.body ? c.expect.calls[0].body.model : undefined, c.id);
     // No reply repeats an internal or provider error.
     if (c.expect.status === 500) assert.deepEqual(c.expect.body, { error: 'Failed to generate AI response' }, c.id);
     for (const call of c.expect.calls) {
@@ -43,9 +45,13 @@ test('chat fixture integrity and provider boundary', () => {
   }
 });
 
+// The Next.js handler, kept for rollback, does not name the model (R-298). Its
+// replies are the same otherwise.
+const nextExpect = ({ next_expect, expect: { body: { model: _model, ...body }, ...rest } }) => next_expect ?? { ...rest, body };
+
 for (const c of contract.cases) {
   test(`chat: ${c.id} [${c.disposition}]`, async () => {
-    assert.deepEqual(await runChatFixture(POST, c), expand(c.next_expect ?? c.expect));
+    assert.deepEqual(await runChatFixture(POST, c), expand(nextExpect(c)));
   });
 }
 

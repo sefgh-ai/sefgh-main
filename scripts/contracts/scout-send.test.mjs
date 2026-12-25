@@ -7,19 +7,19 @@ register('./route-loader.mjs', import.meta.url);
 register('./chat-stub-loader.mjs', import.meta.url);
 const { useChatMessages: chatHandlers } = await import('../../src/hooks/chat/useChatMessages.js');
 
-async function run(act, { askScout, messages = [], input = 'photo backup' } = {}) {
+async function run(act, { askScout, messages = [], input = 'photo backup', reply = { response: 'plain words' } } = {}) {
   const seen = { saved: [], updated: [], toasts: [], plain: [], states: {} };
   const originalError = console.error;
   console.error = () => {};
   globalThis.__chat = {
     hook: { next: 0, values: { 0: messages, 1: input }, set: (i, v) => (seen.states[i] ??= []).push(v) },
     toast: (text, opts) => seen.toasts.push([text, opts?.description]),
-    createMessage: (role, content, options = {}) => ({ id: `${role}-new`, role, content, model: options.model, ...options.metadata }),
+    createMessage: (role, content, options = {}) => ({ id: `${role}-new`, role, content, model: options.model, tokens: options.tokens, ...options.metadata }),
     addMessage: async (_c, _u, msg) => { seen.saved.push(msg); },
     updateMessage: async (...args) => { seen.updated.push(args); },
     deleteMessage: async () => {},
     updateConversationTitle: async () => {},
-    postChat: async (body) => { if (!body.action) seen.plain.push(body); return Response.json(body.action ? { title: 'Photos' } : { response: 'plain words' }); },
+    postChat: async (body) => { if (!body.action) seen.plain.push(body); return Response.json(body.action ? { title: 'Photos' } : reply); },
     askScout,
   };
   try {
@@ -36,7 +36,7 @@ const found = { content: 'Try [a/b](/repo/a/b).', model: 'some-model', narrow: [
 test("Scout's answer is saved with its searches and ways to continue; plain chat is not asked", async () => {
   const seen = await run(send(), { askScout: async () => found });
   assert.deepEqual(seen.plain, []);
-  assert.deepEqual(seen.saved[1], { id: 'assistant-new', role: 'assistant', content: found.content, model: 'some-model', narrow: found.narrow, trail: found.trail });
+  assert.deepEqual(seen.saved[1], { id: 'assistant-new', role: 'assistant', content: found.content, model: 'some-model', tokens: undefined, narrow: found.narrow, trail: found.trail });
 });
 
 test('an answer no model wrote says so', async () => {
@@ -48,6 +48,15 @@ test('with the route closed, plain chat answers as before', async () => {
   const seen = await run(send(), {});
   assert.equal(seen.plain.length, 1);
   assert.deepEqual([seen.saved[1].content, seen.saved[1].model], ['plain words', 'unreported']);
+});
+
+test('plain chat names the model the server asked, and no word count is stored as tokens (R-298)', async () => {
+  const reply = { response: 'plain words', model: 'gemini-test' };
+  const seen = await run(send(), { reply });
+  assert.deepEqual(seen.saved.map((m) => [m.role, m.model, m.tokens]), [['user', undefined, undefined], ['assistant', 'gemini-test', undefined]]);
+  const messages = [{ id: 'q', role: 'user', content: 'hi' }, { id: 'old', role: 'assistant', content: 'old', model: 'unreported' }];
+  const again = await run((chat) => chat.handleRegenerateResponse('old'), { messages, reply });
+  assert.equal(again.updated[0][4].model, 'gemini-test');
 });
 
 test("a refusal shows Scout's sentence and puts the message back (R-236)", async () => {

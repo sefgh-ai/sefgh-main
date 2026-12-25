@@ -98,8 +98,9 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		write(w, 200, map[string]any{})
 		return
 	}
-	// Recorded defect: the content is passed on whatever its type.
-	write(w, 200, map[string]any{"response": content})
+	// Recorded defect: the content is passed on whatever its type. The model is
+	// named so that the page can record which one answered (R-298).
+	write(w, 200, map[string]any{"response": content, "model": h.Models.ModelName()})
 }
 
 // title answers a title request for the first user message among the
