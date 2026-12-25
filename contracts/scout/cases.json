@@ -1761,6 +1761,754 @@
       }
     },
     {
+      "id": "nothing-fits",
+      "disposition": "preserve",
+      "reason": "What was found shares a word or two with the need and no more. The answer says so first, names what none of them mentions, and is marked weak; then a model says what the closest are good for (SCOUT-WEAK-001).",
+      "messages": [
+        {
+          "role": "user",
+          "content": "quantum chemistry simulation backup"
+        }
+      ],
+      "model": [
+        "[1] covers the last part of it: it is a \"photo and video backup\".\n",
+        "- [3] does the same in \"one Go binary\"."
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "quantum chemistry simulation backup",
+              "kind": "find",
+              "terms": [
+                "quantum",
+                "chemistry",
+                "simulation",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 9,
+              "repos": 3
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "learn",
+              "searches": 10,
+              "repos": 5
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 10,
+              "repos": 5
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (topic); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "No mention of quantum, chemistry, simulation and backup",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows backup (topic); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (description); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "I found nothing that covers most of what you asked for. These come closest, but none of them mentions quantum, chemistry or simulation.\n\n"
+          },
+          {
+            "type": "text",
+            "text": "[photo-app/lumen](/repo/photo-app/lumen) covers the last part of it: it is a \"photo and video backup\".\n"
+          },
+          {
+            "type": "text",
+            "text": "- [small/snapvault](/repo/small/snapvault) does the same in \"one Go binary\"."
+          },
+          {
+            "type": "done",
+            "content": "I found nothing that covers most of what you asked for. These come closest, but none of them mentions quantum, chemistry or simulation.\n\n[photo-app/lumen](/repo/photo-app/lumen) covers the last part of it: it is a \"photo and video backup\".\n- [small/snapvault](/repo/small/snapvault) does the same in \"one Go binary\".\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (topic); no mention of quantum, chemistry and simulation\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"No mention of quantum, chemistry, simulation and backup\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"small/snapvault\",\"description\":\"Photo backup in one Go binary\",\"stargazers_count\":640,\"forks_count\":53,\"language\":\"Go\",\"html_url\":\"https://github.com/small/snapvault\",\"license\":\"MIT\",\"pushed_at\":\"2023-01-10T00:00:00Z\",\"why\":\"Shows backup (topic); no mention of quantum, chemistry and simulation\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"fail\",\"detail\":\"last push 3 years ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"nolicence/picsync\",\"description\":\"Photo backup and sync app\",\"stargazers_count\":420,\"forks_count\":35,\"language\":\"Go\",\"html_url\":\"https://github.com/nolicence/picsync\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (description); no mention of quantum, chemistry and simulation\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"unknown\",\"detail\":\"no licence GitHub recognises\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"power/ups-backup\",\"description\":\"Backup power monitoring\",\"stargazers_count\":3000,\"forks_count\":250,\"language\":\"C\",\"html_url\":\"https://github.com/power/ups-backup\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (name); no mention of quantum, chemistry and simulation\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "model": "test-model",
+            "narrow": [
+              "Only Go projects",
+              "Only permissive licences",
+              "Only actively maintained ones",
+              "Show lesser-known ones"
+            ],
+            "trail": {
+              "probes": [
+                {
+                  "query": "quantum chemistry simulation backup archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum chemistry simulation archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum chemistry archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "quantum sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "chemistry sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum simulation archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "chemistry simulation archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                }
+              ],
+              "considered": 5,
+              "weak": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "nothing-fits-without-model",
+      "disposition": "preserve",
+      "reason": "The same without a model: no repository is said to fit best.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "quantum chemistry simulation backup"
+        }
+      ],
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "quantum chemistry simulation backup",
+              "kind": "find",
+              "terms": [
+                "quantum",
+                "chemistry",
+                "simulation",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 9,
+              "repos": 3
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "learn",
+              "searches": 10,
+              "repos": 5
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 10,
+              "repos": 5
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (topic); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "No mention of quantum, chemistry, simulation and backup",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows backup (topic); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (description); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "I found nothing that covers most of what you asked for. These come closest, but none of them mentions quantum, chemistry or simulation.\n\n"
+          },
+          {
+            "type": "text",
+            "text": "I compared 5 repositories in 10 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows backup (topic); no mention of quantum, chemistry and simulation.\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. No mention of quantum, chemistry, simulation and backup.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows backup (topic); no mention of quantum, chemistry and simulation. Watch out: last push 3 years ago.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows backup (description); no mention of quantum, chemistry and simulation. Check its terms first: GitHub recognises no licence.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words."
+          },
+          {
+            "type": "done",
+            "content": "I found nothing that covers most of what you asked for. These come closest, but none of them mentions quantum, chemistry or simulation.\n\nI compared 5 repositories in 10 searches.\n\n- [photo-app/lumen](/repo/photo-app/lumen): Self-hosted photo and video backup. Shows backup (topic); no mention of quantum, chemistry and simulation.\n- [prism/photo-prism](/repo/prism/photo-prism): AI-powered photos app you can host yourself. No mention of quantum, chemistry, simulation and backup.\n- [small/snapvault](/repo/small/snapvault): Photo backup in one Go binary. Shows backup (topic); no mention of quantum, chemistry and simulation. Watch out: last push 3 years ago.\n- [nolicence/picsync](/repo/nolicence/picsync): Photo backup and sync app. Shows backup (description); no mention of quantum, chemistry and simulation. Check its terms first: GitHub recognises no licence.\n\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words.\n\n```repos-json\n[{\"full_name\":\"photo-app/lumen\",\"description\":\"Self-hosted photo and video backup\",\"stargazers_count\":81000,\"forks_count\":6750,\"language\":\"TypeScript\",\"html_url\":\"https://github.com/photo-app/lumen\",\"license\":\"AGPL-3.0\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (topic); no mention of quantum, chemistry and simulation\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"AGPL-3.0\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"prism/photo-prism\",\"description\":\"AI-powered photos app you can host yourself\",\"stargazers_count\":39000,\"forks_count\":3250,\"language\":\"Go\",\"html_url\":\"https://github.com/prism/photo-prism\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"No mention of quantum, chemistry, simulation and backup\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"small/snapvault\",\"description\":\"Photo backup in one Go binary\",\"stargazers_count\":640,\"forks_count\":53,\"language\":\"Go\",\"html_url\":\"https://github.com/small/snapvault\",\"license\":\"MIT\",\"pushed_at\":\"2023-01-10T00:00:00Z\",\"why\":\"Shows backup (topic); no mention of quantum, chemistry and simulation\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"fail\",\"detail\":\"last push 3 years ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"nolicence/picsync\",\"description\":\"Photo backup and sync app\",\"stargazers_count\":420,\"forks_count\":35,\"language\":\"Go\",\"html_url\":\"https://github.com/nolicence/picsync\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (description); no mention of quantum, chemistry and simulation\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"unknown\",\"detail\":\"no licence GitHub recognises\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"},{\"full_name\":\"power/ups-backup\",\"description\":\"Backup power monitoring\",\"stargazers_count\":3000,\"forks_count\":250,\"language\":\"C\",\"html_url\":\"https://github.com/power/ups-backup\",\"license\":\"MIT\",\"pushed_at\":\"2026-12-19T12:00:00Z\",\"why\":\"Shows backup (name); no mention of quantum, chemistry and simulation\",\"checks\":[{\"name\":\"licence\",\"verdict\":\"pass\",\"detail\":\"MIT\"},{\"name\":\"maintained\",\"verdict\":\"pass\",\"detail\":\"last push 5 days ago\"}],\"checked_at\":\"2026-12-24T12:00:00Z\"}]\n```",
+            "narrow": [
+              "Only Go projects",
+              "Only permissive licences",
+              "Only actively maintained ones",
+              "Show lesser-known ones"
+            ],
+            "trail": {
+              "probes": [
+                {
+                  "query": "quantum chemistry simulation backup archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum chemistry simulation archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum chemistry archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "quantum sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "chemistry sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum simulation archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "chemistry simulation archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                }
+              ],
+              "considered": 5,
+              "weak": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-nothing-fits",
+      "disposition": "preserve",
+      "reason": "On the search page the list is shown and marked weak, so that the page can say that nothing fits well.",
+      "search": "q=quantum+chemistry+simulation+backup",
+      "expect": {
+        "status": 200,
+        "content_type": "application/x-ndjson; charset=utf-8",
+        "cache_control": "no-store",
+        "retry_after": null,
+        "events": [
+          {
+            "type": "step",
+            "step": {
+              "stage": "understood"
+            },
+            "need": {
+              "text": "quantum chemistry simulation backup",
+              "kind": "find",
+              "terms": [
+                "quantum",
+                "chemistry",
+                "simulation",
+                "backup"
+              ]
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "words"
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "search",
+              "searches": 9,
+              "repos": 3
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "learn",
+              "searches": 10,
+              "repos": 5
+            }
+          },
+          {
+            "type": "step",
+            "step": {
+              "stage": "read",
+              "searches": 10,
+              "repos": 5
+            }
+          },
+          {
+            "type": "repos",
+            "repos": [
+              {
+                "full_name": "photo-app/lumen",
+                "description": "Self-hosted photo and video backup",
+                "stargazers_count": 81000,
+                "forks_count": 6750,
+                "language": "TypeScript",
+                "html_url": "https://github.com/photo-app/lumen",
+                "license": "AGPL-3.0",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (topic); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "AGPL-3.0"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "prism/photo-prism",
+                "description": "AI-powered photos app you can host yourself",
+                "stargazers_count": 39000,
+                "forks_count": 3250,
+                "language": "Go",
+                "html_url": "https://github.com/prism/photo-prism",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "No mention of quantum, chemistry, simulation and backup",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "small/snapvault",
+                "description": "Photo backup in one Go binary",
+                "stargazers_count": 640,
+                "forks_count": 53,
+                "language": "Go",
+                "html_url": "https://github.com/small/snapvault",
+                "license": "MIT",
+                "pushed_at": "2023-01-10T00:00:00Z",
+                "why": "Shows backup (topic); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "fail",
+                    "detail": "last push 3 years ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "nolicence/picsync",
+                "description": "Photo backup and sync app",
+                "stargazers_count": 420,
+                "forks_count": 35,
+                "language": "Go",
+                "html_url": "https://github.com/nolicence/picsync",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (description); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "unknown",
+                    "detail": "no licence GitHub recognises"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              },
+              {
+                "full_name": "power/ups-backup",
+                "description": "Backup power monitoring",
+                "stargazers_count": 3000,
+                "forks_count": 250,
+                "language": "C",
+                "html_url": "https://github.com/power/ups-backup",
+                "license": "MIT",
+                "pushed_at": "2026-12-19T12:00:00Z",
+                "why": "Shows backup (name); no mention of quantum, chemistry and simulation",
+                "checks": [
+                  {
+                    "name": "licence",
+                    "verdict": "pass",
+                    "detail": "MIT"
+                  },
+                  {
+                    "name": "maintained",
+                    "verdict": "pass",
+                    "detail": "last push 5 days ago"
+                  }
+                ],
+                "checked_at": "2026-12-24T12:00:00Z"
+              }
+            ]
+          },
+          {
+            "type": "done",
+            "trail": {
+              "probes": [
+                {
+                  "query": "quantum chemistry simulation backup archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum chemistry simulation archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum chemistry archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "topic:backup sort:stars archived:false",
+                  "total": 3
+                },
+                {
+                  "query": "quantum sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "chemistry sort:stars archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "quantum simulation archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "chemistry simulation archived:false",
+                  "total": 0
+                },
+                {
+                  "query": "topic:photo-gallery sort:stars archived:false",
+                  "total": 4
+                }
+              ],
+              "considered": 5,
+              "weak": true
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "follow-up-keeps-the-subject",
       "disposition": "preserve",
       "reason": "\"only Go projects\" narrows the search before it.",

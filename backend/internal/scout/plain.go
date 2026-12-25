@@ -83,7 +83,8 @@ func plainAnswer(result Result) string {
 	case !need.hasSubject():
 		b.WriteString("You did not say what it should be about, so these are the best known ones that match.\n\n")
 	case result.Weak:
-		fmt.Fprintf(&b, "Nothing I found covers most of what you asked for. I read %d repositories in %s, and these come closest.\n\n", result.Considered, searches(result))
+		// weakNote has said that nothing fits.
+		fmt.Fprintf(&b, "I compared %d repositories in %s.\n\n", result.Considered, searches(result))
 	default:
 		fmt.Fprintf(&b, "%s fits best of the %d repositories I compared in %s.\n\n", linkTo(result.Repos[0].Name), result.Considered, searches(result))
 	}
@@ -92,6 +93,26 @@ func plainAnswer(result Result) string {
 	}
 	b.WriteString("\nEvery fact here was read from GitHub just now. No AI model was available to compare them in more words.")
 	return b.String()
+}
+
+// weakNote says that nothing fits, before anything is explained, and names the
+// words that none of the repositories shown mentions. It is written here and
+// not asked of a model, so that it is always said.
+func weakNote(result Result) string {
+	if !result.Weak || len(result.Repos) == 0 {
+		return ""
+	}
+	var lost []string
+	for _, word := range result.Need.Terms {
+		if !slices.ContainsFunc(result.Repos, func(f Found) bool { return !slices.Contains(f.Missing, word) }) {
+			lost = append(lost, word)
+		}
+	}
+	note := "I found nothing that covers most of what you asked for. These come closest"
+	if len(lost) > 0 {
+		note += ", but none of them mentions " + strings.Replace(list(lost), " and ", " or ", 1)
+	}
+	return note + ".\n\n"
 }
 
 func searches(result Result) string {
