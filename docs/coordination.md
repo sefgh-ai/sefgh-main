@@ -106,8 +106,24 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R331 (2026-12-25) on branch `claude/bug-r331-developers-monthly` (base `bf5e0f1`).
+- **Active writer:** none. Claude Code released BUG-R298 (2026-12-25) on branch `claude/bug-r298-chat-model` (base `8afcbd5`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R298 plain chat says which model answered, R-298 (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner said "start R-298". Owner Claude Code; no reviewer. Branch `claude/bug-r298-chat-model`, base `8afcbd5`, resulting commit: the commit that adds this record.
+
+What: plain chat answers were stored with the model `unreported`. Go now names the model it asked in its reply, as Scout does, and the page stores that. The page also stored a count of words as `tokens`; it no longer does, and nothing read it. Old messages are not changed. Nothing new shows on the page.
+
+Seen on the live site on 2026-12-25, signed out: `/api/ai/chat` is answered by Go; `/api/ai/scout` answers 404, so Scout is not switched on and every live chat answer comes from plain chat. Switching it on is the owner's step (`docs/cutover.md`, "Switching Scout on").
+
+Changed: `backend/internal/aichat/{handler,handler_test,contract_test}.go`; `backend/internal/aiprovider/provider.go`; `contracts/ai-chat/` (version 6, no case added); `src/hooks/chat/useChatMessages.js`; `scripts/contracts/{ai-chat,scout-send}.test.mjs`; `docs/bug-register.md` (R-298 fixed); this file. 2 tests added.
+
+Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; the forwarding probe and the trending browser probe passed on a production build. 8 safeguards broken on purpose were each caught. Not run: a signed-in chat, a real AI answer, a browser.
+
+Remaining: nothing for R-298. Deploy order does not matter: without the name the page stores `unreported`, as before. If a provider answers with another model than the one asked, the asked one is recorded.
+
+Next bounded task: owner picks. R-299's last part waits with R-011.
 
 ## Handoff: BUG-R331 Trending Developers opens on the month, R-331 (Claude Code, 2026-12-25)
 

@@ -187,3 +187,11 @@ BUG-061/R-012, 2026-10-30: contract v4. Fallback chat titles cap the first four 
 
 
 BUG-062/R-013, 2026-10-30: contract v5. Fallback titles collapse ECMAScript whitespace before selecting four words. A title emptied by quote stripping uses that fallback. The first message is JSON-escaped inside the title prompt, including quotes, backslashes and controls. The30-code-point cap remains. Unchanged Next.js replies remain in next_expect.
+
+
+BUG-R298, 2026-12-25: contract v6. An answer names the model that was asked:
+`{ "response": ..., "model": ... }`. It is the configured name, as Scout gives
+it, not what the provider calls it. A reply without a `response` (a title, an
+error, or the `{}` of a message with no content) is unchanged. Go only: the
+Next.js handler, kept for rollback, answers without `model`, and its test takes
+the field out of the expectation. The page then stores `unreported`.

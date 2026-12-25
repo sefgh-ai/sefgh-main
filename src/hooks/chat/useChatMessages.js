@@ -92,7 +92,6 @@ export function useChatMessages(
   const showAnswer = async (id, answer) => {
     const message = createMessage("assistant", answer.content, {
       model: answer.model,
-      tokens: answer.content.split(" ").length,
       metadata: answer.metadata,
     });
     showMessage(id, message);
@@ -137,9 +136,11 @@ export function useChatMessages(
         throw new Error("Failed to get AI response");
       }
       // The model lists repositories from memory. Its facts are not shown or
-      // saved; GitHub's are. The route does not say which model answered.
-      const checked = await withCheckedRepos(assistantResponse(await aiResponse.json()));
-      return { content: assistantResponse({ response: checked }), model: "unreported", metadata: {} };
+      // saved; GitHub's are. Go names the model that was asked (R-298); the
+      // Next.js handler does not.
+      const reply = await aiResponse.json();
+      const checked = await withCheckedRepos(assistantResponse(reply));
+      return { content: assistantResponse({ response: checked }), model: reply.model || "unreported", metadata: {} };
     } finally {
       progress(null);
     }
@@ -172,9 +173,7 @@ export function useChatMessages(
 
     const id = conv.id;
     const isFirstMessage = messages.length === 0;
-    const userMsg = createMessage("user", userMessageContent, {
-      tokens: userMessageContent.split(" ").length,
-    });
+    const userMsg = createMessage("user", userMessageContent);
 
     latest.current = null;
     showMessage(id, userMsg);

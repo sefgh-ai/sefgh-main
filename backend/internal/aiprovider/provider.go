@@ -74,10 +74,7 @@ type undefined struct{}
 // a missing content field is Undefined, not nil.
 func (c *Client) Generate(ctx context.Context, messages []Message, options Options) (any, error) {
 	if options.Model == "" {
-		options.Model = c.Model
-	}
-	if options.Model == "" {
-		options.Model = "gpt-4o"
+		options.Model = c.ModelName()
 	}
 	if options.Temperature == 0 {
 		options.Temperature = 0.7
@@ -159,6 +156,14 @@ func (c *Client) Generate(ctx context.Context, messages []Message, options Optio
 		return Undefined, nil
 	}
 	return content, nil
+}
+
+// ModelName is the model asked when a call names none.
+func (c *Client) ModelName() string {
+	if c.Model == "" {
+		return "gpt-4o"
+	}
+	return c.Model
 }
 
 // Field is value[name] for a decoded JSON value: the field of an object, and
