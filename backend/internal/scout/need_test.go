@@ -23,6 +23,19 @@ func TestUnderstand(t *testing.T) {
 		{"Go library to help make your application more secure", Need{Kind: Find, Terms: []string{"secure"}, Form: "library", Languages: []string{"Go"}, Wishes: []string{"secure"}}},
 		{"a game engine built with C++ and Lua", Need{Kind: Find, Terms: []string{"game", "engine"}, Languages: []string{"C++", "Lua"}}},
 		{"a Go parser written in Go", Need{Kind: Find, Terms: []string{"parser"}, Languages: []string{"Go"}}},
+		// Phrases that lose a word when they are taken apart (R-333).
+		{"user interface library for Python", Need{Kind: Find, Terms: []string{"user-interface"}, Form: "library", Languages: []string{"Python"}}},
+		{"search engine for documents", Need{Kind: Find, Terms: []string{"search-engine", "documents"}}},
+		{"full text search for Postgres", Need{Kind: Find, Terms: []string{"full-text-search", "postgres"}}},
+		{"full-text search", Need{Kind: Find, Terms: []string{"full-text-search"}}},
+		{"error handling library for Go", Need{Kind: Find, Terms: []string{"error-handling"}, Form: "library", Languages: []string{"Go"}}},
+		{"package managers for C++", Need{Kind: Find, Terms: []string{"package-manager"}, Languages: []string{"C++"}}},
+		{"template engine for Rust", Need{Kind: Find, Terms: []string{"template-engine"}, Languages: []string{"Rust"}}},
+		{"help desk software", Need{Kind: Find, Terms: []string{"help-desk"}, Form: "app"}},
+		// The same words, where they are only glue, or the other word is enough.
+		{"user authentication for Express", Need{Kind: Find, Terms: []string{"authentication", "express"}}},
+		{"search for a photo gallery users can manage", Need{Kind: Find, Terms: []string{"photo", "gallery"}}},
+		{"a package for reading csv files", Need{Kind: Find, Terms: []string{"csv", "files"}, Form: "library"}},
 		{"popular Rust projects", Need{Kind: Find, Languages: []string{"Rust"}, Wishes: []string{"popular"}}},
 		// Words that are also languages, and are not here.
 		{"tools to go through log files", Need{Kind: Find, Terms: []string{"log", "files"}}},
