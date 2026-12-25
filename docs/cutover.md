@@ -1,6 +1,6 @@
 # Cutover runbook: switching the website to the Go backend
 
-**SCOUT-ON-001 (2026-12-25):** Scout on the search page is on in the code and needs no setting; `ai-scout` still switches on Scout in the chat. See [Switching Scout on](#switching-scout-on).
+**SCOUT-ON-001 and -002 (2026-12-25):** Scout on the search page and in the chat is on in the code and needs no setting. See [Switching Scout on](#switching-scout-on).
 
 **Current boundary inventory (P7-10a, 2026-11-03):** [Next.js, Go and managed-service responsibilities](migration-boundaries.md). It supersedes earlier dated switch/fallback descriptions below. P7-07 and the AI part of P7-09 remain gated by R-038/R-213; Phase 7 stays open. Removing a retired route name cannot restore a deleted handler: rollback requires reverting the relevant commit and redeploying.
 
@@ -178,7 +178,7 @@ From least risk to most. Within a step, the names can go together.
 
 ## Switching Scout on
 
-Scout (SCOUT-001) has no Next.js version, so without it the search page shows exact matches only, and the chat answers as plain chat. Since SCOUT-ON-001 the search page has it without a setting; the chat has it once `ai-scout` is named. Step 1 was checked on 2026-12-25: the token is set, and lines arrive one after another, 4 to 6 seconds for a list.
+Scout (SCOUT-001) has no Next.js version, so without it the search page shows exact matches only, and the chat answers as plain chat. Since SCOUT-ON-001 and -002 both have it without a setting. Step 1 was checked on 2026-12-25: the token is set, and lines arrive one after another, 4 to 6 seconds for a list.
 
 1. Deploy the Go service with this code. `GITHUB_PUBLIC_READ_TOKEN` must be set on it. Check, on the Go service itself:
 
@@ -188,10 +188,10 @@ Scout (SCOUT-001) has no Next.js version, so without it the search page shows ex
 
    Lines of JSON should appear **one after another**, not all at the end. If they come together, the pages still work but show no progress; streaming through Vercel's Go runtime was not tested before this was written. A 503 means the token is missing.
 2. Deploy the website with SCOUT-ON-001 (`search-scout` in `SEFGH_GO_ROUTES` no longer does anything). **Check**, signed out: on `/search`, click "a game engine built with C++ and Lua". Scout's list appears above the exact matches within about ten seconds. Then search for `react`: only the exact matches show.
-3. Add `ai-scout` and redeploy. **Check**, signed in: ask the chat for "self-hosted photo backup", then "only Go projects", then "compare the first two". Every repository opens, and its facts match GitHub.
+3. Deploy the website with SCOUT-ON-002 (`ai-scout` no longer does anything either). **Check**, signed in: ask the chat for "self-hosted photo backup", then "only Go projects", then "compare the first two". Every repository opens, and its facts match GitHub.
 4. Optional: set `SEFGH_AI_LADDER` on the Go service. Without any model that answers, Scout writes its own short text from GitHub's facts.
 
-**Rolling back:** for the chat, remove the name and redeploy the website. For the search page, empty `scoutGoRoutes` in `next.config.mjs` and deploy, or put the deployment before it back in Vercel. Nothing is stored that the old chat cannot read. While a name is off, a page asks its route once in ten minutes and gets a 404; that is expected.
+**Rolling back:** take the route out of `scoutGoRoutes` in `next.config.mjs` and deploy, or put the deployment before it back in Vercel. Nothing is stored that the old chat cannot read. While a name is off, a page asks its route once in ten minutes and gets a 404; that is expected.
 
 **Cost:** GitHub points only, one for each request and about 33 for a search, of the token's 5,000 an hour. The search page stops asking when fewer than 1,500 are left, and shows exact matches until the hour is over. AI models are asked by the chat only.
 

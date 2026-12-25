@@ -8,7 +8,7 @@ import { PROXY_AREAS } from '../../src/lib/go-areas.mjs';
 // avatar upload and the browser's data areas are unconditional since P7-02
 // to P7-08b, with their own tests.
 // These assertions keep checking the remaining switches independently.
-const fixedPaths = ['/api/github/search', '/api/github/languages', '/api/github/trending', '/api/github/trending-developers', '/api/github/repo', '/api/github/repo/:owner/:repo', '/api/github/contents/:owner/:repo', '/api/share/:token', '/api/share/:token/fork', '/api/conversations/:id/share', '/api/activity', '/api/repo/starred', '/api/repo/starred/count', '/api/repo/collect', '/api/repo/vote', '/api/repo/rating', '/api/repo/comments/vote', '/api/repo/comments', '/api/repo/videos', '/api/upload-avatar', '/api/search-history', '/api/search-history/:path*', '/api/onboarding', '/api/trending/topics', '/api/search/scout', ...Object.keys(PROXY_AREAS).map((area) => `/api/data/${area}/:path*`)];
+const fixedPaths = ['/api/github/search', '/api/github/languages', '/api/github/trending', '/api/github/trending-developers', '/api/github/repo', '/api/github/repo/:owner/:repo', '/api/github/contents/:owner/:repo', '/api/share/:token', '/api/share/:token/fork', '/api/conversations/:id/share', '/api/activity', '/api/repo/starred', '/api/repo/starred/count', '/api/repo/collect', '/api/repo/vote', '/api/repo/rating', '/api/repo/comments/vote', '/api/repo/comments', '/api/repo/videos', '/api/upload-avatar', '/api/search-history', '/api/search-history/:path*', '/api/onboarding', '/api/trending/topics', '/api/search/scout', '/api/ai/scout', ...Object.keys(PROXY_AREAS).map((area) => `/api/data/${area}/:path*`)];
 async function switchedRewrites() {
   const rewrites = await config.rewrites();
   return { beforeFiles: rewrites.beforeFiles.filter(route => !fixedPaths.includes(route.source)) };
@@ -58,7 +58,6 @@ test('AI routing stays opt-in, exact, and independently reversible', async () =>
       'ai-suggestions': '/api/ai/suggestions',
       'ai-enhance-query': '/api/ai/enhance-query',
       'ai-chat': '/api/ai/chat',
-      'ai-scout': '/api/ai/scout',
     };
     for (const [name, path] of Object.entries(routes)) {
       process.env.SEFGH_GO_ROUTES = ` unknown, ${name}, ${name} `;
@@ -76,17 +75,17 @@ test('AI routing stays opt-in, exact, and independently reversible', async () =>
   }
 });
 
-// SCOUT-ON-001: on by default, so that no hosting setting is needed. Naming it,
-// as cutover.md once said, must not forward it twice.
-test("Scout's search is always forwarded, once, and its chat is not", async () => {
+// SCOUT-ON-001 and -002: on by default, so that no hosting setting is needed.
+// Naming them, as cutover.md once said, must not forward them twice.
+test("Scout's search and chat are always forwarded, once", async () => {
   const names = ['SEFGH_GO_API_URL', 'SEFGH_GO_ROUTES'];
   const old = Object.fromEntries(names.map((name) => [name, process.env[name]]));
   try {
-    for (const setting of ['', 'ai-chat', 'search-scout']) {
+    for (const setting of ['', 'ai-chat', 'search-scout,ai-scout']) {
       process.env.SEFGH_GO_ROUTES = setting;
       process.env.SEFGH_GO_API_URL = 'http://127.0.0.1:8787';
       const scout = (await config.rewrites()).beforeFiles.filter((route) => route.source.includes('scout'));
-      assert.deepEqual(scout, [{ source: '/api/search/scout', destination: 'http://127.0.0.1:8787/api/search/scout' }], setting);
+      assert.deepEqual(scout, ['/api/search/scout', '/api/ai/scout'].map((path) => ({ source: path, destination: `http://127.0.0.1:8787${path}` })), setting);
       process.env.SEFGH_GO_API_URL = '';
       assert.deepEqual((await config.rewrites()).beforeFiles, [], 'nowhere to send it');
     }
