@@ -36,6 +36,23 @@ var filler = words(`
 	manipulating manipulation perform performs performed associated related regarding type types kinds set sets
 	directly together across between per efficiently easily etc.`)
 
+// phrases are ideas of two or three words of which one is thrown away when it
+// stands alone: "user" and "search" are filler, "package" and "template" name a
+// kind of software. Kept apart, "a template engine" found game engines and
+// "help desk" found desks (R-333). They are joined with a hyphen, as topics
+// are, and then count as one word. Written in the singular. A phrase whose
+// other word says enough, "user authentication", is better left apart.
+var phrases = func() map[string]bool {
+	set := map[string]bool{}
+	for _, phrase := range strings.Split(`user interface, user management,
+		search engine, full text search, full-text search, semantic search, vector search, code search, file search, image search, web search, site search,
+		error handling, help desk, type checker, type checking, type system,
+		package manager, package management, plugin manager, plugin system, template engine, operating system, app store`, ",") {
+		set[strings.Join(strings.Fields(phrase), " ")] = true
+	}
+	return set
+}()
+
 // weak are verbs a request often uses only as glue ("a tool to run ...").
 // They become subject words when nothing better is left: "generate code".
 var weak = words(`
@@ -132,7 +149,10 @@ var aliases = map[string][]string{
 	"config": {"configuration"}, "configuration": {"config"}, "db": {"database"}, "k8s": {"kubernetes"},
 	"kubernetes": {"k8s"}, "postgres": {"postgresql"}, "postgresql": {"postgres"}, "machine learning": {"machine-learning", "ml"},
 	"ml": {"machine-learning"}, "ai": {"artificial-intelligence", "llm"}, "e-mail": {"email"}, "mail": {"email"},
-	"user interface": {"ui"}, "gui": {"desktop-app"}, "i18n": {"internationalization"}, "internationalization": {"i18n"},
+	"user-interface": {"ui"}, "search-engine": {"fulltext-search", "full-text-search"}, "full-text-search": {"fulltext-search", "search-engine"},
+	"semantic-search": {"vector-search"}, "vector-search": {"semantic-search"}, "error-handling": {"errors"}, "help-desk": {"helpdesk", "ticketing"},
+	"package-manager": {"package-management"}, "package-management": {"package-manager"}, "type-checker": {"type-checking", "typechecker"},
+	"type-checking": {"type-checker"}, "template-engine": {"templating", "template-language"}, "gui": {"desktop-app"}, "i18n": {"internationalization"}, "internationalization": {"i18n"},
 	"localization": {"i18n", "l10n"}, "error": {"errors", "error-handling"}, "test": {"testing"}, "tests": {"testing"},
 	"docs": {"documentation"}, "continuous integration": {"ci", "ci-cd"}, "ci": {"continuous-integration", "ci-cd"},
 	"natural language": {"nlp"}, "computer vision": {"computer-vision"}, "job": {"job-queue", "task-queue"},

@@ -129,7 +129,7 @@ Real weak spots, most useful first. Each was seen, not guessed.
 | What | Where | What happens now |
 |---|---|---|
 | It cannot tell when it is wrong | `weakBelow` in `scout.go` | "Nothing fits well" never appeared in the benchmark, even for wrong answers |
-| Two-word ideas lose a word | `filler` and `nouns` in `words.go` | "user interface" becomes "interface", because "user" is thrown away first; "package and dependency management" becomes "dependency management" |
+| Two-word ideas lose a word | `filler`, `nouns` and `phrases` in `words.go` | Better since BUG-R333: the common ones ("user interface", "search engine", "help desk") are kept whole. "Package and dependency management" still becomes "dependency management" |
 | Only English | `Understand` in `need.go` | "gestor de contraseñas para servidor" is searched word by word, "de" and "para" included |
 | How much fame counts | `quality` in `rank.go` | Stars are half. More weight on recent work would favour smaller, active projects |
 | It misses what projects do not say | `Plan` in `scoutMux`, `backend/cmd/api/main.go` | The search page uses no AI, so "library for building RESTful APIs" does not find FastAPI. Giving `finder`'s engine the same `Plan` as the chat's would help, and spend AI allowance on visitors |
