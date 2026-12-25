@@ -47,8 +47,13 @@ const avatarGoRoutes = ["/api/upload-avatar"];
 // P7-08a search history and onboarding: their browser modules
 // (src/lib/supabase/) ask only Go, so the rewrite no longer has a switch.
 const browserDataGoRoutes = ["/api/search-history", "/api/search-history/:path*", "/api/onboarding"];
-// P7-09a topics is fixed; only AI routes and Scout retain route-name opt-ins.
+// P7-09a topics is fixed; only AI routes and Scout's chat retain route-name
+// opt-ins.
 const topicsGoRoutes = ["/api/trending/topics"];
+// SCOUT-ON-001: Scout on the search page, for visitors too. It asks no AI
+// model, and exact matches show whether it answers or not. To switch it off
+// again, empty this list and deploy.
+const scoutGoRoutes = ["/api/search/scout"];
 const goBackendRoutes = {
   "ai-suggestions": "/api/ai/suggestions",
   "ai-enhance-query": "/api/ai/enhance-query",
@@ -59,9 +64,6 @@ const goBackendRoutes = {
   // implementation. Until it is named here the page asks ai-chat instead
   // (src/lib/ai/scout-request.js).
   "ai-scout": "/api/ai/scout",
-  // SCOUT-001 on the search page, for visitors too. It asks no AI model.
-  // Until it is named here the page shows GitHub's exact matches only.
-  "search-scout": "/api/search/scout",
 };
 
 // P7-08b the Go data proxy's areas (DATA-PROXY-001), from
@@ -83,7 +85,7 @@ function goBackendRewrites() {
     ? ['/api/v1/keys', '/api/v1/keys/:selector', '/api/v1/search']
       .map((path) => ({ source: path, destination: `${origin}${path}` }))
     : [];
-  return [...[...publicGoRoutes, ...shareGoRoutes, ...userReadGoRoutes, ...interactionGoRoutes, ...avatarGoRoutes, ...browserDataGoRoutes, ...dataProxyGoRoutes, ...topicsGoRoutes].map(path => ({ source: path, destination: `${origin}${path}` })), ...routes, ...keys];
+  return [...[...publicGoRoutes, ...shareGoRoutes, ...userReadGoRoutes, ...interactionGoRoutes, ...avatarGoRoutes, ...browserDataGoRoutes, ...dataProxyGoRoutes, ...topicsGoRoutes, ...scoutGoRoutes].map(path => ({ source: path, destination: `${origin}${path}` })), ...routes, ...keys];
 }
 
 /** @type {import('next').NextConfig} */
