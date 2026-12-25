@@ -21,17 +21,11 @@ import (
 func TestContractsOverHTTP(t *testing.T) {
 	for _, tc := range loadFixtures(t) {
 		t.Run(tc.ID, func(t *testing.T) {
-			var calls atomic.Int32
+			calls := expectCalls(tc)
 			address, closeUpstream := rawUpstream(t, func(target string, header http.Header) (*http.Response, error) {
-				i := int(calls.Add(1)) - 1
-				if i >= len(tc.Calls) {
-					t.Error("unexpected upstream call")
+				want, optional, ok := calls.next(t, defaultBaseURL+target)
+				if !ok || optional {
 					return nil, io.EOF
-				}
-				want := tc.Calls[i]
-				wantTarget := strings.TrimPrefix(want.URL, defaultBaseURL)
-				if target != wantTarget {
-					t.Errorf("wire target %q want %q", target, wantTarget)
 				}
 				for k, v := range want.Headers {
 					if header.Get(k) != v {
@@ -91,9 +85,7 @@ func TestContractsOverHTTP(t *testing.T) {
 			if res.Header.Get("Retry-After") != tc.Expect.RetryAfter {
 				t.Errorf("Retry-After %q want %q", res.Header.Get("Retry-After"), tc.Expect.RetryAfter)
 			}
-			if int(calls.Load()) != len(tc.Calls) {
-				t.Errorf("calls %d want %d", calls.Load(), len(tc.Calls))
-			}
+			calls.done(t)
 		})
 	}
 }

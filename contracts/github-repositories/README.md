@@ -53,7 +53,7 @@ inside `backend/`. No test calls live GitHub or uses real credentials.
 | Route | Fixture route | Behavior |
 |---|---|---|
 | `GET /api/github/repo?owner=...&name=...` | `summary` | Selects 20 fields; omits missing fields; keeps explicit nulls; the caller's verified GitHub token, if any; `next.revalidate: 3600` |
-| `GET /api/github/repo/:owner/:repo` | `detail` | Fetches repo, its languages URL, then README; full repository JSON; the caller's verified GitHub token, if any; languages HTTP failures become `{}`, README failures become null |
+| `GET /api/github/repo/:owner/:repo` | `detail` | Fetches repo, then its languages URL and README together (Go, R-295); full repository JSON; the caller's verified GitHub token, if any; languages HTTP failures become `{}`, README failures become null |
 | `GET /api/github/contents/:owner/:repo?path=...` | `contents` | Passes through contents JSON; checks and percent-encodes the path; the caller's verified GitHub token, if any |
 
 Detail and contents return rate-limit header strings or null. All three set
@@ -92,6 +92,10 @@ therefore contain `#`, `?`, `%` or a space and still reach that file. The text
   implementation and no fragment. The Node runner checks every value against
   `new URL(url)` independently. Go must send that URL on the wire, including
   literal `|`/`^` and adjacent percent-encoded slashes in filenames.
+  On `detail`, Go asks for the languages and the README together (BUG-R295), so
+  those two may arrive in either order. When the languages fail, Go may already
+  have asked for the README; it cancels that request, and the Go runner allows
+  it although it is not listed. The replies are unchanged, so is the version.
 - `headers`: exact application request headers, excluding transport-added ones.
   `next` pins Next's fetch options, not an HTTP response header.
 - `raw_body_base64`: a stub reply given as base64, for bytes that are not valid
