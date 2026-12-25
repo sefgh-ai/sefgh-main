@@ -106,8 +106,24 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released BUG-R333 (2026-12-25) on branch `claude/scout-small-fixes` (base `7a92ba4`).
+- **Active writer:** none. Claude Code released the R-332 record (2026-12-25) on branch `claude/bug-r332-scout-no-model`, brought up to date with `main` at `3d1ec09` or later.
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: R-332 recorded, Scout often answers without its AI model (Claude Code, 2026-12-25)
+
+**Recorded only; nothing was fixed.** The owner said to leave it but mark it as an important bug. Owner Claude Code; no reviewer. Branch `claude/bug-r332-scout-no-model`, base `7a92ba4`, resulting commit: the commit that adds this record.
+
+What the owner's screenshots of the live chat showed on 2026-12-25, after PR #52 was deployed:
+
+- SCOUT-WORDS-001 works: the first answer reads naturally, with a clear pick and no "limit:" labels.
+- The follow-ups are understood: "only Go projects" listed Go projects, and "compare the first two" compared the right two (SCOUT-ON-002).
+- Both follow-ups were answered without the AI model. That is R-332, High. Its cause is not established.
+
+Changed: `docs/bug-register.md` (R-332 added, open); this file. Checks: `git diff --check`; `npm run handoff` before the push. No code changed.
+
+Merged with `main` after BUG-R333 (PR #53); both records are kept. The chat title fix (R-215, branch `claude/bug-r215-chat-titles`) is held by the owner until the cause of R-332 is known.
+
+Next step for R-332: send the three questions of `docs/cutover.md`, "Switching Scout on", step 3, in a new chat, then read the `scout_model` and `scout_guard` lines in the logs of `sefgh-api`. Do not change the code before the cause is known.
 
 ## Handoff: BUG-R333 Scout keeps phrases whole, R-333 (Claude Code, 2026-12-25)
 
