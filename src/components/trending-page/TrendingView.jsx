@@ -346,7 +346,10 @@ export default function TrendingView({ fontClassName = "" }) {
   const [tab, setTab] = useState("repositories");
   const [spoken, setSpoken] = useState("english");
   const [language, setLanguage] = useState("any");
-  const [period, setPeriod] = useState("daily");
+  // Each tab keeps its own period. Hardly any developer has 100 followers a day
+  // or a week after joining GitHub, so that tab opens on the month (R-331).
+  const [periods, setPeriods] = useState({ repositories: "daily", developers: "monthly" });
+  const period = periods[tab];
   const [sortBy, setSortBy] = useState("stars");
   const languages = useProgrammingLanguages();
 
@@ -371,7 +374,7 @@ export default function TrendingView({ fontClassName = "" }) {
                 { value: "developers", label: "Developers" },
               ]}
             />
-            <Segmented label="Period" value={period} onChange={setPeriod} options={PERIODS} />
+            <Segmented label="Period" value={period} onChange={(next) => setPeriods((prev) => ({ ...prev, [tab]: next }))} options={PERIODS} />
             {tab === "repositories" && (
               <>
                 <Chip label="Language" value={language} onChange={setLanguage} options={languages.map((l) => ({ value: l, label: cap(l) }))} />

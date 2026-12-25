@@ -60,3 +60,11 @@ test('no page reads trending_repos or says the data is older than three days (R-
     assert.ok(!source.includes('older than 3 days'), file);
   }
 });
+
+test('each tab keeps its own period, and developers open on the month (R-331)', async () => {
+  const view = await readFile(new URL('../../src/components/trending-page/TrendingView.jsx', import.meta.url), 'utf8');
+  assert.match(view, /useState\(\{ repositories: "daily", developers: "monthly" \}\)/);
+  assert.match(view, /const period = periods\[tab\];/);
+  assert.match(view, /setPeriods\(\(prev\) => \(\{ \.\.\.prev, \[tab\]: next \}\)\)/);
+  assert.match(view, /useTrendingData\(tab, language, spoken, period\)/);
+});
