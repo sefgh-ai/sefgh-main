@@ -117,7 +117,7 @@ What: plain chat answers were stored with the model `unreported`. Go now names t
 
 Seen on the live site on 2026-12-25, signed out: `/api/ai/chat` is answered by Go; `/api/ai/scout` answers 404, so Scout is not switched on and every live chat answer comes from plain chat. Switching it on is the owner's step (`docs/cutover.md`, "Switching Scout on").
 
-Changed: `backend/internal/aichat/{handler,handler_test,contract_test}.go`; `backend/internal/aiprovider/provider.go`; `contracts/ai-chat/` (version 6, no case added); `src/hooks/chat/useChatMessages.js`; `scripts/contracts/{ai-chat,scout-send}.test.mjs`; `docs/bug-register.md` (R-298 fixed); this file. 2 tests added.
+Changed: `backend/internal/aichat/{handler,handler_test,contract_test}.go`; `backend/internal/aiprovider/provider.go`; `contracts/ai-chat/` (version 6, no case added); `src/hooks/chat/useChatMessages.js`; `scripts/contracts/{ai-chat,scout-send,chat-facts}.test.mjs`; `docs/bug-register.md` (R-298 fixed); this file. 2 tests added.
 
 Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; the forwarding probe and the trending browser probe passed on a production build. 8 safeguards broken on purpose were each caught. Not run: a signed-in chat, a real AI answer, a browser.
 

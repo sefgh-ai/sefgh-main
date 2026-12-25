@@ -146,5 +146,5 @@ test('an answer without a list stays as it is, and the raw list never shows', as
   assert.deepEqual(asked, []);
   const page = readFileSync(new URL('../../src/components/chat-page/ChatMessages.jsx', import.meta.url), 'utf8');
   assert.match(page, /: \{ repos: \[\], text: removeRepoBlocks\(content\) \};/, 'nor while GitHub is being asked');
-  assert.match(readFileSync(new URL('../../src/hooks/chat/useChatMessages.js', import.meta.url), 'utf8'), /const checked = await withCheckedRepos\(assistantResponse\(await aiResponse\.json\(\)\)\);\s*return \{ content: assistantResponse\(\{ response: checked \}\)/);
+  assert.match(readFileSync(new URL('../../src/hooks/chat/useChatMessages.js', import.meta.url), 'utf8'), /const checked = await withCheckedRepos\(assistantResponse\(reply\)\);\s*return \{ content: assistantResponse\(\{ response: checked \}\)/);
 });
