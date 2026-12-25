@@ -141,7 +141,8 @@ try {
       await s.evaluate(`window.__trendProbe.developerFail = false; window.__trendProbe.calls = []; document.querySelector('button[aria-label="Refresh trending"]').click()`);
       await s.waitFor(`window.__trendProbe.calls.length > 0 && !document.querySelector('button[aria-label="Refresh trending"]').disabled`);
       await s.waitFor(`document.body.textContent.includes('Fixture Developer') && document.body.textContent.includes('No repositories')`);
-      assert.deepEqual(await s.evaluate('window.__trendProbe.calls'), ['/api/github/trending-developers?since=daily']);
+      // R-331: the developers tab opens on the month, not on the repositories' period.
+      assert.deepEqual(await s.evaluate('window.__trendProbe.calls'), ['/api/github/trending-developers?since=monthly']);
       assert.equal(await s.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), false, 'horizontal overflow');
       assert.deepEqual(s.exceptions, [], 'uncaught browser exception');
       results.push({ view: view.name, checks: ['separate labeled highlights', 'invalid/sparse rows and date', 'latest filter wins', 'honest refresh', 'scope change invalidates pending refresh and spinner', 'active-tab-only refresh', 'no overflow or uncaught exceptions'] });

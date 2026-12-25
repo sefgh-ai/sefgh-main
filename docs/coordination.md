@@ -115,9 +115,13 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 
 What: the Developers tab opened on "Today", which is nearly always empty. Each tab on Trending now keeps its own period: Developers opens on "This month", Repositories on "Today" as before. The other periods can still be chosen, and what a period lists is unchanged.
 
-Changed: `src/components/trending-page/TrendingView.jsx`; `scripts/contracts/trending-page.test.mjs` (1 test added, which reads the source); `docs/bug-register.md` (R-331 fixed); this file.
+Changed: `src/components/trending-page/TrendingView.jsx`; `scripts/contracts/trending-page.test.mjs` (1 test added, which reads the source); `scripts/trending-browser-probe.mjs` (follow-up); `docs/bug-register.md` (R-331 fixed); this file.
 
 Checks: `npm run lint`, `npm run test:contracts` and the Go checks passed; `npm run build` passed with placeholder Supabase settings. 3 safeguards broken on purpose were each caught. In Chromium on the production build, at 1280 and 390 px, with the live lists of 2026-12-25 as stand-in answers: Developers opens on "This month" with its list, each tab keeps its choice, each switch sends one request, no page errors. Not run: a deployment, a real phone.
+
+Follow-up: CI's `verify` failed on `d9141c6`, because `trending-browser-probe.mjs` still expected the developers tab to ask for `since=daily`. It now expects `since=monthly`. The agent had not run that probe before pushing; afterwards it, the forwarding probe and both playground probes passed here on a production build. `npm run handoff` does not run the browser probes: run them after changing a page they cover.
+
+BUG-R300 on the live site after PR #47: monthly 2.1 s for the first request, then 0.3 and 0.2 s with `x-vercel-cache: HIT`.
 
 Remaining: nothing for R-331. Website only.
 
