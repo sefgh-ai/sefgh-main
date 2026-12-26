@@ -106,8 +106,36 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released SCOUT-WEAK-001 (2026-12-25) on branch `claude/scout-nothing-fits` (base `0e3b478`).
+- **Active writer:** none. Claude Code paused BUG-R334 (2026-12-26) on branch `claude/recursing-lamarr-6152a1` (base `e4c7d9f`), waiting for the owner's choice.
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Paused checkpoint: BUG-R334 old project names open "not found" (Claude Code, 2026-12-26)
+
+Status: **paused / incomplete: waiting for the owner's choice.** Nothing is fixed; no code, contract or test was changed. Owner Claude Code; no reviewer. Branch `claude/recursing-lamarr-6152a1`, base `e4c7d9f`, resulting commit: the commit that adds this record.
+
+Objective: a project that was renamed or moved on GitHub opens under its old name (R-334). The rule that stops it was agreed on purpose, so changing it needs the owner's yes.
+
+Confirmed on 2026-12-26 with read-only requests:
+
+- Three old names answer 404 on the live site and their new names 200; a made-up name answers 404.
+- GitHub answers an old name with 301 to `https://api.github.com/repositories/<id>`. That address gives the new `full_name` and `private: false`.
+- The other lookup, `backend/internal/githubrepos`, gives the new name because its signed-out client keeps Go's default: up to 10 redirects, to any host. For a caller with a GitHub token it refuses redirects.
+- The public read token is added by `publictoken.Transport` to each request on its own, and only for the GitHub API origin. It cannot travel with a redirect to another host.
+
+Design for option 1, if the owner says yes (not started):
+
+1. `Lookup` follows a redirect only to the scheme and host it asked, without user info, at most 2 hops, inside the present 10 seconds. The last reply must still be one JSON object with `private: false`. Everything else stays as it is: missing, or busy for a limit or a 5xx.
+2. `fetchRepoForPage` gets a result for a moved project: the reply's `full_name`, when it passes the name rules and differs from the asked name by more than capitals. `page.js` then sends the visitor there with a temporary redirect, because GitHub lets a new project take an old name.
+3. `Read` follows the same rule, so Starred shows the details again. A row keeps its stored name.
+4. One commit: `contracts/public-repository-reads` (version 3) and `contracts/repo-starred` with their READMEs, Go, the website, the tests, `backend/README.md` and `docs/backend-map.md`. `fetchRepoFromGitHub` in `src/lib/repo/repoData.js` has only test callers, but it runs the same cases, so it changes or goes in that commit. `TestGitHubRedirectsAreNotFollowed` in `backend/internal/starred` pins the old rule.
+
+Not covered by option 1: votes, ratings, comments and saves stored under an old name before the move stay there and are not shown, as today. R-335 (other capitals open a separate page) was found on the way and is recorded only.
+
+Checks: the requests above; `git diff --check`. Not run: lint, build, the Go and contract tests (no code changed). Starred was not tried with a signed-in account.
+
+Changed: `docs/bug-register.md` (R-334, R-335 added, open); this file. Writer released: yes. No process is running.
+
+Next step: on the owner's yes, take the flag, write the new contract cases first, then change `Lookup`.
 
 ## Handoff: SCOUT-WEAK-001 Scout says when nothing fits (Claude Code, 2026-12-25)
 
