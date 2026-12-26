@@ -106,8 +106,26 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released the R-332 record (2026-12-25) on branch `claude/bug-r332-scout-no-model`, brought up to date with `main` at `3d1ec09` or later.
+- **Active writer:** none. Claude Code released SCOUT-WEAK-001 (2026-12-25) on branch `claude/scout-nothing-fits` (base `0e3b478`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: SCOUT-WEAK-001 Scout says when nothing fits (Claude Code, 2026-12-25)
+
+**Implementation complete; committed, not merged or deployed.** The owner said "start Scout admitting when nothing fits". Owner Claude Code; no reviewer. Branch `claude/scout-nothing-fits`, base `0e3b478`, resulting commit: the commit that adds this record.
+
+What: Scout showed eight repositories as "closest" even for a "quantum teapot simulator". An answer now counts as weak when none of the first three repositories shows more than half of the words asked for; a word that is only in the README counts half. The search page then uses its existing heading "Nothing fits well. These come closest". The chat begins with a sentence the server writes, naming the words that none of the repositories mentions, and tells the model not to praise them.
+
+Measured on answers of the live site, 74 requests in three sets: 30 of 34 needs that nothing should meet are called weak (before: 0), and 0 of 40 real ones. The rule was changed once after the second set, and the third set was made after that. The requests, the results and how far to trust them are in `docs/research/scout-2026/nothing-fits.md`. **It does not notice a wrong answer that uses the right words:** for 10 real needs none of the expected projects was shown, and none was called weak.
+
+Not covered: an "alternative to X" keeps the old rule. In the chat a repository that a model's suggested words led to is not doubted; that was not measured.
+
+Changed: `backend/internal/scout/{scout,plain,answer}.go`, `scout_test.go` (1 test added, 1 changed); `contracts/scout/` (3 cases added, the 41 others identical); `docs/research/scout-2026/` (new `nothing-fits.md`; report and summary); this file.
+
+Checks: the Go checks, `npm run lint` and `npm run test:contracts` passed. 10 safeguards broken on purpose were each caught. `npm run build` was not run: no website code changed. Not run: the new code on real GitHub, a real model.
+
+Remaining: after deployment, ask the live site a few requests of each kind.
+
+Next bounded task: R-332, with the logs of `sefgh-api`.
 
 ## Handoff: R-332 recorded, Scout often answers without its AI model (Claude Code, 2026-12-25)
 

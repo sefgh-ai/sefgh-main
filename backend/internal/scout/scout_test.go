@@ -329,7 +329,10 @@ func TestAWeakAnswerSaysSo(t *testing.T) {
 	if !result.Weak {
 		t.Fatalf("not weak: %v", names(result))
 	}
-	if text := plainAnswer(result); !strings.HasPrefix(text, "Nothing I found covers most") {
+	if note := weakNote(result); !strings.HasPrefix(note, "I found nothing that covers most") || !strings.Contains(note, "none of them mentions quantum") {
+		t.Fatalf("note: %s", note)
+	}
+	if text := plainAnswer(result); strings.Contains(text, "fits best") {
 		t.Fatalf("text: %s", text)
 	}
 	if text := plainAnswer(find(t, engine(&fakeGitHub{}), "photo backup in Rust")); !strings.Contains(text, "found nothing that fits") || !strings.Contains(text, "written in Rust") {
@@ -494,5 +497,51 @@ func TestAPhraseIsOneIdea(t *testing.T) {
 		if !slices.Equal(first, want) {
 			t.Errorf("%q: first two %v of %v, want %v", text, first, got, want)
 		}
+	}
+}
+
+// SCOUT-WEAK-001: words tell when nothing of the kind exists.
+func TestWeakIsJudgedByTheWordsShown(t *testing.T) {
+	found := func(fit, peer float64, where ...string) Found {
+		f := Found{Fit: fit, Peer: peer}
+		for i, w := range where {
+			if w != "" {
+				f.Matched = append(f.Matched, Match{Term: []string{"a", "b", "c", "d"}[i], Where: w})
+			}
+		}
+		return f
+	}
+	four := Need{Terms: []string{"a", "b", "c", "d"}}
+	for _, test := range []struct {
+		name   string
+		result Result
+		want   bool
+	}{
+		{"nothing found", Result{Need: four}, true},
+		{"half of the words", Result{Need: four, Repos: []Found{found(0.9, 0, "topic", "name")}}, true},
+		{"one more than half", Result{Need: four, Repos: []Found{found(0.9, 0, "topic", "name", "description")}}, false},
+		{"features in the README", Result{Need: four, Repos: []Found{found(0.9, 0, "topic", "name", "README", "README")}}, false},
+		{"everything in the README only", Result{Need: four, Repos: []Found{found(0.9, 0, "README", "README", "README", "README")}}, true},
+		{"different halves do not add up", Result{Need: four, Repos: []Found{found(0.9, 0, "topic", "name"), found(0.9, 0, "", "", "topic", "name")}}, true},
+		{"the third one fits", Result{Need: four, Repos: []Found{found(0.9, 0), found(0.9, 0), found(0.9, 0, "topic", "name", "topic")}}, false},
+		{"only the fourth fits", Result{Need: four, Repos: []Found{found(0.9, 0), found(0.9, 0), found(0.9, 0), found(0.9, 0, "topic", "name", "topic")}}, true},
+		{"a low fit", Result{Need: four, Repos: []Found{found(0.1, 0, "topic", "name", "topic", "topic")}}, true},
+		{"a model knew it by other words", Result{Need: four, Planned: true, Repos: []Found{found(0.9, 0.5)}}, false},
+		{"the same without a model", Result{Need: four, Repos: []Found{found(0.9, 0.5)}}, true},
+		{"an alternative", Result{Need: Need{Anchor: "x", Terms: []string{"a"}}, Repos: []Found{found(0.9, 0)}}, false},
+		{"a language alone", Result{Need: Need{Languages: []string{"Rust"}}, Repos: []Found{found(0.9, 0)}}, false},
+	} {
+		if got := isWeak(test.result); got != test.want {
+			t.Errorf("%s: %t, want %t", test.name, got, test.want)
+		}
+	}
+	if weakNote(Result{Need: four, Repos: []Found{found(0.9, 0, "topic", "name", "topic")}}) != "" {
+		t.Error("a good answer was doubted")
+	}
+	asked := func(weak bool) string {
+		return explainMessages(Result{Need: four, Weak: weak, Repos: []Found{{Repo: repo("a/b", "x", 1, "Go")}}})[1].Content
+	}
+	if !strings.Contains(asked(true), "do not call any of them a good fit") || strings.Contains(asked(false), "good fit") {
+		t.Error("the model is told of a weak answer, and only of that")
 	}
 }

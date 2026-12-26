@@ -91,6 +91,43 @@ const weakBelow = 0.35
 // Finalists is how many repositories an answer holds.
 const Finalists = 8
 
+// isWeak reports an answer that should not be presented as one: nothing among
+// the first three repositories fits, or none of them shows more than half of
+// the words asked for. A name, a topic or a description counts whole. A README
+// counts half: it is long enough to mention anything, but it is also where a
+// feature such as "face recognition" is named.
+//
+// The fit alone never told right from wrong (SCOUT-001). The words do when
+// nothing of the kind exists: this caught 30 of 34 needs made up for that and
+// doubted none of 40 real ones (docs/research/scout-2026/nothing-fits.md). It
+// does not notice a wrong answer that uses the right words.
+func isWeak(result Result) bool {
+	first := result.Repos[:min(3, len(result.Repos))]
+	if !slices.ContainsFunc(first, func(f Found) bool { return f.Fit >= weakBelow }) {
+		return true
+	}
+	terms := result.Need.Terms
+	if len(terms) == 0 || result.Need.Anchor != "" {
+		return false // an alternative is judged by the product it stands in for
+	}
+	return !slices.ContainsFunc(first, func(f Found) bool {
+		if result.Planned && f.Peer >= 0.3 {
+			return true // a model knew the subject by other words
+		}
+		shown := 0
+		for _, m := range f.Matched {
+			switch {
+			case !slices.Contains(terms, m.Term):
+			case m.Where == "README":
+				shown++
+			default:
+				shown += 2
+			}
+		}
+		return shown > len(terms)
+	})
+}
+
 // Find answers a Find or Alternative need. progress may be nil; it is called
 // from one goroutine.
 func (e *Engine) Find(ctx context.Context, need Need, progress func(Step)) (Result, error) {
@@ -198,7 +235,7 @@ func (e *Engine) Find(ctx context.Context, need Need, progress func(Step)) (Resu
 		}
 	}
 	result.Repos = perOwner(ranked, 2, Finalists)
-	result.Weak = len(result.Repos) == 0 || !slices.ContainsFunc(result.Repos[:min(3, len(result.Repos))], func(f Found) bool { return f.Fit >= weakBelow })
+	result.Weak = isWeak(result)
 	for i := range result.Repos {
 		result.Repos[i].Checks = checks(&result.Repos[i].Repo, need, now)
 	}

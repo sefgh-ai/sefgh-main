@@ -122,7 +122,7 @@ nDCG@10 is 1 when every right repository is at the top and 0 when none is found.
 
 ## What is still wrong
 
-- **Scout cannot tell when it is wrong.** The best fit it reports was compared with whether the answer was right, and there was no useful relation. "A lightweight mobile OS in Swift", which probably does not exist, gets eight iPhone apps and libraries, presented as if they fitted.
+- **Scout cannot tell when it is wrong.** (Since SCOUT-WEAK-001, 2026-12-25, it says so when nothing of the kind exists: [nothing-fits.md](nothing-fits.md). A wrong answer that uses the right words still goes unnoticed.) The best fit it reports was compared with whether the answer was right, and there was no useful relation. "A lightweight mobile OS in Swift", which probably does not exist, gets eight iPhone apps and libraries, presented as if they fitted.
 - **It knows only what repositories say about themselves.** FastAPI does not call itself a library "for building RESTful APIs", so without a model Scout does not find it for that sentence. For 60% of the tuning needs the best-known project of the list was not among the eight. This is what a model or an own index would add.
 - **Six seconds is slow** beside the second or so of exact search. The page shows exact matches meanwhile.
 - **Rules read English.** Other languages reach the search as unknown words.

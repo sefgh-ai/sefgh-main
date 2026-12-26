@@ -128,7 +128,7 @@ Real weak spots, most useful first. Each was seen, not guessed.
 
 | What | Where | What happens now |
 |---|---|---|
-| It cannot tell when it is wrong | `weakBelow` in `scout.go` | "Nothing fits well" never appeared in the benchmark, even for wrong answers |
+| It cannot tell when it is wrong | `isWeak` in `scout.go` | Better since SCOUT-WEAK-001: it says that nothing fits when nothing of the kind exists ([nothing-fits.md](nothing-fits.md)). A wrong answer that uses the right words still goes unnoticed |
 | Two-word ideas lose a word | `filler`, `nouns` and `phrases` in `words.go` | Better since BUG-R333: the common ones ("user interface", "search engine", "help desk") are kept whole. "Package and dependency management" still becomes "dependency management" |
 | Only English | `Understand` in `need.go` | "gestor de contraseñas para servidor" is searched word by word, "de" and "para" included |
 | How much fame counts | `quality` in `rank.go` | Stars are half. More weight on recent work would favour smaller, active projects |

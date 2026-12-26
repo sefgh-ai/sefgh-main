@@ -1,11 +1,11 @@
 # Scout contract
 
-**Version 1** (SCOUT-001, 2026-12-24; the `pushed` filter from SCOUT-002): 41 cases, none marked `defect`. Two routes find repositories by what they do, and say how they were found:
+**Version 1** (SCOUT-001, 2026-12-24; the `pushed` filter from SCOUT-002; `nothing-fits` from SCOUT-WEAK-001): 44 cases, none marked `defect`. Two routes find repositories by what they do, and say how they were found:
 
 | Route | For | Who may ask | AI model |
 |---|---|---|---|
-| `POST /api/ai/scout` | the chat (27 cases) | a signed-in user, by bearer token, as `/api/ai/chat` | explains, if one answers |
-| `GET /api/search/scout` | the search page (14 cases) | anyone, as exact search | never |
+| `POST /api/ai/scout` | the chat (29 cases) | a signed-in user, by bearer token, as `/api/ai/chat` | explains, if one answers |
+| `GET /api/search/scout` | the search page (15 cases) | anyone, as exact search | never |
 
 ```text
 node --test scripts/contracts/scout-chat.test.mjs scripts/contracts/scout-search.test.mjs
@@ -44,6 +44,7 @@ The first six fields of a card are the ones chat has always stored, so old pages
 - **A model can only point.** It refers to repositories by number, and the server writes their names. A sentence is dropped when it has a repository that is not in the list, a link, a star, fork or download count, or a number or quotation that is not in the repositories' own texts. If nothing is left, an answer made from the facts takes its place.
 - **The words are a colleague's, not a form's** (SCOUT-WORDS-001). The model is asked for whole sentences, and for a gap only when it is something the person asked for. Tone is an instruction, not a promise: no test runs a model.
 - **Silence is said out loud.** When nothing in a repository's description, topics or README is about the question, the answer says so and no model is asked.
+- **When nothing fits, that comes first** (SCOUT-WEAK-001). If none of the first three repositories shows more than half of the words asked for, `weak` is set and the chat's answer begins by saying so and naming the words none of them mentions. The server writes that, not a model. It notices that nothing of the kind exists; it does not notice a wrong answer that uses the right words. Measured in `../../docs/research/scout-2026/nothing-fits.md`.
 - **An archived repository is never suggested.** No recognised licence is `unknown`, not a failure, and is shown as something to check.
 - **A slow or missing part makes a thinner answer, not an error.** Only GitHub refusing the search altogether ends in `error`.
 

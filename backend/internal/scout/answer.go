@@ -230,7 +230,7 @@ func (a *Answerer) search(ctx context.Context, need Need, note string, emit func
 	if err != nil {
 		return err
 	}
-	if note != "" {
+	if note += weakNote(result); note != "" {
 		emit(Event{Type: "text", Text: note})
 	}
 	text, model := "", ""
@@ -314,6 +314,9 @@ func explainMessages(result Result) []llm.Message {
 	about := slices.Clone(result.Need.Terms)
 	for i, found := range result.Repos[:min(explained, len(result.Repos))] {
 		b.WriteString(describe(i+1, found, about, 900))
+	}
+	if result.Weak {
+		b.WriteString("\nNone of these covers most of the need, and the reader has just been told so. Do not repeat it and do not call any of them a good fit. Say what the closest ones could still be used for.\n")
 	}
 	return []llm.Message{{Role: "system", Content: explainPrompt}, {Role: "user", Content: b.String()}}
 }
