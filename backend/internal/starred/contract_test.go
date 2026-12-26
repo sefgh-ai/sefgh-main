@@ -35,7 +35,8 @@ type githubAnswer struct {
 	Body         json.RawMessage `json:"body"`
 	Raw          *string         `json:"raw"`
 	NetworkError bool            `json:"network_error"`
-	Redirect     bool            `json:"redirect"`
+	Redirect     bool            `json:"redirect"` // to another host
+	MovedTo      string          `json:"moved_to"` // a path on the GitHub API
 }
 
 type githubCall struct {
@@ -76,7 +77,7 @@ func loadContract(t *testing.T) []fixture {
 	if err = json.Unmarshal(raw, &contract); err != nil {
 		t.Fatal(err)
 	}
-	if contract.Version != 1 || len(contract.Cases) == 0 {
+	if contract.Version != 2 || len(contract.Cases) == 0 {
 		t.Fatalf("contract version %d with %d cases", contract.Version, len(contract.Cases))
 	}
 	return contract.Cases
@@ -101,7 +102,7 @@ func (s *standIn) RoundTrip(r *http.Request) (*http.Response, error) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if strings.HasPrefix(r.URL.String(), fixtureGitHubURL+"/repos/") {
+	if strings.HasPrefix(r.URL.String(), fixtureGitHubURL+"/") {
 		header := func(name string) *string {
 			if value := r.Header.Get(name); value != "" {
 				return &value
@@ -117,6 +118,8 @@ func (s *standIn) RoundTrip(r *http.Request) (*http.Response, error) {
 			return nil, errors.New("fetch failed")
 		case reply.Redirect:
 			return answer(301, `{}`, http.Header{"Location": {"https://elsewhere.invalid/repos/x/y"}})
+		case reply.MovedTo != "":
+			return answer(301, `{}`, http.Header{"Location": {fixtureGitHubURL + reply.MovedTo}})
 		case reply.Raw != nil:
 			return answer(200, *reply.Raw, nil)
 		}
@@ -275,8 +278,8 @@ func checkGitHub(t *testing.T, got []githubCall, want []githubCall) {
 		t.Errorf("GitHub requests\n got  %q\n want %q", strip(got), strip(want))
 	}
 	for _, c := range want {
-		if c.Redirect == nil || *c.Redirect != "error" {
-			t.Errorf("the contract expects redirects refused for %s", c.URL)
+		if c.Redirect == nil || *c.Redirect != "same-api" {
+			t.Errorf("the contract keeps redirects on the GitHub API for %s", c.URL)
 		}
 	}
 }

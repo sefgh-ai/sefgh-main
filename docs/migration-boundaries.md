@@ -93,7 +93,7 @@ triggers, grants or all-writer behavior. Keep the existing catalog and acceptanc
 | Legacy keys | Hosted provisioning, accounting/policy and acceptance/cutover gates remain separate. Preserve legacy UI/handler until its approved replacement is ready; no signing/provisioning here. |
 | Avatar / R-095 | Hosted lock, insert and all-writer acceptance remain open. R-209 automatic crash-lock recovery is owner-deferred; accepted manual recovery remains. |
 | Workers and consolidation | Preserve the owner-defined gap; no worker execution, corpus transfer, source teardown or broadened credentials without the respective plan's gates. |
-| Public-repo helper residue | `fetchRepoFromGitHub` remains exported in repoData.js and is exercised by Node tests; current `src/` caller search finds no application use. Its stale starred comment is historical. No helper removal is included in this documentation task. |
+| Public-repo helper residue | `fetchRepoFromGitHub` remains exported in repoData.js and is exercised by Node tests; current `src/` caller search finds no application use. Its stale starred comment is historical. No helper removal is included in this documentation task. It keeps the rule before version 3 of its contract and stops at every redirect (BUG-R334, 2026-12-26). |
 
 For a retired handler, remove neither the Go origin nor a route name as a rollback:
 that cannot reconstruct deleted source. Revert that bounded retirement commit,

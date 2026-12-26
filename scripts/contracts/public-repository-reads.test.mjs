@@ -12,7 +12,12 @@ function mockFetch(t, fn) {
   t.after(() => { globalThis.fetch = original; });
 }
 
+test('the read contract is version 3 (BUG-R334)', () => {
+  assert.equal(contract.contract_version, 3);
+});
 
+// fetchRepoFromGitHub has no caller left in the app (docs/migration-boundaries.md).
+// It keeps the rule before version 3, so it stops at every redirect.
 for (const c of contract.cases) {
   test(`public repository: ${c.id}`, async (t) => {
     const calls = [];
@@ -28,8 +33,8 @@ for (const c of contract.cases) {
       return Response.json(c.body ?? null,{status:c.status ?? 200});
     });
     const actual = await fetchRepoFromGitHub(c.owner,c.repo);
-    assert.deepEqual(actual,c.expect);
-    assert.equal(calls.length,c.calls);
+    assert.deepEqual(actual,c.then ? null : c.expect);
+    assert.equal(calls.length,Math.min(c.calls,1));
     for(const {url,init} of calls) {
       assert.equal(url,`https://api.github.com/repos/${c.owner}/${c.repo}`);
       assert.equal(new Headers(init.headers).has('authorization'),false);
@@ -66,7 +71,8 @@ for (const c of contract.cases) {
       return Response.json(null, { status: c.route.status, headers });
     });
     const want =
-      c.route.status === 200 ? { status: 'ok', repo: c.expect }
+      c.page?.moved_to ? { status: 'moved', fullName: c.page.moved_to }
+      : c.route.status === 200 ? { status: 'ok', repo: c.expect }
       : c.route.status === 503 ? { status: 'busy', retryAfter: Number(c.route.retry_after) }
       : { status: 'missing' };
     assert.deepEqual(await fetchRepoForPage(c.owner, c.repo), want);
@@ -102,6 +108,23 @@ test('the repository page is busy, not missing, when Go fails (R-229)', async (t
   }
 });
 
+test('only another valid name counts as a move (R-334)', async (t) => {
+  switchTo(t, GO, '');
+  let repo;
+  mockFetch(t, async () => Response.json(repo));
+  // The same name, with other capitals too (R-335), or no name to go to: the
+  // page shows the repository where it was asked for.
+  for (const full_name of ['octo/demo', 'Octo/DEMO', null, 7, '', 'octo', '/demo', 'a/b/c', '//evil.example', '/\\evil.example', 'octo/..', 'octo/b?x=y', 'octo/b#c', 'a b/c']) {
+    repo = { private: false, full_name };
+    assert.deepEqual(await fetchRepoForPage('octo', 'demo'), { status: 'ok', repo }, String(full_name));
+  }
+  repo = { private: false, full_name: 'octo/demo.js' };
+  assert.deepEqual(await fetchRepoForPage('octo', 'demo'), { status: 'moved', fullName: 'octo/demo.js' });
+  // Never for a repository that is not public.
+  repo = { private: true, full_name: 'octo/demo.js' };
+  assert.deepEqual(await fetchRepoForPage('octo', 'demo'), { status: 'missing' });
+});
+
 test('without a Go origin the repository is missing, and GitHub is not asked', async (t) => {
   switchTo(t, undefined, undefined);
   let calls = 0;
@@ -116,6 +139,15 @@ test('the page shows the busy state with a retry instead of a 404', async () => 
   assert.match(page, /if \(read\.status !== "ok"\) \{[\s\S]{0,120}notFound\(\);/);
   const busy = await readFile(new URL('../../src/components/repo-page/RepoBusy.jsx', import.meta.url), 'utf8');
   assert.match(busy, /router\.refresh\(\)/);
+});
+
+test('the page sends a moved repository to its current name (R-334)', async () => {
+  const page = await readFile(new URL('../../src/app/repo/[owner]/[repo-name]/page.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(read\.status === "moved"\) redirect\(`\/repo\/\$\{read\.fullName\}`\);/);
+  // GitHub lets a new project take an old name, so no browser may keep this.
+  assert.doesNotMatch(page, /permanentRedirect\(/);
+  // The tab does not say "Repository Not Found" on the way.
+  assert.match(page, /if \(read\.status === "moved"\) \{\s*return \{ title: `\$\{read\.fullName\} - SEFGH` \};/);
 });
 
 test('the repository page uses the switched read for the page and its metadata', async () => {
