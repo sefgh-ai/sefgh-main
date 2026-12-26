@@ -88,13 +88,17 @@ func TestAtMostFourReadsAtOnceAndOrderKept(t *testing.T) {
 	}
 }
 
-// A redirect could take the request elsewhere; it is not followed, and the
-// row gets no metadata.
-func TestGitHubRedirectsAreNotFollowed(t *testing.T) {
+// A redirect to another host is not followed, even to one that would answer
+// with a public repository, and the row gets no metadata. The contract has the
+// redirect that is followed.
+func TestRedirectsAwayFromGitHubAreNotFollowed(t *testing.T) {
 	asked := 0
 	h := handlerWith(rows(`[{"repo_full_name":"old/name"}]`), func(r *http.Request) (*http.Response, error) {
 		asked++
-		return &http.Response{StatusCode: 301, Header: http.Header{"Location": {"https://github.test/repos/new/name"}}, Body: io.NopCloser(strings.NewReader(`{}`)), Request: r}, nil
+		if r.URL.Host != "github.test" {
+			return public(r)
+		}
+		return &http.Response{StatusCode: 301, Header: http.Header{"Location": {"https://github.test.example/repos/new/name"}}, Body: io.NopCloser(strings.NewReader(`{}`)), Request: r}, nil
 	})
 	w := get(h)
 	if asked != 1 || !strings.Contains(w.Body.String(), `"repo_data":null`) {

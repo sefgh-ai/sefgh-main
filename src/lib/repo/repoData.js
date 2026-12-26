@@ -13,6 +13,8 @@ async function publicOnly(response) {
  * Public metadata only. The page and collection UI do not yet carry verified
  * per-user GitHub credentials. Never borrow the server token's permissions.
  * Recheck visibility on each read; do not serve old private-capable cache data.
+ * The app no longer calls this (docs/migration-boundaries.md): it still stops at
+ * every redirect, where Go follows one on GitHub's API (contract version 3).
  */
 export async function fetchRepoFromGitHub(owner, repo) {
   if (!isValidOwner(owner) || !isValidRepoName(repo)) return null;
@@ -43,10 +45,21 @@ function retryAfterSeconds(response) {
   return Number.isInteger(seconds) && seconds >= 1 && seconds <= 3600 ? seconds : 60;
 }
 
+// The current name of a repository that was asked for under an old one, or
+// null. Other capitals are not another name here (R-335), and only a valid name
+// may become an address.
+function movedTo(repo, owner, name) {
+  const parts = typeof repo.full_name === 'string' ? repo.full_name.split('/') : [];
+  if (parts.length !== 2 || !isValidOwner(parts[0]) || !isValidRepoName(parts[1])) return null;
+  return repo.full_name.toLowerCase() === `${owner}/${name}`.toLowerCase() ? null : repo.full_name;
+}
+
 /**
  * P7-02: the repository page always reads through Go. Contract version 2
  * (BUG-075, R-229) tells a missing repository from GitHub being unavailable:
  * - `{ status: 'ok', repo }`: Go returned a public repository.
+ * - `{ status: 'moved', fullName }`: the repository was renamed or moved on
+ *   GitHub, and this is its name now (contract version 3, R-334).
  * - `{ status: 'missing' }`: Go said 404, the reply is not a public
  *   repository, the name is invalid, or there is no Go origin.
  * - `{ status: 'busy', retryAfter }`: Go said 503 or another 5xx, or could
@@ -70,7 +83,9 @@ export async function fetchRepoForPage(owner, repo) {
   if (response.status >= 500) return { status: 'busy', retryAfter: retryAfterSeconds(response) };
   try {
     const data = await publicOnly(response);
-    return data ? { status: 'ok', repo: data } : { status: 'missing' };
+    if (!data) return { status: 'missing' };
+    const fullName = movedTo(data, owner, repo);
+    return fullName ? { status: 'moved', fullName } : { status: 'ok', repo: data };
   } catch {
     // A 200 that is not JSON is Go misbehaving, not a missing repository.
     return { status: 'busy', retryAfter: 60 };

@@ -1,8 +1,9 @@
 {
-  "contract_version": 1,
+  "contract_version": 2,
   "route": "GET /api/repo/starred",
   "recorded_from": "the Next.js handler at 03149a4, by scripts/contracts/record-repo-starred.mjs",
   "boundary": "The Supabase cookie-session client and GitHub are replaced; the real handler runs. GitHub requests are listed sorted by URL, since up to four run at once.",
+  "redirects": "Version 2 (BUG-R334, owner 2026-12-26): a GitHub read follows a redirect that stays on the GitHub API, as contracts/public-repository-reads version 3 says. \"redirect\": \"same-api\" on a request states that rule. In `github`, `redirect: true` is a redirect to another host, and `moved_to` one to that path on the GitHub API, whose reply is listed under the path.",
   "cases": [
     {
       "id": "signed-out",
@@ -233,7 +234,7 @@
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           }
         ]
       }
@@ -393,21 +394,21 @@
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/acme/text-false",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/acme/unclear",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           }
         ]
       }
@@ -415,7 +416,7 @@
     {
       "id": "github-failures-get-null",
       "disposition": "preserve",
-      "reason": "Not found, a server error, a refused redirect, no connection and a reply that is not JSON all give null for that row only.",
+      "reason": "Not found, a server error, a redirect to another host, no connection and a reply that is not JSON all give null for that row only.",
       "user": {
         "id": "6a1f0e4e-1b7c-4d5e-9f40-3c2b1a0e9d71"
       },
@@ -597,42 +598,151 @@
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/fine/repo",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/garbled/reply",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/gone/away",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/offline/repo",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/renamed/old",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
+          }
+        ]
+      }
+    },
+    {
+      "id": "moved-repository-keeps-its-details",
+      "disposition": "preserve",
+      "reason": "A saved repository that was renamed or moved is read under its number, where GitHub sends its old name. The row keeps the name it was saved under.",
+      "user": {
+        "id": "6a1f0e4e-1b7c-4d5e-9f40-3c2b1a0e9d71"
+      },
+      "rows": [
+        {
+          "id": "00000001-0000-4000-8000-000000000001",
+          "user_id": "6a1f0e4e-1b7c-4d5e-9f40-3c2b1a0e9d71",
+          "repo_full_name": "zeit/next.js",
+          "notes": "Look at the router",
+          "created_at": "2026-10-11T08:00:00.000Z"
+        }
+      ],
+      "github": {
+        "zeit/next.js": {
+          "moved_to": "/repositories/7014"
+        },
+        "/repositories/7014": {
+          "body": {
+            "id": 7014,
+            "name": "next.js",
+            "full_name": "vercel/next.js",
+            "private": false,
+            "owner": {
+              "login": "vercel"
+            },
+            "html_url": "https://github.com/vercel/next.js",
+            "description": "About vercel/next.js",
+            "stargazers_count": 1234,
+            "forks_count": 56,
+            "language": "TypeScript",
+            "topics": [
+              "react",
+              "ssr"
+            ],
+            "updated_at": "2026-10-14T09:30:00Z"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "repos": [
+            {
+              "id": "00000001-0000-4000-8000-000000000001",
+              "user_id": "6a1f0e4e-1b7c-4d5e-9f40-3c2b1a0e9d71",
+              "repo_full_name": "zeit/next.js",
+              "notes": "Look at the router",
+              "created_at": "2026-10-11T08:00:00.000Z",
+              "repo_data": {
+                "description": "About vercel/next.js",
+                "stargazers_count": 1234,
+                "forks_count": 56,
+                "language": "TypeScript",
+                "topics": [
+                  "react",
+                  "ssr"
+                ],
+                "updated_at": "2026-10-14T09:30:00Z"
+              }
+            }
+          ],
+          "count": 1
+        },
+        "content_type": "application/json",
+        "cache_control": "private, no-store",
+        "query": [
+          [
+            "from",
+            "repo_collections"
+          ],
+          [
+            "select",
+            "*"
+          ],
+          [
+            "eq",
+            "user_id",
+            "6a1f0e4e-1b7c-4d5e-9f40-3c2b1a0e9d71"
+          ],
+          [
+            "order",
+            "created_at",
+            {
+              "ascending": false
+            }
+          ]
+        ],
+        "github": [
+          {
+            "url": "https://api.github.com/repos/zeit/next.js",
+            "accept": "application/vnd.github.v3+json",
+            "user_agent": "SEFGH-App",
+            "authorization": null,
+            "redirect": "same-api"
+          },
+          {
+            "url": "https://api.github.com/repositories/7014",
+            "accept": "application/vnd.github.v3+json",
+            "user_agent": "SEFGH-App",
+            "authorization": null,
+            "redirect": "same-api"
           }
         ]
       }
@@ -712,7 +822,7 @@
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           }
         ]
       }
@@ -1054,21 +1164,21 @@
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/one/repo",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/two/repo",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           }
         ]
       }
@@ -1535,63 +1645,63 @@
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/octo/repo1",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/octo/repo2",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/octo/repo3",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/octo/repo4",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/octo/repo5",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/octo/repo6",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/octo/repo7",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           },
           {
             "url": "https://api.github.com/repos/octo/repo8",
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           }
         ]
       }
@@ -1689,7 +1799,7 @@
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           }
         ]
       }
@@ -1802,7 +1912,7 @@
             "accept": "application/vnd.github.v3+json",
             "user_agent": "SEFGH-App",
             "authorization": null,
-            "redirect": "error"
+            "redirect": "same-api"
           }
         ]
       }

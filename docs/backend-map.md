@@ -816,6 +816,12 @@ dialog's GitHub read (`src/lib/github-api.js`) is made by the visitor's
 browser against the visitor's own GitHub allowance; it is not server logic and
 stays in the browser.
 
+BUG-R334 (R-334, 2026-12-26): the read follows GitHub's redirect from the old
+name of a renamed or moved repository, on the GitHub API only. The route then
+answers with the current repository, and `page.js` sends the visitor to
+`/repo/<current name>` with a temporary redirect. Starred uses the same read, so
+such a row shows its details again under the name it was saved with.
+
 BUG-049 (R-059,2026-10-30): Sunday-to-Saturday weeks, averages/totalDays count only dated squares, yesterday carries an empty today’s streak. Go loops over UTC days; padding is display-only. Independent JavaScript reference covers400generated inputs, including leap years and numeric edge cases. Source behavior only, no live change.
 
 BUG-050 (R-084,2026-10-30): Auth outages now return 503 with fixed text Sign-in could not be verified before any database request in collect, vote, rating, comment votes, comment writes and video writes. Refused sessions retain their existing policy. Source behavior only, no live change.

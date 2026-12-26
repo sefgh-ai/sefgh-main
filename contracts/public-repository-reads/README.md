@@ -1,5 +1,9 @@
 # Public repository page and collection enrichment (AUTH-002)
 
+**Version 3** (BUG-R334, 2026-12-26): 27 cases. A renamed or moved repository is
+found under its old name; the last section has the rule. Where the notes below
+say that redirects are refused, they describe versions 1 and 2.
+
 P7-02 (2026-11-02): the Next.js public GitHub handlers and the repository
 page's direct GitHub fallback are retired. This contract keeps all
 15 cases and its existing Go behavior/version. All `next_*` rollback
@@ -45,8 +49,8 @@ This intentionally increases GitHub reads for populated collections and uses
 anonymous GitHub quota. Capacity and deployed behavior must be measured before
 release. This does not solve public summary cache retention in the separate Go
 handler, remove historical database snapshots, audit all token consumers, or
-enable private UI. Renamed repositories require a canonical name because
-redirects are refused. Supabase RLS definitions remain unverified; no database
+enable private UI. Until version 3, renamed repositories required a canonical
+name because redirects were refused. Supabase RLS definitions remain unverified; no database
 migration is authorized by these tests. STAR-001 (2026-10-15) added a Go port of the starred
 route, `backend/internal/starred`. Its GitHub read, `publicRepo`, passes these 15 cases
 (`TestPublicRepositoryReads`). The route itself is pinned by `contracts/repo-starred`.
@@ -89,3 +93,31 @@ unaffected. Three cases were added: `forbidden-not-rate-limited`,
 outcome and `Read` wraps it. `fetchRepoForPage` returns `{status: 'ok', repo}`,
 `{status: 'missing'}` or `{status: 'busy', retryAfter}`, and the page shows a
 Retry state (`RepoBusy`) for busy.
+
+## Version 3 (BUG-R334, Claude Code, 2026-12-26; owner approved option 1 for R-334)
+
+A repository that was renamed or moved on GitHub was "not found" under its old
+name, and lost its details on Starred (bug register R-334). GitHub answers an
+old name with a redirect to the repository's number,
+`https://api.github.com/repositories/<id>`. Versions 1 and 2 refused it.
+
+- `Read` and the route follow a redirect only on the scheme, host and port that
+  was asked, with no user in the address, at most twice, inside the same 10
+  seconds. Any other redirect is refused as before: no repository, and `404`.
+- What it leads to is judged like any reply: only an explicit `private: false`
+  is public, 404 is missing, a limit or a 5xx is `503`.
+- Nothing of the caller's and no `GITHUB_TOKEN` is sent to either address. The
+  public read token is added to each request on its own, for the GitHub API
+  origin only (`internal/publictoken`), so a redirect cannot carry it elsewhere.
+- The route answers with the repository as GitHub sends it now, so `full_name`
+  can differ from the name that was asked. `fetchRepoForPage` returns
+  `{status: 'moved', fullName}` when it is a valid name that differs by more than
+  capitals, and the page sends the visitor to `/repo/<full_name>`. Votes,
+  ratings, comments and saves are kept by name, so they belong on that page. The
+  redirect is temporary: GitHub lets a new project take an old name.
+
+In a case, `then` lists GitHub's next replies, one for each redirect that is
+followed, and `page.moved_to` says where the page sends the visitor. Nine cases
+were added. `redirect-denied` is now called `redirect-without-address`; its
+answer and the other 17 cases are unchanged. `fetchRepoFromGitHub`, which the app
+no longer calls, keeps the older rule and stops at every redirect.

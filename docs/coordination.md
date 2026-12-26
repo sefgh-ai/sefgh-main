@@ -106,8 +106,32 @@ Page status: `/` NOT CHECKED; `/home` NOT CHECKED; `/search` NOT CHECKED; `/repo
 ## Current state
 
 - **Branch:** `main` (active default branch). Work from `go-backend` was merged into `main` at `030d875` and pushed to `origin/main`. Future branches/worktrees can branch off `main` or `go-backend` (which is kept fast-forwarded and in sync).
-- **Active writer:** none. Claude Code released SCOUT-WEAK-001 (2026-12-25) on branch `claude/scout-nothing-fits` (base `0e3b478`).
+- **Active writer:** none. Claude Code released BUG-R334 (2026-12-26) on branch `claude/recursing-lamarr-6152a1` (base `e4c7d9f`).
 - **Stage:** Phase7 remains open. P7-01 through P7-06 and P7-08 are implemented; P7-09a completed the non-AI switch cleanup. P7-10a is documenting the current boundary before final closure. P7-07 and the AI part of P7-09 stay parked behind R-038/R-213. Exactly4Next API handlers remain:3AI and legacy keys, plus retained auth callback/session proxy outside the API count. Eleven migrated data areas have no direct fallback; legacy playground business-data calls and managed Auth/Postgres/Storage/Realtime remain. Keys hosted acceptance, avatar R-095, worker/corpus and signing gates are unchanged. Source progress is separate from deployment/live acceptance. Read [current boundary inventory](migration-boundaries.md) and the newest handoff; older dated progress/route-count records below are historical.
+
+## Handoff: BUG-R334 old project names lead to the right page (Claude Code, 2026-12-26)
+
+**Implementation complete; committed, not merged or deployed.** The owner chose option 1 ("Yes, send them"). Owner Claude Code; no reviewer. Branch `claude/recursing-lamarr-6152a1`, base `e4c7d9f` (the bug was recorded first, in `3d6c83c`), resulting commit: the commit that adds this record.
+
+What: a project that was renamed or moved on GitHub was "not found" under its old name, and a saved one lost its details on Starred. GitHub redirects an old name to the project's number, and the lookup refused every redirect, by agreement. Now:
+
+- `Lookup` in `backend/internal/publicrepo` follows a redirect only on the scheme, host and port that was asked, with no user in the address, at most twice, inside the same 10 seconds. The reply must still say `private: false`. Any other redirect is refused as before.
+- `fetchRepoForPage` reports the current name, and `page.js` sends the visitor there with a temporary redirect, because GitHub lets a new project take an old name.
+- Starred reads through the same code, so the details are back. A row keeps the name it was saved under.
+
+No credential of the caller's and no `GITHUB_TOKEN` is sent. The public read token is added to each request on its own, for the GitHub API origin only, so it is also on the request that follows a redirect there, and never on one to another address.
+
+Contracts, both approved with option 1: `public-repository-reads` is version 3 (9 cases added, `redirect-denied` renamed `redirect-without-address`, the other 17 identical); `repo-starred` is version 2 (1 case added; the rule on each expected request says `same-api` for `error`). `fetchRepoFromGitHub`, which the app no longer calls, keeps the older rule; its removal stays on the list in `docs/migration-boundaries.md`.
+
+Checks, all passed: `go test -count=1 ./...` (40 packages), `go vet`, `gofmt`, `npm run lint`, the 983 contract tests, `npm run build`. 14 deliberate breaks in throwaway copies were each caught. A local production build and the new Go server, without keys and with placeholder Supabase settings, against real GitHub: `/repo/facebook/react` and `/repo/zeit/next.js` answered 307 to `react/react` and `vercel/next.js`, `/repo/react/react` 200, a made-up name 404. In a browser an old link inside the site also ended on the new name, and only the new name was remembered.
+
+Not run: Starred with a signed-in account; the public read token against real GitHub (a stand-in covers it); anything on the live site.
+
+Remaining: after deployment, open `/repo/facebook/react` on the live site, and Starred with a saved project that has moved. The website and the Go server may be deployed in either order: with only one of them new, an old name is "not found" as before, or opens under the old name until the other is there. Votes, ratings, comments and saves stored under an old name before a move stay there. R-335 (other capitals open a separate page) was found on the way and is open.
+
+Changed: `backend/internal/publicrepo/{publicrepo,publicrepo_test}.go`, `backend/internal/starred/{contract_test,handler_test}.go`, `backend/cmd/api/publicrepo_wiring_test.go`; `src/lib/repo/repoData.js`, `src/app/repo/[owner]/[repo-name]/page.js`; `contracts/{public-repository-reads,repo-starred}/`; `scripts/contracts/{public-repository-reads,repo-starred}.test.mjs`; `backend/README.md`, `docs/{backend-map,bug-register,migration-boundaries}.md`, `docs/adr/0002-go-backend.md`; this file. Writer released: yes.
+
+Next bounded task: unchanged, R-332 with the logs of `sefgh-api`.
 
 ## Handoff: SCOUT-WEAK-001 Scout says when nothing fits (Claude Code, 2026-12-25)
 

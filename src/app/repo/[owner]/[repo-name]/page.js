@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import RepoView from "@/components/repo-page/RepoView";
 import RepoBusy from "@/components/repo-page/RepoBusy";
@@ -21,6 +21,10 @@ export default async function RepoDetailsPage({ params }) {
   if (read.status === "busy") {
     return <RepoBusy fullName={`${owner}/${repoName}`} retryAfter={read.retryAfter} fontClassName={commitFontClassName} />;
   }
+  // Renamed or moved on GitHub (R-334): votes and comments are kept by name, so
+  // they belong on the page of the current one. Not a permanent redirect: GitHub
+  // lets a new project take an old name.
+  if (read.status === "moved") redirect(`/repo/${read.fullName}`);
   if (read.status !== "ok") {
     console.log("Repository not found:", `${owner}/${repoName}`);
     notFound();
@@ -59,6 +63,9 @@ export async function generateMetadata({ params }) {
 
   if (read.status === "busy") {
     return { title: `${owner}/${repoName} - SEFGH`, robots: { index: false } };
+  }
+  if (read.status === "moved") {
+    return { title: `${read.fullName} - SEFGH` };
   }
   if (read.status !== "ok") {
     return {

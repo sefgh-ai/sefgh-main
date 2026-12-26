@@ -1,6 +1,6 @@
 {
-  "contract_version": 2,
-  "policy": "AUTH-002: repository pages and collection enrichment are public-only; no shared token, redirects or cached visibility decisions; v2 (BUG-075, owner 2026-11-29): the page route answers 503 with Retry-After when GitHub cannot be read, 404 only when the repository is missing, private or unreadable by name",
+  "contract_version": 3,
+  "policy": "AUTH-002: repository pages and collection enrichment are public-only; no shared token or cached visibility decisions; v2 (BUG-075, owner 2026-11-29): the page route answers 503 with Retry-After when GitHub cannot be read, 404 only when the repository is missing, private or unreadable by name; v3 (BUG-R334, owner 2026-12-26): a redirect is followed, at most twice, only on the scheme, host and port that was asked, so a renamed or moved repository is read under its current name; any other redirect is refused",
   "cases": [
     {
       "id": "public",
@@ -146,12 +146,228 @@
       }
     },
     {
-      "id": "redirect-denied",
+      "id": "redirect-without-address",
       "owner": "octo",
       "repo": "demo",
       "status": 301,
       "body": {},
       "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "moved-followed-to-its-number",
+      "owner": "octo",
+      "repo": "old-name",
+      "status": 301,
+      "headers": {
+        "location": "https://api.github.com/repositories/1"
+      },
+      "body": {},
+      "then": [
+        {
+          "status": 200,
+          "body": {
+            "id": 1,
+            "private": false,
+            "name": "new-name",
+            "full_name": "new-owner/new-name"
+          }
+        }
+      ],
+      "calls": 2,
+      "expect": {
+        "id": 1,
+        "private": false,
+        "name": "new-name",
+        "full_name": "new-owner/new-name"
+      },
+      "route": {
+        "status": 200
+      },
+      "page": {
+        "moved_to": "new-owner/new-name"
+      }
+    },
+    {
+      "id": "temporary-redirect-with-a-relative-address",
+      "owner": "octo",
+      "repo": "old-name",
+      "status": 307,
+      "headers": {
+        "location": "/repositories/1"
+      },
+      "body": {},
+      "then": [
+        {
+          "status": 200,
+          "body": {
+            "id": 1,
+            "private": false,
+            "name": "new-name",
+            "full_name": "new-owner/new-name"
+          }
+        }
+      ],
+      "calls": 2,
+      "expect": {
+        "id": 1,
+        "private": false,
+        "name": "new-name",
+        "full_name": "new-owner/new-name"
+      },
+      "route": {
+        "status": 200
+      },
+      "page": {
+        "moved_to": "new-owner/new-name"
+      }
+    },
+    {
+      "id": "moved-then-private",
+      "owner": "octo",
+      "repo": "old-name",
+      "status": 301,
+      "headers": {
+        "location": "https://api.github.com/repositories/1"
+      },
+      "body": {},
+      "then": [
+        {
+          "status": 200,
+          "body": {
+            "id": 1,
+            "private": true,
+            "name": "new-name",
+            "full_name": "new-owner/new-name"
+          }
+        }
+      ],
+      "calls": 2,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "moved-then-not-found",
+      "owner": "octo",
+      "repo": "old-name",
+      "status": 301,
+      "headers": {
+        "location": "https://api.github.com/repositories/1"
+      },
+      "body": {},
+      "then": [
+        {
+          "status": 404,
+          "body": {}
+        }
+      ],
+      "calls": 2,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "moved-then-rate-limited",
+      "owner": "octo",
+      "repo": "old-name",
+      "status": 301,
+      "headers": {
+        "location": "https://api.github.com/repositories/1"
+      },
+      "body": {},
+      "then": [
+        {
+          "status": 403,
+          "headers": {
+            "x-ratelimit-remaining": "0"
+          },
+          "body": {}
+        }
+      ],
+      "calls": 2,
+      "expect": null,
+      "route": {
+        "status": 503,
+        "retry_after": "60"
+      }
+    },
+    {
+      "id": "redirect-to-another-host-refused",
+      "owner": "octo",
+      "repo": "old-name",
+      "status": 301,
+      "headers": {
+        "location": "https://api.github.com.example/repositories/1"
+      },
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "redirect-to-plain-http-refused",
+      "owner": "octo",
+      "repo": "old-name",
+      "status": 301,
+      "headers": {
+        "location": "http://api.github.com/repositories/1"
+      },
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "redirect-with-a-user-in-the-address-refused",
+      "owner": "octo",
+      "repo": "old-name",
+      "status": 301,
+      "headers": {
+        "location": "https://someone@api.github.com/repositories/1"
+      },
+      "body": {},
+      "calls": 1,
+      "expect": null,
+      "route": {
+        "status": 404
+      }
+    },
+    {
+      "id": "third-redirect-refused",
+      "owner": "octo",
+      "repo": "old-name",
+      "status": 301,
+      "headers": {
+        "location": "https://api.github.com/repositories/1"
+      },
+      "body": {},
+      "then": [
+        {
+          "status": 301,
+          "headers": {
+            "location": "https://api.github.com/repositories/2"
+          },
+          "body": {}
+        },
+        {
+          "status": 301,
+          "headers": {
+            "location": "https://api.github.com/repositories/3"
+          },
+          "body": {}
+        }
+      ],
+      "calls": 3,
       "expect": null,
       "route": {
         "status": 404

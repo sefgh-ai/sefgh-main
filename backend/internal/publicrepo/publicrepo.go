@@ -1,6 +1,5 @@
-// Package publicrepo reads one public repository from GitHub, as
-// fetchRepoFromGitHub in src/lib/repo/repoData.js does. The starred route
-// uses Read for each saved repository, and the repository page asks the
+// Package publicrepo reads one public repository from GitHub. The starred
+// route uses Read for each saved repository, and the repository page asks the
 // route below for the one it shows (REPO-PAGE-001). Both pass
 // contracts/public-repository-reads.
 package publicrepo
@@ -16,6 +15,7 @@ import (
 
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/githubrepos"
 	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/jscompat"
+	"github.com/Adeel0-0/sefgh-nextjs-main/backend/internal/publictoken"
 )
 
 // Timeout bounds each repository read, as AbortSignal.timeout(10_000)
@@ -28,13 +28,18 @@ const DefaultBaseURL = "https://api.github.com"
 // maxRepoBytes bounds one repository reply. GitHub's are a few kilobytes.
 const maxRepoBytes = 4 << 20
 
+// maxRedirects is how many redirects one read follows. GitHub answers the old
+// name of a renamed or moved repository with one, to the repository's number.
+const maxRedirects = 2
+
 // Read reads one repository from GitHub and returns its fields only when
 // GitHub says, with an explicit false, that it is not private. Anything else
 // gives nothing: an invalid name (GitHub is not asked), a failed request, a
-// redirect, an error status, a reply that is not one JSON object. No
-// credential is sent; the client's transport may add the public read token,
-// which can read only public data (QUOTA-001). The starred route uses Read;
-// the page route uses Lookup, which also says why there is nothing.
+// redirect away from the API that was asked, an error status, a reply that is
+// not one JSON object. No credential is sent; the client's transport may add
+// the public read token, which can read only public data (QUOTA-001). The
+// starred route uses Read; the page route uses Lookup, which also says why
+// there is nothing.
 func Read(ctx context.Context, client *http.Client, base, owner, repo string) ([]jscompat.Field, bool) {
 	fields, outcome, _ := Lookup(ctx, client, base, owner, repo)
 	return fields, outcome == Found
@@ -47,8 +52,9 @@ const (
 	// Found: GitHub returned the repository and says it is not private.
 	Found Outcome = iota
 	// Missing: there is no repository for a public visitor: an invalid name
-	// (GitHub is not asked), 404, a redirect, a private or unreadable reply,
-	// or another refusal that trying again will not change.
+	// (GitHub is not asked), 404, a redirect that is not followed, a private
+	// or unreadable reply, or another refusal that trying again will not
+	// change.
 	Missing
 	// Unavailable: GitHub could not answer just now: a rate limit, a 5xx,
 	// a rejected server token, a timeout or a network failure (BUG-075).
@@ -60,6 +66,17 @@ const (
 const DefaultRetryAfter = "60"
 
 var errRedirect = errors.New("redirect refused")
+
+// withinAPI follows a redirect only on the scheme and host that was asked
+// (BUG-R334). The public read token goes to that origin alone, on each request
+// separately (internal/publictoken), so a redirect shows it to nobody new.
+func withinAPI(next *http.Request, via []*http.Request) error {
+	if len(via) > maxRedirects || next.URL.User != nil ||
+		publictoken.Origin(next.URL.String()) != publictoken.Origin(via[0].URL.String()) {
+		return errRedirect
+	}
+	return nil
+}
 
 // Lookup is Read with the outcome, and the seconds to wait before trying
 // again when the outcome is Unavailable.
@@ -78,10 +95,11 @@ func Lookup(ctx context.Context, client *http.Client, base, owner, repo string) 
 	req.Header.Set("Accept", "application/vnd.github.v3+json")
 	req.Header.Set("User-Agent", "SEFGH-App")
 
-	// redirect: 'error' in JavaScript: a redirect is a failure, not followed.
-	noRedirects := *client
-	noRedirects.CheckRedirect = func(*http.Request, []*http.Request) error { return errRedirect }
-	resp, err := noRedirects.Do(req)
+	// The old name of a renamed or moved repository is read where GitHub sends
+	// it. full_name in the reply is the current name.
+	confined := *client
+	confined.CheckRedirect = withinAPI
+	resp, err := confined.Do(req)
 	if err != nil {
 		if errors.Is(err, errRedirect) {
 			return nil, Missing, ""
@@ -155,8 +173,9 @@ func retryAfter(value string) string {
 // Handler serves GET /api/github/public-repo/{owner}/{repo}: 200 with the
 // repository's fields as GitHub sent them; 404 with null when the repository
 // is Missing; 503 with null and Retry-After when GitHub is Unavailable
-// (contract version 2, BUG-075). Nothing is cached, so visibility is checked
-// again on every read.
+// (contract version 2, BUG-075). An old name gets the repository it now leads
+// to, whose full_name says so (version 3, BUG-R334). Nothing is cached, so
+// visibility is checked again on every read.
 type Handler struct {
 	// Client sends the read; give it the transport of signed-out reads.
 	Client  *http.Client
